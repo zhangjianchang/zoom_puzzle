@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="WorldGraph" format=3]
+
+[ext_resource type="Script" path="res://zoom/frame_def.gd" id="1_7om4a"]
+[ext_resource type="Resource" path="res://data/frames/f_a.tres" id="2_y6485"]
+[ext_resource type="Resource" path="res://data/frames/f_b.tres" id="3_fkqy3"]
+[ext_resource type="Resource" path="res://data/frames/f_c.tres" id="4_eokv1"]
+[ext_resource type="Script" path="res://zoom/world_graph.gd" id="5_uk4op"]
+
+[resource]
+script = ExtResource("5_uk4op")
+start = &"f_a"
+frames = Array[ExtResource("1_7om4a")]([ExtResource("2_y6485"), ExtResource("3_fkqy3"), ExtResource("4_eokv1")])

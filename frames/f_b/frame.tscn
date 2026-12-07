@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://zoom/frame.gd" id="1_71ou2"]
+[ext_resource type="Script" path="res://zoom/graybox_art.gd" id="2_cbibu"]
+[ext_resource type="Script" path="res://zoom/graybox_frame_ring.gd" id="3_2d62b"]
+[ext_resource type="Script" path="res://zoom/zoom_portal.gd" id="4_1t0u6"]
+
+[sub_resource type="Gradient" id="Gradient_vwaq4"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_hv8kg"]
+gradient = SubResource("Gradient_vwaq4")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_frdto"]
+polygon = PackedVector2Array(-40, -40, 40, -40, 40, 40, -40, 40)
+
+[node name="Frame" type="Node2D" unique_id=1317869277]
+script = ExtResource("1_71ou2")
+frame_id = &"f_b"
+
+[node name="Art" type="Node2D" parent="." unique_id=331295952]
+
+[node name="Back" type="Node2D" parent="Art" unique_id=643261952]
+script = ExtResource("2_cbibu")
+base_color = Color(0.62352943, 0.72156864, 0.7882353, 1)
+label = "F_B"
+
+[node name="Front" type="Node2D" parent="Art" unique_id=1926077473]
+z_index = 1
+script = ExtResource("3_2d62b")
+rects = Array[Rect2]([Rect2(1100, 300, 480, 300)])
+
+[node name="Interactables" type="Node2D" parent="." unique_id=1375520889]
+
+[node name="WarmLight" type="PointLight2D" parent="Interactables" unique_id=616678053]
+position = Vector2(500, 800)
+color = Color(1, 0.8, 0.5, 1)
+shadow_enabled = true
+texture = SubResource("GradientTexture2D_hv8kg")
+texture_scale = 2.34375
+
+[node name="Occluder" type="LightOccluder2D" parent="Interactables" unique_id=1734041166]
+position = Vector2(700, 800)
+occluder = SubResource("OccluderPolygon2D_frdto")
+
+[node name="Portals" type="Node2D" parent="." unique_id=71836754]
+
+[node name="b_to_c" type="Node2D" parent="Portals" unique_id=1066881700]
+script = ExtResource("4_1t0u6")
+portal_id = &"b_to_c"
+rect = Rect2(1100, 300, 480, 300)

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="FrameDef" format=3]
+
+[ext_resource type="Script" path="res://zoom/portal_def.gd" id="1_nbl3t"]
+[ext_resource type="PackedScene" path="res://frames/f_a/frame.tscn" id="2_toma4"]
+[ext_resource type="Script" path="res://zoom/frame_def.gd" id="3_ji2iy"]
+
+[sub_resource type="Resource" id="Resource_f0q6m"]
+script = ExtResource("1_nbl3t")
+id = &"a_to_b"
+rect = Rect2(640, 400, 640, 400)
+target = &"f_b"
+
+[sub_resource type="Resource" id="Resource_nxub0"]
+script = ExtResource("1_nbl3t")
+id = &"a_secret"
+rect = Rect2(120, 120, 480, 300)
+target = &"f_c"
+visible_when = Array[StringName]([&"debug.secret_open"])
+
+[resource]
+script = ExtResource("3_ji2iy")
+id = &"f_a"
+scene = ExtResource("2_toma4")
+outer = &"f_c"
+portals = Array[ExtResource("1_nbl3t")]([SubResource("Resource_f0q6m"), SubResource("Resource_nxub0")])
+name_key = "frame.f_a"

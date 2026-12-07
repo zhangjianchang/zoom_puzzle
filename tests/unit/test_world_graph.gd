@@ -79,3 +79,25 @@ func test_unreachable() -> void:
 	var errors := g.validate()
 	assert_true(_has(errors, "unreachable"))
 	assert_true(_has(errors, "f_d"))
+
+
+func test_shipped_graph_valid() -> void:
+	var g := load("res://data/world_graph.tres") as WorldGraph
+	assert_not_null(g)
+	assert_eq(g.validate(), PackedStringArray())
+
+
+func test_scene_portals_match_defs() -> void:
+	var g := load("res://data/world_graph.tres") as WorldGraph
+	assert_eq(g.frames.size(), 3)
+	for fd: FrameDef in g.frames:
+		assert_not_null(fd.scene, "scene for %s" % fd.id)
+		var frame := fd.scene.instantiate() as Frame
+		add_child_autofree(frame)
+		assert_eq(frame.frame_id, fd.id)
+		assert_eq(frame.portals().size(), fd.portals.size())
+		for pd: PortalDef in fd.portals:
+			var zp := frame.get_portal(pd.id)
+			assert_not_null(zp, "portal %s in %s" % [pd.id, fd.id])
+			if zp != null:
+				assert_eq(zp.rect, pd.rect)

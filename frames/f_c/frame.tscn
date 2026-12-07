@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://zoom/frame.gd" id="1_b2rn7"]
+[ext_resource type="Script" path="res://zoom/graybox_art.gd" id="2_8ca6q"]
+[ext_resource type="Script" path="res://zoom/graybox_frame_ring.gd" id="3_qtsji"]
+[ext_resource type="Script" path="res://zoom/zoom_portal.gd" id="4_e1lcx"]
+
+[node name="Frame" type="Node2D" unique_id=750399958]
+script = ExtResource("1_b2rn7")
+frame_id = &"f_c"
+
+[node name="Art" type="Node2D" parent="." unique_id=1446383673]
+
+[node name="Back" type="Node2D" parent="Art" unique_id=2101084553]
+script = ExtResource("2_8ca6q")
+base_color = Color(0.7254902, 0.6392157, 0.7882353, 1)
+label = "F_C"
+
+[node name="Front" type="Node2D" parent="Art" unique_id=1556289128]
+z_index = 1
+script = ExtResource("3_qtsji")
+rects = Array[Rect2]([Rect2(200, 700, 800, 500)])
+
+[node name="Interactables" type="Node2D" parent="." unique_id=218904082]
+
+[node name="Portals" type="Node2D" parent="." unique_id=125296629]
+
+[node name="c_to_a" type="Node2D" parent="Portals" unique_id=34695629]
+script = ExtResource("4_e1lcx")
+portal_id = &"c_to_a"
+rect = Rect2(200, 700, 800, 500)
