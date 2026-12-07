@@ -22,20 +22,29 @@ func _run() -> void:
 	var nav: Node = main.get_node(^"ZoomNavigator")
 	var cache: Node = main.get_node(^"SnapshotCache")
 	await process_frame
-	# Light slot isolation (Task 10): current = f_a, f_b live inner; f_b's warm glow must stay
-	# inside f_b's portal area.
-	for i: int in range(3):
-		await RenderingServer.frame_post_draw
+	# Light slot isolation (Task 10). Snapshots must be settled first or the two captures differ
+	# for unrelated reasons.
+	await _settle(cache)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
-	root.get_texture().get_image().save_png(OUT_DIR + "/lights.png")
-	print("capture_m0: wrote %s/lights.png (current=%s)" % [OUT_DIR, nav.current_id()])
+	await _grab("lights.png")  # current = f_a, default layout
+	# Stress probe + control (capture-only; production code untouched): move f_b's warm light
+	# to f_b's top-left corner so its radius reaches f_a's art outside the portal, then capture
+	# with isolation and again with every mask reset to the default layer.
+	var warm: Node2D = _find_warm_light(nav.current_frame())
+	var home := warm.position
+	warm.position = Vector2(0, 0)
+	var iso := await _grab("lights_edge_isolated.png")
+	_reset_masks(main)
+	var raw := await _grab("lights_no_isolation.png")
+	var box := _diff_box(iso, raw)
+	print("capture_m0: isolation diff (isolated vs none) bbox=%s changed_px=%d" % [box[0], box[1]])
+	for r: Rect2i in [Rect2i(540, 280, 100, 100), Rect2i(560, 360, 70, 120), Rect2i(300, 300, 280, 100)]:
+		print("capture_m0: mean luminance rect %s isolated=%.4f none=%.4f" % [r, _lum(iso, r), _lum(raw, r)])
+	warm.position = home  # the zoom below re-applies the slot masks
 	if not nav.zoom_in(&"a_to_b", true):
 		_fail("zoom_in(a_to_b) refused")
 		return
-	var frames := 0
-	while (cache.pending_jobs() > 0 or cache.get(&"_job_id") != &"") and frames < SETTLE_TIMEOUT_FRAMES:
-		await process_frame
-		frames += 1
+	var frames := await _settle(cache)
 	for i: int in range(3):
 		await RenderingServer.frame_post_draw
 	print("capture_m0: current=%s settled after %d frames, entries=%d, post_draw_mode=%d (1=SIGNAL, 2=FALLBACK)" % [
@@ -49,7 +58,8 @@ func _run() -> void:
 		live_instances += c.get_child_count()
 	print("capture_m0: render instances still inside snapshot viewports = %d" % live_instances)
 
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
+	await _grab("lights_in_fb.png")
+	print("capture_m0: wrote lights_in_fb.png (current=%s)" % nav.current_id())
 	var shot := root.get_texture().get_image()
 	shot.save_png(OUT_DIR + "/snapshot.png")
 
@@ -82,3 +92,56 @@ func _distinct(img: Image) -> int:
 func _fail(msg: String) -> void:
 	push_error("capture_m0: " + msg)
 	quit(1)
+
+
+func _grab(file: String) -> Image:
+	for i: int in range(3):
+		await RenderingServer.frame_post_draw
+	var img := root.get_texture().get_image()
+	img.save_png(OUT_DIR + "/" + file)
+	print("capture_m0: wrote %s/%s" % [OUT_DIR, file])
+	return img
+
+
+func _reset_masks(node: Node) -> void:
+	if node is CanvasItem:
+		(node as CanvasItem).light_mask = 1
+	if node is Light2D:
+		node.range_item_cull_mask = 1
+		node.shadow_item_cull_mask = 1
+	elif node is LightOccluder2D:
+		node.occluder_light_mask = 1
+	for c: Node in node.get_children():
+		_reset_masks(c)
+
+
+func _lum(img: Image, r: Rect2i) -> float:
+	var sum := 0.0
+	for x: int in range(r.position.x, r.end.x):
+		for y: int in range(r.position.y, r.end.y):
+			sum += img.get_pixel(x, y).get_luminance()
+	return sum / float(r.size.x * r.size.y)
+
+
+func _diff_box(a: Image, b: Image) -> Array:
+	var box := Rect2i()
+	var n := 0
+	for x: int in range(a.get_width()):
+		for y: int in range(a.get_height()):
+			if a.get_pixel(x, y).is_equal_approx(b.get_pixel(x, y)):
+				continue
+			n += 1
+			box = Rect2i(x, y, 1, 1) if n == 1 else box.expand(Vector2i(x, y))
+	return [box, n]
+
+
+func _settle(cache: Node) -> int:
+	var frames := 0
+	while (cache.pending_jobs() > 0 or cache.get(&"_job_id") != &"") and frames < SETTLE_TIMEOUT_FRAMES:
+		await process_frame
+		frames += 1
+	return frames
+
+
+func _find_warm_light(frame: Node) -> Node2D:
+	return frame.get_node("Portals/a_to_b").get_child(0).get_node("Interactables/WarmLight") as Node2D
