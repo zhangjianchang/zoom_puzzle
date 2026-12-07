@@ -39,3 +39,22 @@ func test_refuses_to_start_away_from_start_frame() -> void:
 	assert_push_warning_count(1)
 	assert_eq(_tour.rows.size(), 0)
 	assert_false(_tour.is_running())
+
+
+func test_refused_step_aborts_with_empty_finished_and_no_hang() -> void:
+	_tour.loop_portals = [&"a_to_b", &"no_such_portal"] as Array[StringName]
+	watch_signals(_tour)
+	var ok: bool = await _tour.start()
+	assert_false(ok)
+	assert_signal_emitted_with_parameters(_tour, "finished", [""])
+	assert_eq(_tour.rows.size(), 1)
+	assert_false(_tour.is_running())
+	assert_push_error_count(1)
+
+
+func test_refused_start_does_not_reset_game_state() -> void:
+	_nav.zoom_in(&"a_to_b", true)
+	GameState.set_flag(&"debug.secret_open", true)
+	await _tour.start()
+	assert_true(bool(GameState.get_flag(&"debug.secret_open")))
+	assert_push_warning_count(1)

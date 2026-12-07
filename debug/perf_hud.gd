@@ -6,8 +6,7 @@ extends CanvasLayer
 @export var nav: ZoomNavigator
 @export var snapshots: SnapshotCache
 
-var _samples := PackedFloat32Array()
-var _sampling := false
+var _sampler := FrameSampler.new()
 var _last := {"max": 0.0, "p99": 0.0, "avg": 0.0}
 
 @onready var _label: Label = $Label
@@ -32,14 +31,14 @@ static func stats(samples: PackedFloat32Array) -> Dictionary:
 
 func _ready() -> void:
 	visible = false
+	_sampler.completed.connect(func(samples: PackedFloat32Array) -> void: _last = stats(samples))
 	if nav != null:
 		nav.transition_started.connect(_on_started)
 		nav.transition_finished.connect(_on_finished)
 
 
 func _process(delta: float) -> void:
-	if _sampling:
-		_samples.append(delta * 1000.0)
+	_sampler.tick(delta)
 	if visible:
 		_label.text = _build_text()
 
@@ -53,13 +52,11 @@ func last_stats() -> Dictionary:
 
 
 func _on_started(_kind: StringName) -> void:
-	_samples = PackedFloat32Array()
-	_sampling = true
+	_sampler.begin()
 
 
 func _on_finished(_current: StringName) -> void:
-	_sampling = false
-	_last = stats(_samples)
+	_sampler.finish()
 
 
 func _build_text() -> String:

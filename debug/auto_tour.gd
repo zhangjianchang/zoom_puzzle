@@ -6,17 +6,18 @@ extends Node
 signal finished(csv_path: String)
 
 const HEADER := "cycle,kind,from,to,frames,max_ms,p99_ms,avg_ms"
-const LOOP_PORTALS: Array[StringName] = [&"a_to_b", &"b_to_c", &"c_to_a"]
 
 @export var nav: ZoomNavigator
 @export var cycles: int = 20
 @export var write_csv: bool = true
+## Zoom-in portal ids for one cycle (followed by one zoom_out per entry).
+var loop_portals: Array[StringName] = [&"a_to_b", &"b_to_c", &"c_to_a"]
 
 ## One Dictionary per transition: cycle, kind, from, to, frames, max, p99, avg.
 var rows: Array[Dictionary] = []
 var _running := false
 var _pending := false
-var _sampling := false
+var _sampler := FrameSampler.new()
 var _samples := PackedFloat32Array()
 var _kind: StringName = &""
 
@@ -25,6 +26,7 @@ func _ready() -> void:
 	if nav != null:
 		nav.transition_started.connect(_on_started)
 		nav.transition_finished.connect(_on_finished)
+	_sampler.completed.connect(_on_sampled)
 
 
 func is_running() -> bool:
@@ -32,8 +34,7 @@ func is_running() -> bool:
 
 
 func _process(delta: float) -> void:
-	if _sampling:
-		_samples.append(delta * 1000.0)
+	_sampler.tick(delta)
 
 
 ## Runs the whole tour (a coroutine: await it, or listen for `finished`). Returns false when
@@ -41,21 +42,21 @@ func _process(delta: float) -> void:
 func start() -> bool:
 	if _running:
 		return false
-	GameState.reset()
 	if nav.current_id() != nav.graph.start:
 		push_warning("AutoTour: navigator is at '%s', not '%s'; tour not started" % [nav.current_id(), nav.graph.start])
 		return false
+	GameState.reset()
 	_running = true
 	rows.clear()
 	var ok := true
 	for cycle in range(1, cycles + 1):
-		for portal_id in LOOP_PORTALS:
+		for portal_id in loop_portals:
 			ok = await _step(cycle, func() -> bool: return nav.zoom_in(portal_id))
 			if not ok:
 				break
 		if not ok:
 			break
-		for i in 3:
+		for i in loop_portals.size():
 			ok = await _step(cycle, func() -> bool: return nav.zoom_out())
 			if not ok:
 				break
@@ -90,14 +91,18 @@ func _on_started(kind: StringName) -> void:
 	if not _pending:
 		return
 	_kind = kind
-	_samples = PackedFloat32Array()
-	_sampling = true
+	_sampler.begin()
 
 
+## The step only completes once the sampler has taken its trailing (commit-frame) sample.
 func _on_finished(_current: StringName) -> void:
 	if _pending:
-		_sampling = false
-		_pending = false
+		_sampler.finish()
+
+
+func _on_sampled(samples: PackedFloat32Array) -> void:
+	_samples = samples
+	_pending = false
 
 
 func _write_csv() -> String:

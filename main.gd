@@ -18,8 +18,10 @@ func _ready() -> void:
 	_wheel_timer.timeout.connect(_nav.end_scrub)
 	_nav.start(_nav.graph.start)
 	if "--auto-tour" in OS.get_cmdline_user_args():
-		_tour.finished.connect(func(_path: String) -> void: get_tree().quit())
-		_tour.start()
+		_tour.finished.connect(func(path: String) -> void: get_tree().quit(0 if path != "" else 1))
+		if not await _tour.start():
+			push_error("--auto-tour: tour did not complete")
+			get_tree().quit(1)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -51,7 +53,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_toggle_mode()
 	elif key.keycode == KEY_F1:
 		_hud.toggle()
-	elif key.keycode == KEY_F4 and not _tour.is_running():
+	elif key.keycode == KEY_F4 and not _tour.is_running() and not _nav.is_transitioning():
 		_tour.start()
 
 
