@@ -152,6 +152,16 @@ func test_non_instant_instantiates_after_transition() -> void:
 	assert_eq(_count_frames(_nav), 3)
 
 
+func test_light_slots_follow_reroot() -> void:
+	_nav.start(&"f_a")
+	var light := _nav.current_frame().get_portal(&"a_to_b").get_child(0).get_node("Interactables/WarmLight") as PointLight2D
+	assert_eq(light.range_item_cull_mask, LightSlots.mask_for(LightSlots.INNER_0))
+	assert_eq(light.range_item_cull_mask, 8)
+	assert_true(_nav.zoom_in(&"a_to_b", true))
+	assert_eq(light.range_item_cull_mask, LightSlots.mask_for(LightSlots.CURRENT))
+	assert_eq(light.shadow_item_cull_mask, 4)
+
+
 func test_stress_200_cycles() -> void:
 	_nav.start(&"f_a")
 	var ok := true

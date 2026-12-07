@@ -22,6 +22,13 @@ func _run() -> void:
 	var nav: Node = main.get_node(^"ZoomNavigator")
 	var cache: Node = main.get_node(^"SnapshotCache")
 	await process_frame
+	# Light slot isolation (Task 10): current = f_a, f_b live inner; f_b's warm glow must stay
+	# inside f_b's portal area.
+	for i: int in range(3):
+		await RenderingServer.frame_post_draw
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
+	root.get_texture().get_image().save_png(OUT_DIR + "/lights.png")
+	print("capture_m0: wrote %s/lights.png (current=%s)" % [OUT_DIR, nav.current_id()])
 	if not nav.zoom_in(&"a_to_b", true):
 		_fail("zoom_in(a_to_b) refused")
 		return
@@ -58,7 +65,7 @@ func _run() -> void:
 	times.sort()
 	print("capture_m0: f_c front %s, distinct colors in 8x8 grid = %d" % [img.get_size(), _distinct(img)])
 	print("capture_m0: get_image() read-back ms min=%.3f median=%.3f max=%.3f (n=%d)" % [
-		times[0], times[times.size() / 2], times[-1], times.size()])
+		times[0], times[int(times.size() / 2.0)], times[-1], times.size()])
 	print("capture_m0: wrote %s/snapshot.png and snapshot_f_c.png" % OUT_DIR)
 	quit(0)
 
@@ -67,7 +74,7 @@ func _distinct(img: Image) -> int:
 	var seen: Dictionary = {}
 	for ix: int in range(8):
 		for iy: int in range(8):
-			var c := img.get_pixel(ix * img.get_width() / 8, iy * img.get_height() / 8)
+			var c := img.get_pixel(ix * int(img.get_width() / 8.0), iy * int(img.get_height() / 8.0))
 			seen[c.to_html()] = true
 	return seen.size()
 

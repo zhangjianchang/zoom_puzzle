@@ -65,6 +65,7 @@ func apply(pool: Array[Frame]) -> void:
 		detach(inst)
 		inst.queue_free()
 	_refresh_fills()
+	_apply_light_slots()
 
 
 ## Instantiates at most one missing live frame (inner slots first, then the outer).
@@ -78,6 +79,7 @@ func flush_one() -> bool:
 		if inst != null:
 			_attach_inner(pid, inst)
 			_fill_frame(inst, &"")
+			_apply_light_slots()
 			return true
 	if outer == null and outer_id != &"":
 		var inst := instantiate(outer_id)
@@ -85,6 +87,7 @@ func flush_one() -> bool:
 			install_outer(inst)
 			if outer != null:
 				_fill_frame(outer, outer_portal)
+			_apply_light_slots()
 			return true
 	return false
 
@@ -156,6 +159,21 @@ static func detach(node: Node) -> void:
 
 static func is_visible(p: PortalDef) -> bool:
 	return GameState.has_all(p.visible_when)
+
+
+## outer -> OUTER, current -> CURRENT, live inner frames -> INNER_0 + index of their portal
+## in the current frame's FrameDef.portals (stable, at most 3).
+func _apply_light_slots() -> void:
+	if current == null:
+		return
+	LightSlots.apply(current, LightSlots.CURRENT)
+	if outer != null:
+		LightSlots.apply(outer, LightSlots.OUTER)
+	var portals := graph.get_frame(current_id).portals
+	for i: int in range(portals.size()):
+		var inst: Frame = inner.get(portals[i].id)
+		if inst != null:
+			LightSlots.apply(inst, LightSlots.INNER_0 + i)
 
 
 func _attach_inner(pid: StringName, inst: Frame) -> void:
