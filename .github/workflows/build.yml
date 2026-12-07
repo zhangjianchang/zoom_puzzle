@@ -7,9 +7,9 @@ on:
   workflow_call:
     inputs:
       artifact-retention:
-        description: Days to keep the uploaded build artifacts
+        description: Days to keep uploaded artifacts (0 = repository default)
         type: number
-        default: 7
+        default: 0
 
 permissions:
   contents: read

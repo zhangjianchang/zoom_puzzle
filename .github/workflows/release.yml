@@ -11,7 +11,19 @@ permissions:
   contents: read
 
 jobs:
+  # Fail within seconds on a misconfigured release, before the full build.
+  guards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Release guards (GodotSteam vendored, real App ID)
+        run: tools/ci/release_guards.sh .
+
   build:
+    needs: guards
     uses: ./.github/workflows/build.yml
     with:
       artifact-retention: 30
@@ -20,14 +32,6 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
-      # The guards need the repo (project.godot, addons/).
-      - uses: actions/checkout@v4
-        with:
-          lfs: true
-
-      - name: Release guards (GodotSteam vendored, real App ID)
-        run: tools/ci/release_guards.sh .
-
       - uses: actions/download-artifact@v4
         with:
           name: windows
@@ -37,6 +41,13 @@ jobs:
         with:
           name: linux
           path: build/linux
+
+      # upload-artifact@v4 drops POSIX file modes; restore +x for the Steam depot.
+      - name: Restore Linux exec bit
+        run: |
+          set -euo pipefail
+          chmod +x build/linux/ProjectZoom.x86_64
+          test -x build/linux/ProjectZoom.x86_64
 
       # game-ci/steam-deploy takes explicit depot ids (depotXId); without them
       # it would derive appId+X, so the STEAM_DEPOT_* secrets are wired here.
