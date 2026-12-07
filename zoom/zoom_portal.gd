@@ -15,9 +15,19 @@ func contains_point(frame_local: Vector2) -> bool:
 	return rect.has_point(frame_local)
 
 
+## Shows `frame` live in this portal. Re-attaching the current content only re-applies
+## the transform; a frame parented elsewhere (e.g. another portal) is moved here.
 func attach_live(frame: Frame) -> void:
-	_clear()
 	frame.transform = ZoomMath.child_local_transform(rect)
+	if _content == frame and frame.get_parent() == self:
+		_kind = &"live"
+		return
+	_clear()
+	var parent := frame.get_parent()
+	if parent is ZoomPortal:
+		(parent as ZoomPortal)._forget(frame)
+	if parent != null:
+		parent.remove_child(frame)
 	add_child(frame)
 	_content = frame
 	_kind = &"live"
@@ -40,10 +50,12 @@ func show_cover(tex: Texture2D) -> void:
 ## Removes the current content from the tree without freeing it.
 func detach_content() -> Node:
 	var c := _content
-	if c != null and c.get_parent() == self:
-		remove_child(c)
 	_content = null
 	_kind = &"empty"
+	if c == null or not is_instance_valid(c):
+		return null
+	if c.get_parent() == self:
+		remove_child(c)
 	return c
 
 
@@ -53,8 +65,16 @@ func content_kind() -> StringName:
 
 func _clear() -> void:
 	var c := detach_content()
-	if c != null:
+	# Content that was moved under another parent is no longer ours to free.
+	if c != null and c.get_parent() == null:
 		c.queue_free()
+
+
+## Called by another portal taking `node` away from this one.
+func _forget(node: Node) -> void:
+	if _content == node:
+		_content = null
+		_kind = &"empty"
 
 
 func _make_fill(tex: Texture2D) -> Node2D:
