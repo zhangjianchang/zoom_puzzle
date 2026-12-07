@@ -1,0 +1,197 @@
+class_name LiveWindow
+extends RefCounted
+## The live window of frames: outer, current and the current frame's live inner frames.
+## Assigns live / snapshot / cover content per LivePlan and instantiates missing live frames
+## (the pending queue: planned live slots without an instance) one per flush_one() call.
+## ZoomNavigator owns re-rooting: it rewires the slot state below, then calls apply().
+
+var graph: WorldGraph
+## Snapshot provider. Duck-typed: `request(frame_id) -> Texture2D`. Null = placeholders.
+var snapshots: Node = null
+## Parent of the top frame (the outer, or the current frame when there is no outer instance).
+var world: Node2D
+
+# Slot state (rewired by ZoomNavigator while re-rooting).
+var current: Frame = null
+var current_id: StringName = &""
+var outer: Frame = null
+var outer_id: StringName = &""
+var outer_portal: StringName = &""
+## Current frame's portal id -> live inner frame.
+var inner: Dictionary[StringName, Frame] = {}
+
+var _plan: LivePlan = null
+
+
+func _init(p_world: Node2D) -> void:
+	world = p_world
+
+
+func live_frame_count() -> int:
+	return (1 if current != null else 0) + (1 if outer != null else 0) + inner.size()
+
+
+## Sets the logical outer from [outer_frame, portal_id], or clears it for [].
+func set_outer(entry: Array) -> void:
+	outer_id = entry[0] if not entry.is_empty() else &""
+	outer_portal = entry[1] if not entry.is_empty() else &""
+
+
+## Re-plans the live window. Frames in `pool` (detached or not) are reused where they fit
+## and freed otherwise. Never instantiates; missing live frames are left for flush_one().
+func apply(pool: Array[Frame]) -> void:
+	_plan = LivePlanner.plan(graph, current_id, outer_id, outer_portal, is_visible)
+	for pid: StringName in inner.keys():
+		var inst: Frame = inner[pid]
+		if _plan.live_inner.get(pid, &"") != inst.frame_id:
+			inner.erase(pid)
+			pool.append(inst)
+	for pid: StringName in _plan.live_inner:
+		if not inner.has(pid) and current.get_portal(pid) != null:
+			var inst := take(pool, _plan.live_inner[pid])
+			if inst != null:
+				_attach_inner(pid, inst)
+	if outer == null and outer_id != &"":
+		var inst := take(pool, outer_id)
+		if inst != null:
+			install_outer(inst)
+	for inst: Frame in pool:
+		detach(inst)
+		inst.queue_free()
+	_refresh_fills()
+
+
+## Instantiates at most one missing live frame (inner slots first, then the outer).
+func flush_one() -> bool:
+	if current == null or _plan == null:
+		return false
+	for pid: StringName in _plan.live_inner:
+		if inner.has(pid) or current.get_portal(pid) == null:
+			continue
+		var inst := instantiate(_plan.live_inner[pid])
+		if inst != null:
+			_attach_inner(pid, inst)
+			_fill_frame(inst, &"")
+			return true
+	if outer == null and outer_id != &"":
+		var inst := instantiate(outer_id)
+		if inst != null:
+			install_outer(inst)
+			if outer != null:
+				_fill_frame(outer, outer_portal)
+			return true
+	return false
+
+
+func flush_all() -> void:
+	while flush_one():
+		pass
+
+
+## Puts `inst` under the world as the outer and moves the current frame into its holding portal.
+func install_outer(inst: Frame) -> void:
+	var holder := inst.get_portal(outer_portal)
+	if holder == null:
+		push_error("LiveWindow: frame '%s' has no portal '%s'" % [outer_id, outer_portal])
+		inst.queue_free()
+		set_outer([])
+		return
+	outer = inst
+	world.add_child(inst)
+	inst.transform = ZoomMath.outer_transform_for(holder.rect)
+	holder.attach_live(current)
+
+
+## Frees every frame and resets the slot state.
+func clear() -> void:
+	for c: Node in world.get_children():
+		world.remove_child(c)
+		c.queue_free()
+	current = null
+	current_id = &""
+	outer = null
+	inner.clear()
+	set_outer([])
+	_plan = null
+
+
+func instantiate(frame_id: StringName) -> Frame:
+	var def := graph.get_frame(frame_id)
+	if def == null or def.scene == null:
+		return null
+	var node := def.scene.instantiate()
+	var inst := node as Frame
+	if inst == null:
+		node.free()
+		return null
+	inst.frame_id = frame_id
+	inst.set_interactive(false)
+	return inst
+
+
+## Removes and returns the first frame in `pool` with `frame_id`, detached from its parent.
+func take(pool: Array[Frame], frame_id: StringName) -> Frame:
+	for i: int in range(pool.size()):
+		if pool[i].frame_id == frame_id:
+			var inst := pool[i]
+			pool.remove_at(i)
+			detach(inst)
+			return inst
+	return null
+
+
+static func detach(node: Node) -> void:
+	var parent := node.get_parent()
+	if parent is ZoomPortal:
+		(parent as ZoomPortal).detach_content()
+	elif parent != null:
+		parent.remove_child(node)
+
+
+static func is_visible(p: PortalDef) -> bool:
+	return GameState.has_all(p.visible_when)
+
+
+func _attach_inner(pid: StringName, inst: Frame) -> void:
+	current.get_portal(pid).attach_live(inst)
+	inner[pid] = inst
+
+
+## Snapshots/covers for every portal not showing a live frame; only current is interactive.
+func _refresh_fills() -> void:
+	for p: PortalDef in graph.get_frame(current_id).portals:
+		var node := current.get_portal(p.id)
+		if node == null or inner.has(p.id):
+			continue
+		if _plan.hidden.has(p.id):
+			node.show_cover(p.cover)
+		else:
+			node.attach_snapshot(_snapshot(p.target))
+	for inst: Frame in inner.values():
+		_fill_frame(inst, &"")
+		inst.set_interactive(false)
+	if outer != null:
+		_fill_frame(outer, outer_portal)
+		outer.set_interactive(false)
+	current.set_interactive(true)
+
+
+## Visible portals of `frame` (except `skip`) show snapshots, hidden ones their cover.
+func _fill_frame(frame: Frame, skip: StringName) -> void:
+	var def := graph.get_frame(frame.frame_id)
+	if def == null:
+		return
+	for p: PortalDef in def.portals:
+		var node := frame.get_portal(p.id)
+		if p.id == skip or node == null:
+			continue
+		if is_visible(p):
+			node.attach_snapshot(_snapshot(p.target))
+		else:
+			node.show_cover(p.cover)
+
+
+func _snapshot(frame_id: StringName) -> Texture2D:
+	if snapshots == null:
+		return null
+	return snapshots.call(&"request", frame_id) as Texture2D
