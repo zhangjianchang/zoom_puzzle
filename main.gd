@@ -6,7 +6,8 @@ const WHEEL_STEP := 0.08
 const WHEEL_IDLE_SEC := 0.15
 
 @onready var _nav: ZoomNavigator = $ZoomNavigator
-@onready var _mode_label: Label = $Hud/ModeLabel
+@onready var _hud: PerfHUD = $PerfHud
+@onready var _tour: AutoTour = $AutoTour
 @onready var _wheel_timer: Timer = $WheelTimer
 
 
@@ -15,8 +16,10 @@ func _ready() -> void:
 	_nav.transition_started.connect(_on_transition_started)
 	_nav.transition_finished.connect(_on_transition_finished)
 	_wheel_timer.timeout.connect(_nav.end_scrub)
-	_update_mode_label()
 	_nav.start(_nav.graph.start)
+	if "--auto-tour" in OS.get_cmdline_user_args():
+		_tour.finished.connect(func(_path: String) -> void: get_tree().quit())
+		_tour.start()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -46,6 +49,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_update_cursor(get_viewport().get_mouse_position())
 	elif key.keycode == KEY_F2:
 		_toggle_mode()
+	elif key.keycode == KEY_F1:
+		_hud.toggle()
+	elif key.keycode == KEY_F4 and not _tour.is_running():
+		_tour.start()
 
 
 ## One wheel tick: starts a scrub if none is active (up = in under the cursor, down = out),
@@ -70,12 +77,6 @@ func _toggle_mode() -> void:
 		_nav.end_scrub()
 	var scrub := _nav.input_mode == ZoomNavigator.InputMode.CLICK
 	_nav.input_mode = ZoomNavigator.InputMode.SCRUB if scrub else ZoomNavigator.InputMode.CLICK
-	_update_mode_label()
-
-
-func _update_mode_label() -> void:
-	var mode := "SCRUB" if _nav.input_mode == ZoomNavigator.InputMode.SCRUB else "CLICK"
-	_mode_label.text = "Mode: %s (F2)" % mode
 
 
 ## M0 uses the cross cursor in place of a magnifier over available portals.

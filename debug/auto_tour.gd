@@ -1,0 +1,117 @@
+class_name AutoTour
+extends Node
+## F4 automated zoom tour. Drives the navigator API by portal id: per cycle zoom_in x3 around the
+## graybox loop, then zoom_out x3. Records per-transition frame-time stats and writes them to CSV.
+
+signal finished(csv_path: String)
+
+const HEADER := "cycle,kind,from,to,frames,max_ms,p99_ms,avg_ms"
+const LOOP_PORTALS: Array[StringName] = [&"a_to_b", &"b_to_c", &"c_to_a"]
+
+@export var nav: ZoomNavigator
+@export var cycles: int = 20
+@export var write_csv: bool = true
+
+## One Dictionary per transition: cycle, kind, from, to, frames, max, p99, avg.
+var rows: Array[Dictionary] = []
+var _running := false
+var _pending := false
+var _sampling := false
+var _samples := PackedFloat32Array()
+var _kind: StringName = &""
+
+
+func _ready() -> void:
+	if nav != null:
+		nav.transition_started.connect(_on_started)
+		nav.transition_finished.connect(_on_finished)
+
+
+func is_running() -> bool:
+	return _running
+
+
+func _process(delta: float) -> void:
+	if _sampling:
+		_samples.append(delta * 1000.0)
+
+
+## Runs the whole tour (a coroutine: await it, or listen for `finished`). Returns false when
+## it cannot start (already running, or the navigator is not at the start frame).
+func start() -> bool:
+	if _running:
+		return false
+	GameState.reset()
+	if nav.current_id() != nav.graph.start:
+		push_warning("AutoTour: navigator is at '%s', not '%s'; tour not started" % [nav.current_id(), nav.graph.start])
+		return false
+	_running = true
+	rows.clear()
+	var ok := true
+	for cycle in range(1, cycles + 1):
+		for portal_id in LOOP_PORTALS:
+			ok = await _step(cycle, func() -> bool: return nav.zoom_in(portal_id))
+			if not ok:
+				break
+		if not ok:
+			break
+		for i in 3:
+			ok = await _step(cycle, func() -> bool: return nav.zoom_out())
+			if not ok:
+				break
+		if not ok:
+			break
+	_running = false
+	var path := ""
+	if ok:
+		path = _write_csv() if write_csv else ""
+	finished.emit(path)
+	return ok
+
+
+func _step(cycle: int, action: Callable) -> bool:
+	var from := nav.current_id()
+	_pending = true
+	if not action.call():
+		_pending = false
+		push_error("AutoTour: transition refused at cycle %d from '%s'" % [cycle, from])
+		return false
+	while _pending:
+		await get_tree().process_frame
+	var s := PerfHUD.stats(_samples)
+	rows.append({
+		"cycle": cycle, "kind": _kind, "from": from, "to": nav.current_id(),
+		"frames": _samples.size(), "max": s["max"], "p99": s["p99"], "avg": s["avg"],
+	})
+	return true
+
+
+func _on_started(kind: StringName) -> void:
+	if not _pending:
+		return
+	_kind = kind
+	_samples = PackedFloat32Array()
+	_sampling = true
+
+
+func _on_finished(_current: StringName) -> void:
+	if _pending:
+		_sampling = false
+		_pending = false
+
+
+func _write_csv() -> String:
+	var stamp := Time.get_datetime_string_from_system().replace(":", "-").replace("T", "_")
+	var path := "user://m0_perf_%s_%s.csv" % [OS.get_name().to_lower(), stamp]
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		push_error("AutoTour: cannot write %s (error %d)" % [path, FileAccess.get_open_error()])
+		return ""
+	file.store_line(HEADER)
+	for r in rows:
+		file.store_line("%d,%s,%s,%s,%d,%.3f,%.3f,%.3f" % [
+			r["cycle"], r["kind"], r["from"], r["to"], r["frames"], r["max"], r["p99"], r["avg"]])
+	file.close()
+	var abs_path := ProjectSettings.globalize_path(path)
+	print("AutoTour: wrote ", abs_path)
+	return abs_path

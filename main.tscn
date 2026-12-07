@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://main.gd" id="1_main"]
 [ext_resource type="Script" path="res://zoom/zoom_navigator.gd" id="2_nav"]
 [ext_resource type="Resource" path="res://data/world_graph.tres" id="3_graph"]
+[ext_resource type="PackedScene" path="res://debug/perf_hud.tscn" id="5_hud"]
+[ext_resource type="Script" path="res://debug/auto_tour.gd" id="6_tour"]
 [ext_resource type="Script" path="res://zoom/snapshot_cache.gd" id="4_snap"]
 
 [node name="Main" type="Node2D"]
@@ -20,11 +22,10 @@ snapshots = NodePath("../SnapshotCache")
 [node name="WheelTimer" type="Timer" parent="."]
 one_shot = true
 
-[node name="Hud" type="CanvasLayer" parent="."]
+[node name="PerfHud" parent="." node_paths=PackedStringArray("nav", "snapshots") instance=ExtResource("5_hud")]
+nav = NodePath("../ZoomNavigator")
+snapshots = NodePath("../SnapshotCache")
 
-[node name="ModeLabel" type="Label" parent="Hud"]
-offset_left = 12.0
-offset_top = 8.0
-offset_right = 260.0
-offset_bottom = 34.0
-text = "Mode: CLICK (F2)"
+[node name="AutoTour" type="Node" parent="." node_paths=PackedStringArray("nav")]
+script = ExtResource("6_tour")
+nav = NodePath("../ZoomNavigator")
