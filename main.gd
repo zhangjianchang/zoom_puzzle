@@ -96,5 +96,4 @@ func _on_transition_finished(_current: StringName) -> void:
 
 
 func _on_loop_closed() -> void:
-	# TODO(Task 13): PlatformService.unlock_achievement(&"ACH_M0_LOOP")
-	pass
+	PlatformService.unlock_achievement(&"ACH_M0_LOOP")

@@ -5,10 +5,12 @@ config_version=5
 
 config/name="ProjectZoom"
 run/main_scene="res://main.tscn"
+steam/app_id=480
 
 [autoload]
 
 GameState="*res://core/game_state.gd"
+PlatformService="*res://core/platform/platform_service.gd"
 
 [display]
 
