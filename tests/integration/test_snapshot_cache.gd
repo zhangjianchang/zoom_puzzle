@@ -115,3 +115,87 @@ func test_navigator_portals_track_front_texture() -> void:
 	_cache.invalidate_all()
 	await _drain()
 	assert_eq(_fill_texture(b_to_c), _cache.request(&"f_c"), "re-assigned after each swap")
+
+
+func test_paused_cache_starts_no_jobs() -> void:
+	_cache.request(&"f_a")
+	_cache.set_paused(true)
+	assert_true(_cache.is_paused())
+	var before := _cache.pending_jobs()
+	await wait_process_frames(5)
+	assert_eq(_cache.pending_jobs(), before, "no job starts while paused")
+	assert_eq(_cache.get(&"_job_id"), &"")
+	_cache.set_paused(false)
+	await _drain()
+	assert_eq(_cache.pending_jobs(), 0, "queued jobs drain after resume")
+
+
+func _make_nav() -> ZoomNavigator:
+	var nav := ZoomNavigator.new()
+	nav.graph = _cache.graph
+	nav.snapshots = _cache
+	nav.transition_duration = 0.2
+	add_child_autofree(nav)
+	return nav
+
+
+## Counts Frame instances entering the cache's subtree (one per snapshot job started).
+func _count_cache_instantiations(counter: Dictionary) -> Callable:
+	var cb := func(node: Node) -> void:
+		if node is Frame and _cache.is_ancestor_of(node):
+			counter[&"n"] = int(counter.get(&"n", 0)) + 1
+	get_tree().node_added.connect(cb)
+	return cb
+
+
+func test_no_snapshot_jobs_during_transition() -> void:
+	var nav := _make_nav()
+	nav.start(&"f_a")
+	assert_gt(_cache.pending_jobs(), 0)
+	var counter: Dictionary = {}
+	var cb := _count_cache_instantiations(counter)
+	assert_true(nav.zoom_in(&"a_to_b"))
+	assert_true(_cache.is_paused())
+	var pending := _cache.pending_jobs()
+	var frames := 0
+	while nav.is_transitioning():
+		await get_tree().process_frame
+		frames += 1
+		assert_true(_cache.pending_jobs() >= pending, "pending jobs never decrease mid-transition")
+		pending = _cache.pending_jobs()
+	assert_gt(frames, 2, "the transition spanned several process frames")
+	get_tree().node_added.disconnect(cb)
+	assert_eq(int(counter.get(&"n", 0)), 0, "no frame instantiated by the cache mid-transition")
+	assert_false(_cache.is_paused(), "resumed when the transition ends")
+	await _drain()
+	assert_eq(_cache.pending_jobs(), 0, "queued jobs drain after the transition")
+
+
+func test_scrub_pauses_until_released() -> void:
+	var nav := _make_nav()
+	nav.start(&"f_a")
+	assert_true(nav.begin_scrub_in(&"a_to_b"))
+	nav.scrub_by(0.4)
+	var pending := _cache.pending_jobs()
+	await wait_process_frames(5)  # the player holds the scrub
+	assert_true(_cache.is_paused())
+	assert_eq(_cache.pending_jobs(), pending, "no jobs while the scrub is held")
+	nav.end_scrub()
+	await wait_for_signal(nav.transition_finished, 3.0)
+	assert_false(_cache.is_paused())
+	await _drain()
+	assert_eq(_cache.pending_jobs(), 0)
+
+
+func test_instant_transition_and_restart_leave_cache_running() -> void:
+	var nav := _make_nav()
+	nav.start(&"f_a")
+	assert_true(nav.zoom_in(&"a_to_b", true))
+	assert_false(_cache.is_paused(), "instant transitions do not leave the cache paused")
+	assert_true(nav.zoom_out())
+	assert_true(_cache.is_paused())
+	nav.start(&"f_a")  # aborts the running transition
+	assert_false(_cache.is_paused(), "start() resumes a cache paused by an aborted transition")
+	assert_true(nav.zoom_in(&"a_to_b"))
+	nav.free()  # navigator gone mid-transition
+	assert_false(_cache.is_paused(), "a freed navigator does not leave the cache paused")

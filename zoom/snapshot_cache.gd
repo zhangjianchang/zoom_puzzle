@@ -5,7 +5,8 @@ extends Node
 ## a fresh instance of the frame into the back buffer, its portals filled with the FRONT
 ## textures of their targets (possibly its own), then swaps. Recursion therefore deepens by
 ## one level per render; invalidate_all() schedules REFRESH_PASSES rounds over every entry.
-## At most one job starts per process frame.
+## At most one job starts per process frame, and none while paused: ZoomNavigator pauses
+## the cache for every transition so instantiation and renders happen in idle frames only.
 
 ## Emitted after an entry's buffers swap: textures from earlier request() calls for this
 ## frame now show the back buffer, so holders must re-request.
@@ -45,6 +46,9 @@ var _last_start_frame: int = -1
 ## does). Latched to FALLBACK the first time a job waits a whole frame without it (jobs then
 ## finish one process frame later); any later frame_post_draw switches back to SIGNAL.
 var _post_draw := _PostDraw.UNKNOWN
+## While set no job starts; requests and invalidations still queue. A job already in flight
+## still finishes (its instantiation and render happened before the pause).
+var _paused := false
 
 
 func _enter_tree() -> void:
@@ -67,7 +71,7 @@ func _process(_delta: float) -> void:
 		# A whole frame passed without frame_post_draw: no real drawing here.
 		_post_draw = _PostDraw.FALLBACK
 		_finish_job()
-	if _job_id == &"" and frame != _last_start_frame:
+	if _job_id == &"" and frame != _last_start_frame and not _paused:
 		_start_next_job(frame)
 
 
@@ -80,6 +84,15 @@ func request(frame_id: StringName) -> Texture2D:
 		if entry == null:
 			return null
 	return entry.front_texture()
+
+
+## Pauses (true) or resumes (false) starting jobs. Queued jobs run after the resume.
+func set_paused(value: bool) -> void:
+	_paused = value
+
+
+func is_paused() -> bool:
+	return _paused
 
 
 ## Marks every entry for re-render: REFRESH_PASSES rounds over all entries.

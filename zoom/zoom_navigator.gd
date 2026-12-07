@@ -18,10 +18,15 @@ enum InputMode { CLICK, SCRUB }
 			_win.graph = value
 @export var transition_duration: float = 0.75
 
-## Snapshot provider for portals without a live frame. Null = placeholder fills.
+## Snapshot provider for portals without a live frame. Null = placeholder fills. Paused for
+## the length of every transition (snapshot jobs instantiate and render: idle frames only).
 @export var snapshots: SnapshotCache = null:
 	set(value):
+		if _transitioning and snapshots != null:
+			snapshots.set_paused(false)
 		snapshots = value
+		if _transitioning and snapshots != null:
+			snapshots.set_paused(true)
 		if _win != null:
 			_win.snapshots = value
 
@@ -55,6 +60,10 @@ func _init() -> void:
 func _ready() -> void:
 	_camera.make_current()
 	GameState.flag_changed.connect(_on_flag_changed)
+
+
+func _exit_tree() -> void:
+	_set_cache_paused(false)  # never leave a shared cache paused by an unfinished transition
 
 
 func _process(_delta: float) -> void:
@@ -197,6 +206,7 @@ func portal_at_screen(screen_pos: Vector2) -> StringName:
 
 func _begin(kind: StringName) -> void:
 	_transitioning = true
+	_set_cache_paused(true)
 	transition_started.emit(kind)
 
 
@@ -312,6 +322,7 @@ func _end(instant: bool) -> void:
 	_reset_camera()
 	_tween = null
 	_transitioning = false
+	_set_cache_paused(false)
 	if instant:
 		_win.flush_all()
 	transition_finished.emit(_win.current_id)
@@ -384,11 +395,17 @@ func _clear_all() -> void:
 		_tween.kill()
 		_tween = null
 	_transitioning = false
+	_set_cache_paused(false)
 	_stale.clear()
 	_scrub.active = false
 	_stack.clear()
 	_win.clear()
 	_reset_camera()
+
+
+func _set_cache_paused(value: bool) -> void:
+	if snapshots != null:
+		snapshots.set_paused(value)
 
 
 func _is_available(p: PortalDef) -> bool:
