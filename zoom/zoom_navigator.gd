@@ -33,6 +33,8 @@ var _stale: Array[Frame] = []
 var _transitioning := false
 var _tween: Tween = null
 var _scrub := ScrubState.new()
+## Raw entry popped by the scrub-out re-root ([] when the stack was empty); restored on spring-back.
+var _popped: Array = []
 
 var input_mode: InputMode = InputMode.CLICK
 
@@ -140,7 +142,7 @@ func end_scrub() -> void:
 	var commit := _scrub.commits()
 	var done: Callable
 	if _scrub.kind == &"in":
-		done = _finish_in.bind(def, false) if commit else _end.bind(false)
+		done = _finish_in.bind(def, false) if commit else _spring_back_in
 	else:
 		done = _finish_out.bind(false) if commit else _undo_reroot_out.bind(def)
 	var from := _scrub.t
@@ -152,6 +154,11 @@ func end_scrub() -> void:
 		done.call()
 	else:
 		_run_tween(from, to, def.rect, done, duration)
+
+
+## Number of entries on the nav stack.
+func nav_depth() -> int:
+	return _stack.size()
 
 
 func is_transitioning() -> bool:
@@ -200,7 +207,7 @@ func _run_tween(from: float, to: float, rect: Rect2, done: Callable, duration: f
 	_tween.finished.connect(done)
 
 
-func _finish_in(def: PortalDef, instant: bool, quiet: bool = false) -> void:
+func _finish_in(def: PortalDef, instant: bool, undo: bool = false) -> void:
 	var pool: Array[Frame] = []
 	var child: Frame = _win.inner.get(def.id, null)
 	if child != null and child.frame_id != def.target:
@@ -223,14 +230,17 @@ func _finish_in(def: PortalDef, instant: bool, quiet: bool = false) -> void:
 	_win.world.add_child(old)
 	old.transform = ZoomMath.outer_transform_for(holder.rect)
 	holder.attach_live(child)
-	_stack.push(old_id, def.id, def.target)
+	if undo:
+		_stack.restore(_popped)
+	else:
+		_stack.push(old_id, def.id, def.target)
 	_win.outer = old
 	_win.set_outer([old_id, def.id])
 	_win.current = child
 	_win.current_id = def.target
 	_win.apply(pool)
 	_end(instant)
-	if _win.current_id == graph.start and not quiet:
+	if _win.current_id == graph.start and not undo:
 		loop_closed.emit()
 
 
@@ -251,7 +261,8 @@ func _in_def(portal_id: StringName) -> PortalDef:
 ## camera jumps to the matching pose (t=1), so nothing changes on screen. Returns the outer's
 ## portal def toward the old current frame, or null when there is no (usable) outer.
 func _reroot_out() -> PortalDef:
-	var entry := _resolve(_stack.pop())
+	_popped = _stack.pop()
+	var entry := _resolve(_popped)
 	if entry.is_empty():
 		return null
 	var outer_id: StringName = entry[0]
@@ -272,8 +283,14 @@ func _reroot_out() -> PortalDef:
 	return graph.get_portal(outer_id, portal_id)
 
 
-## Scrub-out spring-back: re-enter the frame the early re-root left, which restores the outer
-## and the nav stack entry exactly like a click zoom-in would (without signalling a loop).
+## Scrub-in spring-back: nothing was re-rooted, but flag changes made meanwhile need applying.
+func _spring_back_in() -> void:
+	_win.apply([])
+	_end(false)
+
+
+## Scrub-out spring-back: re-enter the frame the early re-root left, restoring the outer and
+## the exact popped nav stack entry (nothing when it was empty); no loop signal.
 func _undo_reroot_out(def: PortalDef) -> void:
 	_stale.clear()  # the old inner frames are re-planned and re-instantiated lazily
 	_finish_in(def, false, true)

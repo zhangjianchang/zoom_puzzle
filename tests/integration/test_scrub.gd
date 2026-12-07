@@ -97,3 +97,28 @@ func test_begin_rejections_and_noop() -> void:
 	assert_false(_nav.begin_scrub_in(&"nope"))
 	_nav.scrub_by(0.5)  # no-op while idle
 	assert_false(_nav.is_scrubbing())
+
+
+func test_scrub_out_spring_back_from_empty_stack() -> void:
+	assert_eq(_nav.nav_depth(), 0)
+	assert_true(_nav.begin_scrub_out())
+	_nav.scrub_by(-0.3)
+	_nav.end_scrub()
+	await wait_for_signal(_nav.transition_finished, 3.0)
+	assert_eq(_nav.current_id(), &"f_a")
+	assert_eq(_nav.nav_depth(), 0, "spring-back must not push a stack entry")
+	GameState.set_flag(&"debug.secret_open", true)
+	assert_true(_nav.zoom_in(&"a_secret", true))
+	assert_true(_nav.zoom_out(true))
+	assert_eq(_nav.current_id(), &"f_a")
+
+
+func test_scrub_in_spring_back_applies_flag_change() -> void:
+	assert_true(_nav.begin_scrub_in(&"a_to_b"))
+	_nav.scrub_by(0.3)
+	GameState.set_flag(&"debug.secret_open", true)
+	_nav.end_scrub()
+	await wait_for_signal(_nav.transition_finished, 3.0)
+	assert_eq(_nav.current_id(), &"f_a")
+	var portal := _nav.current_frame().get_portal(&"a_secret")
+	assert_ne(portal.content_kind(), &"cover")

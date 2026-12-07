@@ -37,3 +37,9 @@ func size() -> int:
 
 func clear() -> void:
 	_entries.clear()
+
+
+## Puts back an entry removed by pop() exactly as it was (no loop truncation).
+func restore(entry: Array) -> void:
+	if not entry.is_empty():
+		_entries.append(entry)
