@@ -6,8 +6,14 @@ extends RefCounted
 ## ZoomNavigator owns re-rooting: it rewires the slot state below, then calls apply().
 
 var graph: WorldGraph
-## Snapshot provider. Duck-typed: `request(frame_id) -> Texture2D`. Null = placeholders.
-var snapshots: Node = null
+## Snapshot provider. Null = placeholders. Its snapshot_updated triggers refresh_snapshots().
+var snapshots: SnapshotCache = null:
+	set(value):
+		if snapshots != null and snapshots.snapshot_updated.is_connected(refresh_snapshots):
+			snapshots.snapshot_updated.disconnect(refresh_snapshots)
+		snapshots = value
+		if snapshots != null:
+			snapshots.snapshot_updated.connect(refresh_snapshots)
 ## Parent of the top frame (the outer, or the current frame when there is no outer instance).
 var world: Node2D
 
@@ -157,16 +163,21 @@ func _attach_inner(pid: StringName, inst: Frame) -> void:
 	inner[pid] = inst
 
 
+## Targeted refresh after SnapshotCache swapped `frame_id`'s buffers: re-assigns only the
+## snapshot fills showing `frame_id` (the texture they hold is now the back buffer).
+func refresh_snapshots(frame_id: StringName) -> void:
+	if current == null or _plan == null:
+		return
+	_fill_current(frame_id)
+	for inst: Frame in inner.values():
+		_fill_frame(inst, &"", frame_id)
+	if outer != null:
+		_fill_frame(outer, outer_portal, frame_id)
+
+
 ## Snapshots/covers for every portal not showing a live frame; only current is interactive.
 func _refresh_fills() -> void:
-	for p: PortalDef in graph.get_frame(current_id).portals:
-		var node := current.get_portal(p.id)
-		if node == null or inner.has(p.id):
-			continue
-		if _plan.hidden.has(p.id):
-			node.show_cover(p.cover)
-		else:
-			node.attach_snapshot(_snapshot(p.target))
+	_fill_current(&"")
 	for inst: Frame in inner.values():
 		_fill_frame(inst, &"")
 		inst.set_interactive(false)
@@ -176,14 +187,31 @@ func _refresh_fills() -> void:
 	current.set_interactive(true)
 
 
+## Current-frame portals without a live frame: cover if hidden, else snapshot. A non-empty
+## `only_target` restricts this to visible portals leading to that frame.
+func _fill_current(only_target: StringName) -> void:
+	for p: PortalDef in graph.get_frame(current_id).portals:
+		var node := current.get_portal(p.id)
+		if node == null or inner.has(p.id):
+			continue
+		if _plan.hidden.has(p.id):
+			if only_target == &"":
+				node.show_cover(p.cover)
+		elif only_target == &"" or p.target == only_target:
+			node.attach_snapshot(_snapshot(p.target))
+
+
 ## Visible portals of `frame` (except `skip`) show snapshots, hidden ones their cover.
-func _fill_frame(frame: Frame, skip: StringName) -> void:
+## A non-empty `only_target` restricts this to visible portals leading to that frame.
+func _fill_frame(frame: Frame, skip: StringName, only_target: StringName = &"") -> void:
 	var def := graph.get_frame(frame.frame_id)
 	if def == null:
 		return
 	for p: PortalDef in def.portals:
 		var node := frame.get_portal(p.id)
 		if p.id == skip or node == null:
+			continue
+		if only_target != &"" and (p.target != only_target or not is_visible(p)):
 			continue
 		if is_visible(p):
 			node.attach_snapshot(_snapshot(p.target))
@@ -194,4 +222,4 @@ func _fill_frame(frame: Frame, skip: StringName) -> void:
 func _snapshot(frame_id: StringName) -> Texture2D:
 	if snapshots == null:
 		return null
-	return snapshots.call(&"request", frame_id) as Texture2D
+	return snapshots.request(frame_id)

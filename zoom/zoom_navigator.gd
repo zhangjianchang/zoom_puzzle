@@ -16,8 +16,8 @@ signal loop_closed()
 			_win.graph = value
 @export var transition_duration: float = 0.75
 
-## Snapshot provider (Task 9). Duck-typed: `request(frame_id) -> Texture2D`. Null = placeholders.
-var snapshots: Node = null:
+## Snapshot provider for portals without a live frame. Null = placeholder fills.
+@export var snapshots: SnapshotCache = null:
 	set(value):
 		snapshots = value
 		if _win != null:

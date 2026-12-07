@@ -3,10 +3,16 @@
 [ext_resource type="Script" path="res://main.gd" id="1_main"]
 [ext_resource type="Script" path="res://zoom/zoom_navigator.gd" id="2_nav"]
 [ext_resource type="Resource" path="res://data/world_graph.tres" id="3_graph"]
+[ext_resource type="Script" path="res://zoom/snapshot_cache.gd" id="4_snap"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_main")
 
-[node name="ZoomNavigator" type="Node2D" parent="."]
+[node name="SnapshotCache" type="Node" parent="."]
+script = ExtResource("4_snap")
+graph = ExtResource("3_graph")
+
+[node name="ZoomNavigator" type="Node2D" parent="." node_paths=PackedStringArray("snapshots")]
 script = ExtResource("2_nav")
 graph = ExtResource("3_graph")
+snapshots = NodePath("../SnapshotCache")
