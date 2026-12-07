@@ -100,7 +100,7 @@
 
 ## 3. Step 2：Steam Deck 验收（待办）
 
-依赖 H1～H5（见第 7 节），需要先有 Steam beta 分支才能装到 Deck 上。
+依赖 H2～H5（见第 7 节；H1 已完成），需要先有 Steam beta 分支才能装到 Deck 上。
 
 - [ ] 用 Steam beta 版本在 Steam Deck 上跑 AutoTour，**P99 ≤ 16.7 ms**。
 - [ ] 在 1280×800 分辨率下显示**完整画布**（1920×1200，16:10）。
@@ -108,12 +108,12 @@
 
 ## 4. Step 3：网页版验收（待办）
 
-本机没有安装导出模板，也没有跑过 Web 导出。
+Web 包已由 CI 导出（2026-12-07 首次 CI，artifact `web`，约 12 MB，在 GitHub Actions 页面下载）；还没有人在浏览器里跑过。Web 预设关闭了多线程，用普通静态服务器（如 `python3 -m http.server`）即可运行。
 
 - [ ] 在桌面版 Chrome 上跑转场：没有可感知的卡顿，**最大帧时间 ≤ 33 ms**。
 - [ ] 在桌面版 Safari 上同样验收。
 - [ ] 转场结束后的分帧实例化允许轻微掉帧，具体数据记入报告。
-- [ ] 确认网页导出里没有 `addons/godotsteam/`（CI 的 `check_artifacts.sh` 会检查）。
+- [x] 确认网页导出里没有 `addons/godotsteam/`：首次 CI 的 `check_artifacts.sh` 在真实 Web 导出上通过。
 
 ## 5. Step 4：快照验收（Mac 已完成）
 
@@ -147,18 +147,22 @@
 
 ## 7. 流水线状态
 
-**已完成并仅在本机验证过：**
+**已在 GitHub CI 上验证（2026-12-07 首次运行，commit `9e498be`，[run 47774160663](https://github.com/zhangjianchang/zoom_puzzle/actions/runs/47774160663)，约 2 分钟，全部通过）：**
 
-- `.github/workflows/ci.yml`（测试 + 导出）与 `release.yml`（发布）；两者通过可复用工作流 `build.yml` 共用导出步骤，防止漂移。
-- `export_presets.cfg`：用 `--export-pack` 本地验证过，没有装导出模板，没有跑过真正的导出。
-- `tools/ci/check_artifacts.sh`：用夹具目录和一个 Web `.pck` 测过；`tests/ci/*.sh` 2 个脚本通过。
-- `release.yml` 的早期 guard job：用 YAML 解析和 `bash -n` 验证。
-- GUT：104 / 104 通过（最终评审修复轮之后；修复前为 96 / 96）。
-- **没有 push，没有在 GitHub 上跑过任何一次 CI，也没有向 Steam 或 itch 发过任何东西。**
+- `.github/workflows/ci.yml` → 可复用工作流 `build.yml`：安装 Godot 4.7.2 与导出模板、`--headless --import`、GUT 104 / 104、三个预设的 `--export-release`、`check_artifacts.sh`、`tests/ci/test_check_artifacts.sh`、上传产物，每一步都成功。
+- `export_presets.cfg`：手写的预设被真实导出接受；产物文件名与 `check_artifacts.sh` 的预期一致。
+- `tools/ci/install_godot.sh`：zip 和 `.tpz` 的解压结构、模板目录 `4.7.2.stable` 都正确。
+- 产物：`windows` 约 40 MB、`linux` 约 31 MB、`web` 约 12 MB（Actions 页面可下载，需要登录 GitHub）。
+- 仓库：`github.com/zhangjianchang/zoom_puzzle`，`main` 分支；15 个 PNG 已迁到 Git LFS（历史已重写，迁移前备份为本地的 `ProjectZoom-pre-lfs.bundle`）。
+
+**只在本机验证过：**
+
+- `release.yml` 的早期 guard job 与 `tools/ci/release_guards.sh`：用 YAML 解析、`bash -n` 和 `tests/ci/test_release_guards.sh` 验证；还没有打过 `v*` tag，发布流水线一次都没跑过。
+- **没有向 Steam 或 itch 发过任何东西。**
 
 **待人工完成：**
 
-- [ ] **H1** 建 GitHub 仓库并启用 LFS，跑第一次 CI（工作流里的 action 版本、导出预设里的 key 和安装目录，都要等这次才能验证）。
+- [x] **H1** 建 GitHub 仓库并启用 LFS，跑第一次 CI：2026-12-07 完成，见上。
 - [ ] **H2** Steamworks：
   - 用真实 app_id 替换 `application/steam/app_id` 里的 480（Valve 的 Spacewar 测试号）。
   - 建 depots 并写进 secrets。
@@ -217,10 +221,11 @@
 | 项 | 谁 | 状态 |
 |---|---|---|
 | Windows 验收（第 2 节） | 有 Windows 机器的人 | 待办 |
-| Steam Deck 验收（第 3 节） | 完成 H1～H5 之后 | 待办 |
-| 网页版验收（第 4 节） | 有浏览器的人（依赖 H1 的导出模板） | 待办 |
+| Steam Deck 验收（第 3 节） | 完成 H2～H5 之后 | 待办 |
+| 网页版验收（第 4 节） | 有浏览器的人（下载 CI 的 `web` 产物即可） | 待办 |
 | CLICK / SCRUB 试玩与决定（第 8 节） | 团队 + 外部试玩者 | 待办 |
 | 更新 `docs/技术方案.md` 第 16 节第 4 条 | 试玩决定之后 | 待办（本次没改） |
-| H1～H5、GodotSteam 引入 | 人工 | 待办 |
+| H1：GitHub 仓库 + LFS + 首次 CI | 人工 | **已完成**（2026-12-07） |
+| H2～H5、GodotSteam 引入 | 人工 | 待办 |
 | 在暂停快照任务的修复之后重跑 Mac AutoTour，替换第 1 节的 CSV 和冷启动数字 | 有 Mac 的人 | 待办 |
 | 复核第 9 节结论 | 以上都做完之后 | 待办 |
