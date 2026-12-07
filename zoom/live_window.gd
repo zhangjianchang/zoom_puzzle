@@ -27,6 +27,9 @@ var outer_portal: StringName = &""
 var inner: Dictionary[StringName, Frame] = {}
 
 var _plan: LivePlan = null
+## Current frame id `_plan` was built for. ZoomNavigator re-roots (zoom-out) before the
+## apply() that re-plans, so in between the slots no longer match `_plan`.
+var _plan_current: StringName = &""
 
 
 func _init(p_world: Node2D) -> void:
@@ -47,6 +50,7 @@ func set_outer(entry: Array) -> void:
 ## and freed otherwise. Never instantiates; missing live frames are left for flush_one().
 func apply(pool: Array[Frame]) -> void:
 	_plan = LivePlanner.plan(graph, current_id, outer_id, outer_portal, is_visible)
+	_plan_current = current_id
 	for pid: StringName in inner.keys():
 		var inst: Frame = inner[pid]
 		if _plan.live_inner.get(pid, &"") != inst.frame_id:
@@ -122,6 +126,7 @@ func clear() -> void:
 	inner.clear()
 	set_outer([])
 	_plan = null
+	_plan_current = &""
 
 
 func instantiate(frame_id: StringName) -> Frame:
@@ -183,8 +188,10 @@ func _attach_inner(pid: StringName, inst: Frame) -> void:
 
 ## Targeted refresh after SnapshotCache swapped `frame_id`'s buffers: re-assigns only the
 ## snapshot fills showing `frame_id` (the texture they hold is now the back buffer).
+## A no-op while the slots are re-rooted and no longer match `_plan` (mid zoom-out): the
+## apply() that ends the transition re-fills everything anyway.
 func refresh_snapshots(frame_id: StringName) -> void:
-	if current == null or _plan == null:
+	if current == null or _plan == null or _plan_current != current_id:
 		return
 	_fill_current(frame_id)
 	for inst: Frame in inner.values():
@@ -206,11 +213,12 @@ func _refresh_fills() -> void:
 
 
 ## Current-frame portals without a live frame: cover if hidden, else snapshot. A non-empty
-## `only_target` restricts this to visible portals leading to that frame.
+## `only_target` restricts this to visible portals leading to that frame. Never replaces
+## live content (that would free a frame someone still holds).
 func _fill_current(only_target: StringName) -> void:
 	for p: PortalDef in graph.get_frame(current_id).portals:
 		var node := current.get_portal(p.id)
-		if node == null or inner.has(p.id):
+		if node == null or inner.has(p.id) or node.content_kind() == &"live":
 			continue
 		if _plan.hidden.has(p.id):
 			if only_target == &"":
@@ -221,13 +229,14 @@ func _fill_current(only_target: StringName) -> void:
 
 ## Visible portals of `frame` (except `skip`) show snapshots, hidden ones their cover.
 ## A non-empty `only_target` restricts this to visible portals leading to that frame.
+## Never replaces live content (that would free a frame someone still holds).
 func _fill_frame(frame: Frame, skip: StringName, only_target: StringName = &"") -> void:
 	var def := graph.get_frame(frame.frame_id)
 	if def == null:
 		return
 	for p: PortalDef in def.portals:
 		var node := frame.get_portal(p.id)
-		if p.id == skip or node == null:
+		if p.id == skip or node == null or node.content_kind() == &"live":
 			continue
 		if only_target != &"" and (p.target != only_target or not is_visible(p)):
 			continue
