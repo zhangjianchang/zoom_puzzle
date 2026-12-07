@@ -13,7 +13,12 @@ jobs:
           lfs: true
 
       - name: Install Godot and export templates
-        run: echo "GODOT=$(tools/ci/install_godot.sh | tail -n 1)" >> "$GITHUB_ENV"
+        run: |
+          set -euo pipefail
+          out="$(tools/ci/install_godot.sh)"
+          godot_path="$(printf '%s\n' "$out" | tail -n 1)"
+          test -x "$godot_path"
+          echo "GODOT=$godot_path" >> "$GITHUB_ENV"
 
       # A fresh clone has no .godot/ cache (git-ignored): import first so
       # global classes and resources exist. The first import can exit non-zero
