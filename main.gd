@@ -2,14 +2,20 @@ extends Node2D
 ## M0 entry scene: mouse zoom controls over the ZoomNavigator, plus debug keys.
 
 const SECRET_FLAG := &"debug.secret_open"
+const WHEEL_STEP := 0.08
+const WHEEL_IDLE_SEC := 0.15
 
 @onready var _nav: ZoomNavigator = $ZoomNavigator
+@onready var _mode_label: Label = $Hud/ModeLabel
+@onready var _wheel_timer: Timer = $WheelTimer
 
 
 func _ready() -> void:
 	_nav.loop_closed.connect(_on_loop_closed)
 	_nav.transition_started.connect(_on_transition_started)
 	_nav.transition_finished.connect(_on_transition_finished)
+	_wheel_timer.timeout.connect(_nav.end_scrub)
+	_update_mode_label()
 	_nav.start(_nav.graph.start)
 
 
@@ -22,15 +28,54 @@ func _unhandled_input(event: InputEvent) -> void:
 				_nav.zoom_in(portal_id)
 		elif button.button_index == MOUSE_BUTTON_RIGHT:
 			_nav.zoom_out()
+		elif _nav.input_mode == ZoomNavigator.InputMode.SCRUB:
+			if button.button_index == MOUSE_BUTTON_WHEEL_UP:
+				_wheel(true, button.position)
+			elif button.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+				_wheel(false, button.position)
 		return
 	var motion := event as InputEventMouseMotion
 	if motion != null:
 		_update_cursor(motion.position)
 		return
 	var key := event as InputEventKey
-	if key != null and key.pressed and not key.echo and key.keycode == KEY_F3:
+	if key == null or not key.pressed or key.echo:
+		return
+	if key.keycode == KEY_F3:
 		GameState.set_flag(SECRET_FLAG, not bool(GameState.get_flag(SECRET_FLAG)))
 		_update_cursor(get_viewport().get_mouse_position())
+	elif key.keycode == KEY_F2:
+		_toggle_mode()
+
+
+## One wheel tick: starts a scrub if none is active (up = in under the cursor, down = out),
+## otherwise nudges it. The idle timer commits or springs back once the wheel stops.
+func _wheel(up: bool, screen_pos: Vector2) -> void:
+	if not _nav.is_scrubbing():
+		var started := false
+		if up:
+			var portal_id := _nav.portal_at_screen(screen_pos)
+			started = portal_id != &"" and _nav.begin_scrub_in(portal_id)
+		else:
+			started = _nav.begin_scrub_out()
+		if not started:
+			return
+	_nav.scrub_by(WHEEL_STEP if up else -WHEEL_STEP)
+	_wheel_timer.start(WHEEL_IDLE_SEC)
+
+
+func _toggle_mode() -> void:
+	if _nav.is_scrubbing():
+		_wheel_timer.stop()
+		_nav.end_scrub()
+	var scrub := _nav.input_mode == ZoomNavigator.InputMode.CLICK
+	_nav.input_mode = ZoomNavigator.InputMode.SCRUB if scrub else ZoomNavigator.InputMode.CLICK
+	_update_mode_label()
+
+
+func _update_mode_label() -> void:
+	var mode := "SCRUB" if _nav.input_mode == ZoomNavigator.InputMode.SCRUB else "CLICK"
+	_mode_label.text = "Mode: %s (F2)" % mode
 
 
 ## M0 uses the cross cursor in place of a magnifier over available portals.

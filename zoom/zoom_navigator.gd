@@ -9,6 +9,8 @@ signal transition_started(kind: StringName)
 signal transition_finished(current: StringName)
 signal loop_closed()
 
+enum InputMode { CLICK, SCRUB }
+
 @export var graph: WorldGraph:
 	set(value):
 		graph = value
@@ -30,6 +32,9 @@ var _stack := NavStack.new()
 var _stale: Array[Frame] = []
 var _transitioning := false
 var _tween: Tween = null
+var _scrub := ScrubState.new()
+
+var input_mode: InputMode = InputMode.CLICK
 
 
 func _init() -> void:
@@ -70,13 +75,8 @@ func start(frame_id: StringName) -> void:
 
 
 func zoom_in(portal_id: StringName, instant: bool = false) -> bool:
-	if _transitioning or _win.current == null:
-		return false
-	var def := graph.get_portal(_win.current_id, portal_id)
-	if def == null or not _is_available(def) or _win.current.get_portal(portal_id) == null:
-		return false
-	var target_def := graph.get_frame(def.target)
-	if target_def == null or target_def.scene == null:
+	var def := _in_def(portal_id)
+	if def == null:
 		return false
 	_begin(&"in")
 	if instant or transition_duration <= 0.0:
@@ -89,32 +89,69 @@ func zoom_in(portal_id: StringName, instant: bool = false) -> bool:
 func zoom_out(instant: bool = false) -> bool:
 	if _transitioning or _win.current == null:
 		return false
-	var entry := _resolve(_stack.pop())
-	if entry.is_empty():
-		return false
-	var outer_id: StringName = entry[0]
-	var portal_id: StringName = entry[1]
-	# Known gap: if the outer's FrameDef has no scene this fails after pop(); the entry is lost.
-	if not _ensure_outer(outer_id, portal_id):
+	var def := _reroot_out()
+	if def == null:
 		return false
 	_begin(&"out")
-	# Instant re-root: the outer becomes the current frame at identity, the camera jumps to
-	# the matching pose, so nothing changes on screen.
-	var rect := _win.outer.get_portal(portal_id).rect
-	_stale.assign(_win.inner.values())
-	_win.inner.clear()
-	_win.inner[portal_id] = _win.current
-	_win.current = _win.outer
-	_win.current_id = outer_id
-	_win.current.transform = Transform2D.IDENTITY
-	_win.outer = null
-	_win.set_outer([])
-	_set_pose(1.0, rect)
 	if instant or transition_duration <= 0.0:
 		_finish_out(instant)
 	else:
-		_run_tween(1.0, 0.0, rect, _finish_out.bind(false))
+		_run_tween(1.0, 0.0, def.rect, _finish_out.bind(false))
 	return true
+
+
+# --- scrub (wheel-driven zoom; t is driven by hand, end_scrub animates the rest) ----------------
+
+func begin_scrub_in(portal_id: StringName) -> bool:
+	var def := _in_def(portal_id)
+	if def == null:
+		return false
+	_begin(&"in")
+	_scrub.begin(&"in", def, 0.0)
+	return true
+
+
+func begin_scrub_out() -> bool:
+	if _transitioning or _win.current == null:
+		return false
+	var def := _reroot_out()
+	if def == null:
+		return false
+	_begin(&"out")
+	_scrub.begin(&"out", def, 1.0)
+	return true
+
+
+## Positive delta always moves toward the inner frame (t = 1).
+func scrub_by(delta: float) -> void:
+	if _scrub.active:
+		_scrub.nudge(delta)
+		_set_pose(_scrub.t, _scrub.def.rect)
+
+
+func is_scrubbing() -> bool:
+	return _scrub.active
+
+
+func end_scrub() -> void:
+	if not _scrub.active:
+		return
+	var def := _scrub.def
+	var commit := _scrub.commits()
+	var done: Callable
+	if _scrub.kind == &"in":
+		done = _finish_in.bind(def, false) if commit else _end.bind(false)
+	else:
+		done = _finish_out.bind(false) if commit else _undo_reroot_out.bind(def)
+	var from := _scrub.t
+	var to := _scrub.target()
+	_scrub.active = false
+	var duration := absf(to - from) * transition_duration
+	if duration <= 0.0:
+		_set_pose(to, def.rect)
+		done.call()
+	else:
+		_run_tween(from, to, def.rect, done, duration)
 
 
 func is_transitioning() -> bool:
@@ -156,14 +193,14 @@ func _begin(kind: StringName) -> void:
 	transition_started.emit(kind)
 
 
-func _run_tween(from: float, to: float, rect: Rect2, done: Callable) -> void:
+func _run_tween(from: float, to: float, rect: Rect2, done: Callable, duration: float = -1.0) -> void:
 	_tween = create_tween()
-	_tween.tween_method(_set_pose.bind(rect), from, to, transition_duration) \
+	_tween.tween_method(_set_pose.bind(rect), from, to, transition_duration if duration < 0.0 else duration) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_tween.finished.connect(done)
 
 
-func _finish_in(def: PortalDef, instant: bool) -> void:
+func _finish_in(def: PortalDef, instant: bool, quiet: bool = false) -> void:
 	var pool: Array[Frame] = []
 	var child: Frame = _win.inner.get(def.id, null)
 	if child != null and child.frame_id != def.target:
@@ -193,8 +230,53 @@ func _finish_in(def: PortalDef, instant: bool) -> void:
 	_win.current_id = def.target
 	_win.apply(pool)
 	_end(instant)
-	if _win.current_id == graph.start:
+	if _win.current_id == graph.start and not quiet:
 		loop_closed.emit()
+
+
+## Validates a zoom-in through `portal_id`; returns its def, or null when not allowed now.
+func _in_def(portal_id: StringName) -> PortalDef:
+	if _transitioning or _win.current == null:
+		return null
+	var def := graph.get_portal(_win.current_id, portal_id)
+	if def == null or not _is_available(def) or _win.current.get_portal(portal_id) == null:
+		return null
+	var target_def := graph.get_frame(def.target)
+	if target_def == null or target_def.scene == null:
+		return null
+	return def
+
+
+## Instant re-root for zoom-out: the outer becomes the current frame at identity and the
+## camera jumps to the matching pose (t=1), so nothing changes on screen. Returns the outer's
+## portal def toward the old current frame, or null when there is no (usable) outer.
+func _reroot_out() -> PortalDef:
+	var entry := _resolve(_stack.pop())
+	if entry.is_empty():
+		return null
+	var outer_id: StringName = entry[0]
+	var portal_id: StringName = entry[1]
+	# Known gap: if the outer's FrameDef has no scene this fails after pop(); the entry is lost.
+	if not _ensure_outer(outer_id, portal_id):
+		return null
+	var rect := _win.outer.get_portal(portal_id).rect
+	_stale.assign(_win.inner.values())
+	_win.inner.clear()
+	_win.inner[portal_id] = _win.current
+	_win.current = _win.outer
+	_win.current_id = outer_id
+	_win.current.transform = Transform2D.IDENTITY
+	_win.outer = null
+	_win.set_outer([])
+	_set_pose(1.0, rect)
+	return graph.get_portal(outer_id, portal_id)
+
+
+## Scrub-out spring-back: re-enter the frame the early re-root left, which restores the outer
+## and the nav stack entry exactly like a click zoom-in would (without signalling a loop).
+func _undo_reroot_out(def: PortalDef) -> void:
+	_stale.clear()  # the old inner frames are re-planned and re-instantiated lazily
+	_finish_in(def, false, true)
 
 
 func _finish_out(instant: bool) -> void:
@@ -282,6 +364,7 @@ func _clear_all() -> void:
 		_tween = null
 	_transitioning = false
 	_stale.clear()
+	_scrub.active = false
 	_stack.clear()
 	_win.clear()
 	_reset_camera()

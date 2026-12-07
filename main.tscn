@@ -16,3 +16,15 @@ graph = ExtResource("3_graph")
 script = ExtResource("2_nav")
 graph = ExtResource("3_graph")
 snapshots = NodePath("../SnapshotCache")
+
+[node name="WheelTimer" type="Timer" parent="."]
+one_shot = true
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="ModeLabel" type="Label" parent="Hud"]
+offset_left = 12.0
+offset_top = 8.0
+offset_right = 260.0
+offset_bottom = 34.0
+text = "Mode: CLICK (F2)"
