@@ -209,6 +209,11 @@ func _run_tween(from: float, to: float, rect: Rect2, done: Callable, duration: f
 
 func _finish_in(def: PortalDef, instant: bool, undo: bool = false) -> void:
 	var pool: Array[Frame] = []
+	if undo:
+		# Scrub-out spring-back: the re-entered frame's old inner frames are still attached to
+		# its portals; pool them so apply() reuses them instead of re-instantiating.
+		pool.append_array(_stale)
+		_stale.clear()
 	var child: Frame = _win.inner.get(def.id, null)
 	if child != null and child.frame_id != def.target:
 		child = null
@@ -292,7 +297,6 @@ func _spring_back_in() -> void:
 ## Scrub-out spring-back: re-enter the frame the early re-root left, restoring the outer and
 ## the exact popped nav stack entry (nothing when it was empty); no loop signal.
 func _undo_reroot_out(def: PortalDef) -> void:
-	_stale.clear()  # the old inner frames are re-planned and re-instantiated lazily
 	_finish_in(def, false, true)
 
 

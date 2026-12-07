@@ -122,3 +122,29 @@ func test_scrub_in_spring_back_applies_flag_change() -> void:
 	assert_eq(_nav.current_id(), &"f_a")
 	var portal := _nav.current_frame().get_portal(&"a_secret")
 	assert_ne(portal.content_kind(), &"cover")
+
+
+func test_scrub_out_spring_back_keeps_inner_frames_live() -> void:
+	assert_true(_nav.zoom_in(&"a_to_b", true))
+	var b_to_c := _nav.current_frame().get_portal(&"b_to_c")
+	assert_eq(b_to_c.content_kind(), &"live")
+	var f_c: Frame = b_to_c.get_child(0) as Frame
+	assert_true(_nav.begin_scrub_out())
+	_nav.scrub_by(-0.3)
+	# Record the state as the transition ends, before any deferred flush_one() can run.
+	var seen: Dictionary = {}
+	_nav.transition_finished.connect(func(_id: StringName) -> void:
+		var portal := _nav.current_frame().get_portal(&"b_to_c")
+		seen[&"kind"] = portal.content_kind()
+		seen[&"same"] = portal.get_child_count() > 0 and portal.get_child(0) == f_c
+		seen[&"tracked"] = (_nav.get(&"_win") as LiveWindow).inner.get(&"b_to_c") == f_c
+	, CONNECT_ONE_SHOT)
+	_nav.end_scrub()
+	await wait_for_signal(_nav.transition_finished, 3.0)
+	assert_eq(_nav.current_id(), &"f_b")
+	assert_eq(seen.get(&"kind"), &"live", "inner portal stays live right after the spring-back")
+	assert_eq(seen.get(&"same"), true, "the stale inner frame is reused, not re-instantiated")
+	assert_eq(seen.get(&"tracked"), true, "the reused frame is the window's live inner frame")
+	await wait_process_frames(3)
+	assert_eq(_nav.current_frame().get_portal(&"b_to_c").get_child(0), f_c, "no later re-instantiation")
+	assert_eq(_nav.live_frame_count(), 3)
