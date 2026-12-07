@@ -47,10 +47,6 @@ func toggle() -> void:
 	visible = not visible
 
 
-func last_stats() -> Dictionary:
-	return _last
-
-
 func _on_started(_kind: StringName) -> void:
 	_sampler.begin()
 

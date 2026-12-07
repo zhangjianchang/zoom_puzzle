@@ -24,10 +24,6 @@ func finish() -> void:
 		_state = State.TRAILING
 
 
-func is_active() -> bool:
-	return _state != State.IDLE
-
-
 func tick(delta: float) -> void:
 	if _state == State.IDLE:
 		return

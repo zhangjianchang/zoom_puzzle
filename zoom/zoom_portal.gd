@@ -11,10 +11,6 @@ var _content: Node = null
 var _kind: StringName = &"empty"
 
 
-func contains_point(frame_local: Vector2) -> bool:
-	return rect.has_point(frame_local)
-
-
 ## Shows `frame` live in this portal. Re-attaching the current content only re-applies
 ## the transform; a frame parented elsewhere (e.g. another portal) is moved here.
 func attach_live(frame: Frame) -> void:
