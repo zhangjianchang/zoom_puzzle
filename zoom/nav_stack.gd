@@ -23,6 +23,14 @@ func pop() -> Array:
 	return _entries.pop_back()
 
 
+## Returns the top entry [outer_frame, portal_id] without removing it, or [] when empty.
+func peek() -> Array:
+	if _entries.is_empty():
+		return []
+	var top: Array = _entries.back()
+	return top.duplicate()
+
+
 func size() -> int:
 	return _entries.size()
 

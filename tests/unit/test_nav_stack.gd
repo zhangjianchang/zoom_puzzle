@@ -26,3 +26,11 @@ func test_cap() -> void:
 func test_pop_empty() -> void:
 	var s := NavStack.new()
 	assert_eq(s.pop(), [])
+
+
+func test_peek_does_not_pop() -> void:
+	var s := NavStack.new()
+	assert_eq(s.peek(), [])
+	s.push(&"f_a", &"a_to_b", &"f_b")
+	assert_eq(s.peek(), [&"f_a", &"a_to_b"])
+	assert_eq(s.size(), 1)
