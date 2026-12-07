@@ -1,0 +1,80 @@
+name: release
+
+# Tag push (v*) -> shared build -> Steam beta branch + itch.io html5.
+# Required GitHub Secrets: STEAM_USERNAME, STEAM_CONFIG_VDF, STEAM_APP_ID,
+# STEAM_DEPOT_WIN, STEAM_DEPOT_LINUX, BUTLER_API_KEY, ITCH_TARGET.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    with:
+      artifact-retention: 30
+
+  steam:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      # The guards need the repo (project.godot, addons/).
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Release guards (GodotSteam vendored, real App ID)
+        run: tools/ci/release_guards.sh .
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows
+          path: build/windows
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux
+          path: build/linux
+
+      # game-ci/steam-deploy takes explicit depot ids (depotXId); without them
+      # it would derive appId+X, so the STEAM_DEPOT_* secrets are wired here.
+      - uses: game-ci/steam-deploy@v3.3.2
+        with:
+          username: ${{ secrets.STEAM_USERNAME }}
+          configVdf: ${{ secrets.STEAM_CONFIG_VDF }}
+          appId: ${{ secrets.STEAM_APP_ID }}
+          buildDescription: ${{ github.ref_name }}
+          rootPath: build
+          depot1Path: windows
+          depot1Id: ${{ secrets.STEAM_DEPOT_WIN }}
+          depot2Path: linux
+          depot2Id: ${{ secrets.STEAM_DEPOT_LINUX }}
+          releaseBranch: beta
+
+  itch:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: web
+          path: build/web
+
+      - name: Install butler
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          curl -fsSL -o "$tmp/butler.zip" https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q "$tmp/butler.zip" -d "$tmp"
+          chmod +x "$tmp/butler"
+          echo "$tmp" >> "$GITHUB_PATH"
+          "$tmp/butler" -V
+
+      - name: Push to itch.io
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          set -euo pipefail
+          butler push build/web "${{ secrets.ITCH_TARGET }}:html5" --userversion "${{ github.ref_name }}"

@@ -4,60 +4,9 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
-  test-and-export:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          lfs: true
-
-      - name: Install Godot and export templates
-        run: |
-          set -euo pipefail
-          out="$(tools/ci/install_godot.sh)"
-          godot_path="$(printf '%s\n' "$out" | tail -n 1)"
-          test -x "$godot_path"
-          echo "GODOT=$godot_path" >> "$GITHUB_ENV"
-
-      # A fresh clone has no .godot/ cache (git-ignored): import first so
-      # global classes and resources exist. The first import can exit non-zero
-      # on some Godot versions, so tolerate that and verify via the cache file.
-      - name: Import project
-        run: |
-          "$GODOT" --headless --import || true
-          test -f .godot/global_script_class_cache.cfg
-
-      - name: Run unit tests
-        run: tools/ci/run_tests.sh
-
-      - name: Export all presets
-        run: |
-          mkdir -p build/windows build/linux build/web
-          "$GODOT" --headless --export-release "Windows Desktop" build/windows/ProjectZoom.exe
-          "$GODOT" --headless --export-release "Linux" build/linux/ProjectZoom.x86_64
-          "$GODOT" --headless --export-release "Web" build/web/index.html
-
-      - name: Check artifacts
-        run: tools/ci/check_artifacts.sh build
-
-      - name: Test artifact checker
-        run: tests/ci/test_check_artifacts.sh
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: windows
-          path: build/windows
-          if-no-files-found: error
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: linux
-          path: build/linux
-          if-no-files-found: error
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: web
-          path: build/web
-          if-no-files-found: error
+  build:
+    uses: ./.github/workflows/build.yml
