@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://debug/perf_hud.gd" id="1_hud"]
 
 [node name="PerfHud" type="CanvasLayer"]
+layer = 2
 script = ExtResource("1_hud")
 
 [node name="Label" type="Label" parent="."]
