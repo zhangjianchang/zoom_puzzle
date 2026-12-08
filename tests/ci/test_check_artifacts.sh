@@ -20,7 +20,8 @@ make_clean() {
 
 expect() {
     local name="$1" want="$2" dir="$3" got=0
-    "$check" "$dir" >/dev/null 2>&1 || got=$?
+    shift 3
+    env "$@" "$check" "$dir" >/dev/null 2>&1 || got=$?
     if [[ "$got" -eq "$want" ]]; then
         echo "PASS: $name"
     else
@@ -65,5 +66,12 @@ expect "zero-size expected output fails" 1 "$tmp/zero"
 make_clean "$tmp/slash"
 echo "res://addons/godotsteam/godotsteam.gd" > "$tmp/slash/web/index.pck"
 expect "trailing-slash arg with web violation fails" 1 "$tmp/slash/"
+
+make_clean "$tmp/big"
+dd if=/dev/zero of="$tmp/big/web/big.bin" bs=1 count=0 seek=121m 2>/dev/null
+expect "web build over 120 MiB fails" 1 "$tmp/big"
+
+make_clean "$tmp/cap"
+expect "WEB_MAX_BYTES=10 on fixture web build fails" 1 "$tmp/cap" WEB_MAX_BYTES=10
 
 exit $(( failures > 0 ? 1 : 0 ))

@@ -20,7 +20,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          lfs: true
+          lfs: false
+
+      # Cache LFS objects keyed by the set of LFS object ids, so unchanged
+      # art does not re-download (~100 MB) on every run.
+      - name: Record LFS asset ids
+        run: git lfs ls-files -l | cut -d' ' -f1 | sort > .lfs-assets-id
+
+      - name: Cache LFS objects
+        uses: actions/cache@v4
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-assets-id') }}
+
+      - name: Pull LFS objects
+        run: git lfs pull
 
       - name: Install Godot and export templates
         run: |
