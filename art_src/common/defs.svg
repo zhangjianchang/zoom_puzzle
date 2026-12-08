@@ -1,0 +1,38 @@
+<!--
+  Shared SVG defs for A2 "淡彩" frame art (ink line + light wash on old paper).
+  Convention: a layer SVG has its own defs element containing one line, the
+  marker "@defs" in an XML comment; tools/art/render.sh replaces that line with
+  the inner content of the defs element below. (render.sh extracts by matching
+  the literal tags line-by-line, so keep the tag text out of comments.)
+  Ids are stable (no per-card prefix): rough, wash, fiber, grain, glow.
+
+  Palette (copy into layer files):
+    paper  #efe6d2   ink   #2e2b27
+    blue-grey #8fa3ad   ochre #b08f5e   green #7f9a7a   brown #6b4a33
+    light  #f5cf80   clue red #c8452f
+-->
+<svg xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" seed="3" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="8" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="wash" x="-15%" y="-15%" width="130%" height="130%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="4" seed="8" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="40" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feGaussianBlur in="d" stdDeviation="7"/>
+  </filter>
+  <filter id="fiber">
+    <feTurbulence type="fractalNoise" baseFrequency=".004 .06" numOctaves="3" seed="11"/>
+    <feColorMatrix values="0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .25  0 0 0 .18 0"/>
+  </filter>
+  <filter id="grain">
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/>
+    <feColorMatrix values="0 0 0 0 .35  0 0 0 0 .28  0 0 0 0 .18  0 0 0 .26 0"/>
+  </filter>
+  <radialGradient id="glow">
+    <stop offset="0" stop-color="#f5cf80" stop-opacity=".85"/>
+    <stop offset="1" stop-color="#f5cf80" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+</svg>
