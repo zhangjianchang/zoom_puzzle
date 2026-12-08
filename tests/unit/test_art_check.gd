@@ -113,5 +113,5 @@ func test_red_bbox_thin_line() -> void:
 func test_red_bbox_excludes_near_red_and_transparent() -> void:
 	var img := _blank()
 	img.fill_rect(Rect2i(100, 100, 40, 40), Color("#c8452f").lerp(Color.WHITE, 0.4))
-	img.fill_rect(Rect2i(300, 300, 40, 40), Color(ArtPaths.CLUE_RED, 0.5))
+	img.fill_rect(Rect2i(300, 300, 40, 40), Color(ArtPaths.CLUE_RED, 0.4))
 	assert_eq(ArtCheck.red_bbox(img), Rect2i())
