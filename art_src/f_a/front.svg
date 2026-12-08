@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2400" viewBox="0 0 1920 1200">
+<!--
+  f_a 书房 · front layer (A2 淡彩). Transparent background, drawn above portal content.
+  Only the two wooden frames live here: their mouldings hide the seam around the portals.
+  Everything sits in one group masked by #holes (white ground, portal rects black), so the
+  portal rects are fully transparent (ArtCheck.check_layers). No clue red in this layer.
+  Portals (logical): a_to_b 640,400 640x400 · a_secret 120,120 480x300.
+  The rects leave only 40 units between the two pictures, so the small frame is painted
+  hanging in front of the big frame's top-left corner (paper underlay + contact shadow).
+  Recipes as in back.svg: swelling ink via <use> + url(#rough) + url(#inkbleed); washes via
+  url(#wash) + url(#wc); paper fibre multiplied into the painted pixels only (#paperin).
+-->
+<defs>
+<!-- @defs -->
+  <style>
+    .bb { fill: none; stroke: none; }
+    .ink { fill: none; stroke: #2e2b27; stroke-linecap: round; stroke-linejoin: round; }
+    .m1 { stroke-width: 1.5; }
+    .m2 { stroke-width: 2.4; stroke-dasharray: 76 200; stroke-dashoffset: -8; }
+    .m3 { stroke-width: 3.2; stroke-dasharray: 46 200; stroke-dashoffset: -22; }
+    .m4 { stroke-width: 4.0; stroke-dasharray: 18 200; stroke-dashoffset: -34; }
+    .t1 { stroke-width: 1.0; }
+    .t2 { stroke-width: 1.8; stroke-dasharray: 58 200; stroke-dashoffset: -16; }
+  </style>
+  <mask id="holes" maskUnits="userSpaceOnUse" x="-200" y="-200" width="2320" height="1600">
+    <rect x="-200" y="-200" width="2320" height="1600" fill="#fff"/>
+    <rect x="640" y="400" width="640" height="400" fill="#000"/>
+    <rect x="120" y="120" width="480" height="300" fill="#000"/>
+  </mask>
+  <!-- paper fibre multiplied into painted pixels only (keeps the background transparent) -->
+  <filter id="paperin" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".004 .06" numOctaves="3" seed="11" result="t"/>
+    <feColorMatrix in="t" values="0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .25  0 0 0 .18 0" result="f"/>
+    <feComposite in="f" in2="SourceAlpha" operator="in" result="fa"/>
+    <feBlend in="fa" in2="SourceGraphic" mode="multiply"/>
+  </filter>
+
+  <!-- big frame (a_to_b): outer 598,358 - 1322,842; bevel 14 wide; slip from 628 to the rect -->
+  <g id="bigMain">
+    <path pathLength="100" d="M592 358 C800 356 1100 360 1330 357"/>
+    <path pathLength="100" d="M1322 350 C1324 520 1320 700 1323 850"/>
+    <path pathLength="100" d="M1330 842 C1100 844 800 840 590 843"/>
+    <path pathLength="100" d="M598 850 C596 700 600 520 597 440"/>
+  </g>
+  <g id="bigFine">
+    <path pathLength="100" d="M640 372 C850 370 1080 373 1300 371 M1308 380 C1309 560 1307 700 1308 820 M1296 828 C1080 830 850 827 620 828 M612 815 C611 700 613 560 612 450"/>
+    <path pathLength="100" d="M700 389 C850 387 1080 390 1250 388 M1292 420 C1293 560 1291 700 1292 790 M1260 812 C1080 813 850 811 680 812 M628 790 C627 700 629 600 628 470"/>
+    <path pathLength="100" d="M1322 358 L1290 390 M1322 842 L1290 810 M598 842 L630 810"/>
+  </g>
+  <!-- small frame (a_secret): outer 96,96 - 624,444; slip from 114 to the rect -->
+  <g id="smallMain">
+    <path pathLength="100" d="M90 96 C250 94 460 98 630 95"/>
+    <path pathLength="100" d="M624 90 C626 200 622 330 625 450"/>
+    <path pathLength="100" d="M630 444 C460 446 250 442 90 445"/>
+    <path pathLength="100" d="M96 450 C94 330 98 200 95 90"/>
+  </g>
+  <g id="smallFine">
+    <path pathLength="100" d="M140 106 C260 105 460 107 600 106 M614 120 C615 240 613 330 614 420 M590 434 C460 435 260 433 130 434 M106 410 C105 300 107 200 106 130"/>
+    <path pathLength="100" d="M96 96 L116 116 M624 96 L604 116 M624 444 L604 424 M96 444 L116 424"/>
+  </g>
+</defs>
+
+<g mask="url(#holes)">
+<g filter="url(#paperin)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+
+  <!-- ================= BIG FRAME ================= -->
+  <!-- wood body: ochre -->
+  <g opacity=".50"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.3)"><g filter="url(#wash)"><g transform="scale(3.333333)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#b08f5e" fill-rule="evenodd" d="M598 358 H1322 V842 H598 Z M660 420 H1260 V780 H660 Z"/>
+    </g></g></g></g></g>
+  <!-- brown glaze over bevel and flat band (the slip stays light) -->
+  <g opacity=".46"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.3)"><g filter="url(#wash)"><g transform="scale(3.333333)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#6b4a33" fill-rule="evenodd" d="M598 358 H1322 V842 H598 Z M628 388 H1292 V812 H628 Z"/>
+    </g></g></g></g></g>
+  <!-- outer bevel, shadowed top and right (lamp light comes from the lower left) -->
+  <g opacity=".30"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.3)"><g filter="url(#wash)"><g transform="scale(3.333333)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#2e2b27" d="M598 358 H1322 L1308 372 H612 Z M1322 358 V842 L1308 828 V372 Z"/>
+      <path fill="#6b4a33" d="M612 372 H1308 L1292 388 H628 Z M1308 372 V828 L1292 812 V388 Z"/>
+    </g></g></g></g></g>
+  <!-- slip: pale gilt -->
+  <g opacity=".40"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.3)"><g filter="url(#wash)"><g transform="scale(3.333333)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#f5cf80" fill-rule="evenodd" d="M628 388 H1292 V812 H628 Z M652 412 H1268 V788 H652 Z"/>
+    </g></g></g></g></g>
+  <!-- warm light on the left side of the big frame -->
+  <g opacity=".30"><g filter="url(#wash)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g filter="url(#soft)">
+      <path fill="#f5cf80" d="M570 560 C590 520 640 520 650 600 C660 700 640 820 610 850 C578 820 560 680 570 560 Z"/>
+    </g>
+  </g></g>
+  <!-- big frame ink -->
+  <g filter="url(#inkbleed)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g filter="url(#rough)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <g opacity=".85">
+        <use href="#bigMain" class="ink m1"/>
+        <use href="#bigMain" class="ink m2"/>
+        <use href="#bigMain" class="ink m3"/>
+        <use href="#bigMain" class="ink m4"/>
+      </g>
+    </g>
+  </g>
+  <g filter="url(#inkbleed)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.5)"><g filter="url(#rough)"><g transform="scale(2)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <g opacity=".7">
+        <use href="#bigFine" class="ink t1"/>
+        <use href="#bigFine" class="ink t2"/>
+      </g>
+      <!-- grain and carved beads, dry and pale -->
+      <g filter="url(#dry)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+        <g class="ink" stroke-width="1.0" opacity=".45">
+          <path d="M660 379 C760 377 840 381 940 378 M1010 380 C1100 378 1180 381 1270 379"/>
+          <path d="M680 821 C780 819 880 822 980 820 M1040 819 C1120 821 1200 818 1280 820"/>
+          <path d="M619 470 C617 560 621 640 619 760 M1301 450 C1303 540 1299 640 1301 760"/>
+        </g>
+        <g class="ink" stroke-width="1.5" opacity=".32" stroke-dasharray="2 9">
+          <path d="M650 380 C850 379 1080 381 1300 380 M620 820 C850 821 1080 819 1300 820"/>
+          <path d="M620 460 C619 600 621 700 620 820 M1300 380 C1301 520 1299 680 1300 820"/>
+        </g>
+      </g>
+    </g></g></g>
+  </g>
+
+  <!-- ================= SMALL FRAME (hangs in front of the big frame's corner) ================= -->
+  <!-- contact shadow of the small frame on the big frame -->
+  <g opacity=".22"><g filter="url(#wash)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <path fill="#2e2b27" d="M624 358 H642 V470 H598 V444 H624 Z"/>
+  </g></g>
+  <!-- paper underlay where it overlaps the big frame, so the big frame does not show through -->
+  <rect x="597" y="357" width="28" height="88" fill="#e7dcc6"/>
+  <g opacity=".62"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.3)"><g filter="url(#wash)"><g transform="scale(3.333333)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#6b4a33" fill-rule="evenodd" d="M96 96 H624 V444 H96 Z M140 140 H580 V400 H140 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".30"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.3)"><g filter="url(#wash)"><g transform="scale(3.333333)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#2e2b27" d="M96 96 H624 L606 114 H114 Z M624 96 V444 L606 426 V114 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".40"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.3)"><g filter="url(#wash)"><g transform="scale(3.333333)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#b08f5e" fill-rule="evenodd" d="M110 110 H610 V430 H110 Z M130 130 H590 V410 H130 Z"/>
+    </g></g></g></g></g>
+  <!-- lamp light on its lower edge -->
+  <g opacity=".34"><g filter="url(#wash)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g filter="url(#soft)">
+      <path fill="#f5cf80" d="M70 380 C120 350 260 360 340 400 C400 430 380 480 300 480 C200 480 90 460 70 430 Z"/>
+    </g>
+  </g></g>
+  <!-- small frame ink -->
+  <g filter="url(#inkbleed)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g filter="url(#rough)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <g opacity=".85">
+        <use href="#smallMain" class="ink m1"/>
+        <use href="#smallMain" class="ink m2"/>
+        <use href="#smallMain" class="ink m3"/>
+      </g>
+    </g>
+  </g>
+  <g filter="url(#inkbleed)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.5)"><g filter="url(#rough)"><g transform="scale(2)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <g opacity=".7">
+        <use href="#smallFine" class="ink t1"/>
+        <use href="#smallFine" class="ink t2"/>
+      </g>
+      <g filter="url(#dry)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+        <g class="ink" stroke-width="1.0" opacity=".45">
+          <path d="M150 101 C240 100 330 102 420 100 M480 101 C530 100 570 102 600 101"/>
+          <path d="M140 439 C260 438 360 440 480 438"/>
+          <path d="M101 160 C100 230 102 300 100 380 M619 150 C620 240 618 320 620 400"/>
+        </g>
+      </g>
+    </g></g></g>
+  </g>
+</g>
+</g>
+</svg>

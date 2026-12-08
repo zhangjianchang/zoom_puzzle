@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://zoom/portal_def.gd" id="1_nbl3t"]
 [ext_resource type="PackedScene" path="res://frames/f_a/frame.tscn" id="2_toma4"]
 [ext_resource type="Script" path="res://zoom/frame_def.gd" id="3_ji2iy"]
+[ext_resource type="Texture2D" uid="uid://dqnc478imw0pu" path="res://frames/f_a/art/f_a_cover_a_secret.png" id="4_cover"]
 
 [sub_resource type="Resource" id="Resource_f0q6m"]
 script = ExtResource("1_nbl3t")
@@ -16,6 +17,7 @@ id = &"a_secret"
 rect = Rect2(120, 120, 480, 300)
 target = &"f_c"
 visible_when = Array[StringName]([&"debug.secret_open"])
+cover = ExtResource("4_cover")
 
 [resource]
 script = ExtResource("3_ji2iy")

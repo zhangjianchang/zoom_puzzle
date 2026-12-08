@@ -89,6 +89,13 @@ func _build_scene(id: StringName) -> PackedScene:
 
 
 func _initialize() -> void:
+	# Painted frames replace the graybox nodes and wire covers into the .tres; regenerating
+	# would silently throw that away.
+	for id: StringName in ORDER:
+		if DirAccess.dir_exists_absolute("res://frames/%s/art" % id):
+			push_error("gen_graybox: frames/%s/art exists; refusing to overwrite art scenes" % id)
+			quit(1)
+			return
 	var graph := WorldGraph.new()
 	graph.start = &"f_a"
 	for id: StringName in ORDER:
