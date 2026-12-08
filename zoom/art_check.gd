@@ -4,7 +4,7 @@ extends RefCounted
 ## descriptions; an empty list means the art passes.
 
 const RED_TOLERANCE := 0.16
-const RED_DOWNSCALE := 8
+const RED_STRIDE := 2
 
 
 ## back and front must be ArtPaths.SIZE; front must be fully transparent inside every
@@ -59,21 +59,39 @@ static func check_file_size(png_path: String) -> PackedStringArray:
 	return out
 
 
-## Bounding box (in original pixels) of opaque pixels close to CLUE_RED. Computed on a 1/8
-## nearest-neighbour copy, so accuracy is about RED_DOWNSCALE pixels. Rect2i() if none.
+## Bounding box (in original pixels) of opaque pixels close to CLUE_RED. Scans full-resolution
+## data every RED_STRIDE pixels in x and y, so any red feature at least RED_STRIDE px wide and
+## tall is found; the box is accurate to RED_STRIDE pixels. Rect2i() if none.
 static func red_bbox(img: Image) -> Rect2i:
-	var small := img.duplicate() as Image
-	small.convert(Image.FORMAT_RGBA8)
-	small.resize(maxi(1, small.get_width() / RED_DOWNSCALE), maxi(1, small.get_height() / RED_DOWNSCALE), Image.INTERPOLATE_NEAREST)
-	var target := Vector3(ArtPaths.CLUE_RED.r, ArtPaths.CLUE_RED.g, ArtPaths.CLUE_RED.b)
-	var min_p := Vector2i(small.get_width(), small.get_height())
-	var max_p := Vector2i(-1, -1)
-	for y in small.get_height():
-		for x in small.get_width():
-			var c := small.get_pixel(x, y)
-			if c.a > 0.5 and Vector3(c.r, c.g, c.b).distance_to(target) < RED_TOLERANCE:
-				min_p = Vector2i(mini(min_p.x, x), mini(min_p.y, y))
-				max_p = Vector2i(maxi(max_p.x, x), maxi(max_p.y, y))
-	if max_p.x < 0:
+	var src := img
+	if img.get_format() != Image.FORMAT_RGBA8:
+		src = img.duplicate() as Image
+		src.convert(Image.FORMAT_RGBA8)
+	var data := src.get_data()
+	var w := src.get_width()
+	var h := src.get_height()
+	var tr := ArtPaths.CLUE_RED.r
+	var tg := ArtPaths.CLUE_RED.g
+	var tb := ArtPaths.CLUE_RED.b
+	var max_d2 := RED_TOLERANCE * RED_TOLERANCE
+	var min_x := w
+	var min_y := h
+	var max_x := -1
+	var max_y := -1
+	for y in range(0, h, RED_STRIDE):
+		var row := y * w * 4
+		for x in range(0, w, RED_STRIDE):
+			var i := row + x * 4
+			if data[i + 3] < 128:
+				continue
+			var dr := data[i] / 255.0 - tr
+			var dg := data[i + 1] / 255.0 - tg
+			var db := data[i + 2] / 255.0 - tb
+			if dr * dr + dg * dg + db * db < max_d2:
+				min_x = mini(min_x, x)
+				min_y = mini(min_y, y)
+				max_x = maxi(max_x, x)
+				max_y = maxi(max_y, y)
+	if max_x < 0:
 		return Rect2i()
-	return Rect2i(min_p * RED_DOWNSCALE, (max_p - min_p + Vector2i.ONE) * RED_DOWNSCALE)
+	return Rect2i(min_x, min_y, mini(max_x + RED_STRIDE, w) - min_x, mini(max_y + RED_STRIDE, h) - min_y)

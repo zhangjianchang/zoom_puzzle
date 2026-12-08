@@ -99,3 +99,19 @@ func test_red_bbox() -> void:
 	var box := ArtCheck.red_bbox(img)
 	assert_true(box.grow(8).encloses(Rect2i(2000, 1000, 40, 40)), "bbox covers block: %s" % box)
 	assert_true(Rect2i(2000, 1000, 40, 40).grow(8).encloses(box), "bbox is tight: %s" % box)
+
+
+func test_red_bbox_thin_line() -> void:
+	var img := _blank()
+	var line := Rect2i(1000, 500, 3, 200)
+	img.fill_rect(line, ArtPaths.CLUE_RED)
+	var box := ArtCheck.red_bbox(img)
+	assert_true(box.grow(ArtCheck.RED_STRIDE).encloses(line), "covers line: %s" % box)
+	assert_true(line.grow(ArtCheck.RED_STRIDE).encloses(box), "tight: %s" % box)
+
+
+func test_red_bbox_excludes_near_red_and_transparent() -> void:
+	var img := _blank()
+	img.fill_rect(Rect2i(100, 100, 40, 40), Color("#c8452f").lerp(Color.WHITE, 0.4))
+	img.fill_rect(Rect2i(300, 300, 40, 40), Color(ArtPaths.CLUE_RED, 0.5))
+	assert_eq(ArtCheck.red_bbox(img), Rect2i())
