@@ -23,7 +23,9 @@ jobs:
           lfs: false
 
       # Cache LFS objects keyed by the set of LFS object ids, so unchanged
-      # art does not re-download (~100 MB) on every run.
+      # LFS files do not re-download (~50 MB: ~27 MiB frame art plus ~23 MiB
+      # docs/art/captures) on every run. restore-keys reuses the newest older
+      # cache when the id set changes, so only new objects are fetched.
       - name: Record LFS asset ids
         run: git lfs ls-files -l | cut -d' ' -f1 | sort > .lfs-assets-id
 
@@ -32,6 +34,7 @@ jobs:
         with:
           path: .git/lfs
           key: lfs-${{ hashFiles('.lfs-assets-id') }}
+          restore-keys: lfs-
 
       - name: Pull LFS objects
         run: git lfs pull

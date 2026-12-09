@@ -77,6 +77,8 @@ func test_covers() -> void:
 				continue
 			assert_not_null(p.cover, "%s/%s has a cover" % [id, p.id])
 			var path := ArtPaths.cover_path(id, p.id)
+			if p.cover != null:
+				assert_eq(p.cover.resource_path, path, "%s/%s cover resource" % [id, p.id])
 			var cover := _image(path)
 			assert_not_null(cover, "%s exists" % path)
 			if cover == null:
@@ -171,6 +173,9 @@ func test_clue_red_only_in_allowed_layers() -> void:
 			"front": ArtPaths.front_path(id),
 		}
 		for p: PortalDef in fd.portals:
+			if p.cover != null:
+				assert_eq(p.cover.resource_path, ArtPaths.cover_path(id, p.id),
+						"%s/%s cover resource" % [id, p.id])
 			if p.cover != null or FileAccess.file_exists(ArtPaths.cover_path(id, p.id)):
 				layers["cover:%s" % p.id] = ArtPaths.cover_path(id, p.id)
 		for layer: String in layers:
