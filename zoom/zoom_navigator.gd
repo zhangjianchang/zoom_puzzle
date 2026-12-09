@@ -8,6 +8,8 @@ extends Node2D
 signal transition_started(kind: StringName)
 signal transition_finished(current: StringName)
 signal loop_closed()
+## Zoom-out was requested at a root frame (no outer); the camera plays a small bounce instead.
+signal zoom_out_blocked()
 
 enum InputMode { CLICK, SCRUB }
 
@@ -37,6 +39,7 @@ var _stack := NavStack.new()
 var _stale: Array[Frame] = []
 var _transitioning := false
 var _tween: Tween = null
+var _bounce: Tween = null
 var _scrub := ScrubState.new()
 ## Raw entry popped by the scrub-out re-root ([] when the stack was empty); restored on spring-back.
 var _popped: Array = []
@@ -102,6 +105,7 @@ func zoom_out(instant: bool = false) -> bool:
 		return false
 	var def := _reroot_out()
 	if def == null:
+		_play_bounce()
 		return false
 	_begin(&"out")
 	if instant or transition_duration <= 0.0:
@@ -127,6 +131,7 @@ func begin_scrub_out() -> bool:
 		return false
 	var def := _reroot_out()
 	if def == null:
+		_play_bounce()
 		return false
 	_begin(&"out")
 	_scrub.begin(&"out", def, 1.0)
@@ -174,6 +179,10 @@ func is_transitioning() -> bool:
 	return _transitioning
 
 
+func is_bouncing() -> bool:
+	return _bounce != null and _bounce.is_valid()
+
+
 func current_id() -> StringName:
 	return _win.current_id
 
@@ -205,9 +214,37 @@ func portal_at_screen(screen_pos: Vector2) -> StringName:
 # --- transitions -------------------------------------------------------------------------
 
 func _begin(kind: StringName) -> void:
+	_stop_bounce()
 	_transitioning = true
 	_set_cache_paused(true)
 	transition_started.emit(kind)
+
+
+## Root-frame feedback: zoom in a hair and back. Leaves transition state and the cache alone.
+func _play_bounce() -> void:
+	zoom_out_blocked.emit()
+	if is_bouncing():
+		return
+	var peak := Vector2.ONE * ZoomConst.BOUNCE_ZOOM
+	_bounce = create_tween()
+	_bounce.tween_property(_camera, "zoom", peak, ZoomConst.BOUNCE_SEC * 0.5) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_bounce.tween_property(_camera, "zoom", Vector2.ONE, ZoomConst.BOUNCE_SEC * 0.5) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	_bounce.finished.connect(_end_bounce)
+
+
+func _end_bounce() -> void:
+	_bounce = null
+	_reset_camera()
+
+
+func _stop_bounce() -> void:
+	if _bounce == null:
+		return
+	_bounce.kill()
+	_bounce = null
+	_reset_camera()
 
 
 func _run_tween(from: float, to: float, rect: Rect2, done: Callable, duration: float = -1.0) -> void:
@@ -411,6 +448,7 @@ func _sync_default_outer() -> void:
 
 
 func _clear_all() -> void:
+	_stop_bounce()
 	if _tween != null:
 		_tween.kill()
 		_tween = null
