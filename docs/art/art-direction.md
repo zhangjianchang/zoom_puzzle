@@ -188,3 +188,7 @@ frames/<id>/art/<id>_wash_mask.png     区域遮罩，16:10，建议 480×300
 | `check_import`、`check_file_size` | 两张淡彩图按第 4 节的规则 |
 | `check_wash_mask` | 遮罩 16:10；每个像素的 R 是 32 的倍数且 ≤ 224 |
 | `check_mask_import` | 遮罩 `compress/mode=0`，`mipmaps/generate=false` |
+
+### 晕开的边缘
+
+着色器默认 `feather = 0.08`、`jitter = 0.06`（`zoom/wash/wash.gdshader`），已在真实窗口里看过（`debug/wash_demo`，截图在 `docs/art/captures/wash_demo_*.png`）：边缘是带毛刺的不规则水痕，不是机器圆弧，不用改。扩散距离按整幅画面的对角线算，区域只占画面一部分时，扩散会比 `spread_sec` 结束得早（演示里半幅区域约 0.4 秒就铺满）。
