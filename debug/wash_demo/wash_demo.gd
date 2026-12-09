@@ -18,7 +18,7 @@ func _ready() -> void:
 	add_child(frame)
 	var art := Node2D.new()
 	art.name = "Art"
-	art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	frame.add_child(art)
 
 	var paper := Image.create(8, 8, false, Image.FORMAT_RGBA8)
