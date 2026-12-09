@@ -68,7 +68,7 @@ echo "res://addons/godotsteam/godotsteam.gd" > "$tmp/slash/web/index.pck"
 expect "trailing-slash arg with web violation fails" 1 "$tmp/slash/"
 
 make_clean "$tmp/big"
-dd if=/dev/zero of="$tmp/big/web/big.bin" bs=1 count=0 seek=121m 2>/dev/null
+dd if=/dev/zero of="$tmp/big/web/big.bin" bs=1048576 count=0 seek=121 2>/dev/null
 expect "web build over 120 MiB fails" 1 "$tmp/big"
 
 make_clean "$tmp/cap"
