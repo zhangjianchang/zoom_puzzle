@@ -154,12 +154,16 @@ frames/<id>/art/<id>_wash_mask.png     区域遮罩，16:10，建议 480×300
 - 墨线（back、front）一直显示；淡彩（back_wash、front_wash）由遮罩决定哪些区域已经上色。
 - 路径由 `ArtPaths.back_wash_path`、`front_wash_path`、`wash_mask_path` 给出。
 - 淡彩层的尺寸、入口透明、导入参数、体积规则和第 4 节、第 7 节一样（Basis Universal + mipmap，≤ 12 MiB）。
+- **淡彩层是“正片叠底”（multiply）叠在纸 + 墨线上**（着色器 `blend_mul`，输出 `mix(白, 淡彩色, alpha × 显示程度)`）。白色或透明 = 不上色；墨线保持纯黑，不会被染色。思路和 SVG 里的纸纤维 multiply 一样。
+- **画法**：在 SVG 里把淡彩组单独渲染在白色（或透明）底上，不要带墨线和纸纹。
+- **导入注意**：`process/premult_alpha` 必须保持 false（预乘会让半透明边缘在 multiply 下变黑）。
+- **front_wash 在入口矩形内必须完全透明**：透明 → 乘数 1 → 不改变下面的画面。
 
 ### 区域遮罩
 
 - 只看红色通道 R：**R = 区域下标 × `WashController.MASK_STEP`（32）**。下标 1–7，对应 R 为 32、64 … 224；**R = 0 表示不属于任何区域，一直显示**。最多 7 个区域（`WashController.MAX_REGIONS` 是 8，含下标 0）。
 - 每个像素的 R 必须正好是 32 的倍数，不能有抗锯齿的过渡值（着色器按 `round(R×255/32)` 取下标，中间值会取错区域）。G、B、A 不参与，随意。
-- 遮罩比整幅图小很多（建议 480×300），着色器按 UV 采样，所以只要保持 16:10（误差不超过 `ZoomConst.ASPECT_TOL`）。区域边缘的羽化和抖动由着色器的 `feather`、`jitter` 做，遮罩里不用画。
+- 遮罩比整幅图小很多（建议 480×300），着色器按 UV 采样，所以只要保持 16:10（误差不超过 `ZoomConst.ASPECT_TOL`）。**遮罩边界在满色时是硬边**：着色器的 `feather`、`jitter` 只塑造扩散过程中移动的前沿，不会柔化区域之间的边界；一个区域上色、相邻区域没上色时，交界处就是遮罩分辨率的硬边（480×300 的遮罩在斜线边界上约有 4 逻辑像素的台阶）。所以区域边界要尽量落在墨线上或淡彩形状之间的空隙里，或者改用更高分辨率的遮罩。
 - 导入必须是 **Lossless（`compress/mode=0`）、不生成 mipmap**：有损压缩和 mipmap 都会把相邻区域的值混在一起。这和其他 PNG 的导入要求相反。
 
 ### 场景节点
@@ -191,4 +195,4 @@ frames/<id>/art/<id>_wash_mask.png     区域遮罩，16:10，建议 480×300
 
 ### 晕开的边缘
 
-着色器默认 `feather = 0.08`、`jitter = 0.06`（`zoom/wash/wash.gdshader`），已在真实窗口里看过（`debug/wash_demo`，截图在 `docs/art/captures/wash_demo_*.png`）：边缘是带毛刺的不规则水痕，不是机器圆弧，不用改。扩散的终点是区域自己的包围盒：`WashController` 扫一遍遮罩，取起点到包围盒最远角的距离当半径（传给着色器的 `radii`），所以不论区域大小，都在 `spread_sec` 内从起点铺满。
+着色器默认 `feather = 0.08`、`jitter = 0.06`（`zoom/wash/wash.gdshader`），已在真实窗口里看过（`debug/wash_demo`，截图在 `docs/art/captures/wash_demo_*.png`）：扩散的前沿是带毛刺的不规则水痕，不是机器圆弧，不用改（这只描述移动中的前沿，满色后的区域边界见上面“硬边”一条）。扩散的终点是区域自己的包围盒：`WashController` 扫一遍遮罩，取起点到包围盒最远角的距离当半径（传给着色器的 `radii`），所以不论区域大小，都在 `spread_sec` 内从起点铺满。

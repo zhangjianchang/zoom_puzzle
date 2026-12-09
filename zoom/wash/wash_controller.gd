@@ -11,8 +11,9 @@ const MASK_STEP := 32
 const ASPECT := Vector2(1.6, 1.0)
 const MIN_RADIUS := 0.001
 
-## mask resource -> PackedVector4Array of per-index bounds (min x, min y, max x, max y in
+## mask resource path -> PackedVector4Array of per-index bounds (min x, min y, max x, max y in
 ## UV; max < min when the index has no pixels). Frames are re-created often; scan once.
+## Path-less runtime textures are not cached.
 static var _bounds_cache: Dictionary = {}
 
 @export var mask: Texture2D
@@ -34,17 +35,14 @@ func _enter_tree() -> void:
 	if not GameState.flag_changed.is_connected(_on_flag_changed):
 		GameState.flag_changed.connect(_on_flag_changed)
 	if not _materials.is_empty():
-		_snap_to_flags()
+		_reconcile()
 
 
+## Only disconnects: a visible frame is re-parented (exit + enter) by LiveWindow, and a
+## spread in progress must survive that. Tweens are bound to this node and die with it.
 func _exit_tree() -> void:
 	if GameState.flag_changed.is_connected(_on_flag_changed):
 		GameState.flag_changed.disconnect(_on_flag_changed)
-	for tween: Tween in _tweens.values():
-		tween.kill()
-	_tweens.clear()
-	if not _materials.is_empty():
-		_snap_to_flags()
 
 
 func _ready() -> void:
@@ -96,13 +94,18 @@ func _radii(origins: PackedVector2Array) -> PackedFloat32Array:
 
 
 static func _mask_bounds(tex: Texture2D) -> PackedVector4Array:
-	if _bounds_cache.has(tex):
-		return _bounds_cache[tex]
+	var key: String = tex.resource_path
+	if not key.is_empty() and _bounds_cache.has(key):
+		return _bounds_cache[key]
 	var bounds := PackedVector4Array()
 	bounds.resize(MAX_REGIONS)
 	bounds.fill(Vector4(1.0, 1.0, 0.0, 0.0))
 	var img := tex.get_image()
-	if img != null and not img.is_empty():
+	if img == null or img.is_empty():
+		push_warning("Wash: cannot read mask pixels; using full-frame spread radius")
+	else:
+		if img.is_compressed():
+			img.decompress()
 		if img.get_format() != Image.FORMAT_RGBA8:
 			img.convert(Image.FORMAT_RGBA8)
 		var w := img.get_width()
@@ -126,7 +129,8 @@ static func _mask_bounds(tex: Texture2D) -> PackedVector4Array:
 			if hi[i * 2] >= 0:
 				bounds[i] = Vector4(float(lo[i * 2]) / w, float(lo[i * 2 + 1]) / h,
 						float(hi[i * 2]) / w, float(hi[i * 2 + 1]) / h)
-	_bounds_cache[tex] = bounds
+	if not key.is_empty():
+		_bounds_cache[key] = bounds
 	return bounds
 
 
@@ -164,6 +168,20 @@ func validate() -> PackedStringArray:
 
 func _valid(r: WashRegion) -> bool:
 	return r != null and r.index > 0 and r.index < MAX_REGIONS
+
+
+## Re-entering the tree: flags may have changed while detached (no tween was made then).
+func _reconcile() -> void:
+	for r: WashRegion in regions:
+		if not _valid(r):
+			continue
+		if not GameState.get_flag(r.flag):
+			_stop_tween(r.index)
+			_set_progress(0.0, r.index, false)
+		elif not (_tweens.has(r.index) and _tweens[r.index].is_running()):
+			_stop_tween(r.index)
+			_set_progress(1.0, r.index, false)
+	_push()
 
 
 func _snap_to_flags() -> void:
@@ -209,3 +227,8 @@ func _set_progress(value: float, index: int, push := true) -> void:
 func _push() -> void:
 	for mat: ShaderMaterial in _materials:
 		mat.set_shader_parameter(&"progress", _progress)
+
+
+## Tests call this in after_all.
+static func clear_cache() -> void:
+	_bounds_cache.clear()

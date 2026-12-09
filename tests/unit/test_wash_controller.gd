@@ -1,6 +1,10 @@
 extends GutTest
 
 
+func after_all() -> void:
+	WashController.clear_cache()
+
+
 func before_each() -> void:
 	GameState.reset()
 
@@ -76,6 +80,20 @@ func test_reenter_after_detached_change_is_final() -> void:
 	remove_child(f)
 	GameState.set_flag(&"t.r1")
 	add_child(f)
+	assert_eq(w.progress_of(1), 1.0)
+
+
+func test_reparent_mid_spread_keeps_spreading() -> void:
+	var f := _make_frame(0.6)
+	add_child_autofree(f)
+	var w := f.get_node(^"Wash") as WashController
+	GameState.set_flag(&"t.r1")
+	await wait_seconds(0.2)
+	remove_child(f)
+	add_child(f)
+	assert_gt(w.progress_of(1), 0.0)
+	assert_lt(w.progress_of(1), 1.0)
+	await wait_seconds(0.7)
 	assert_eq(w.progress_of(1), 1.0)
 
 

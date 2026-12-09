@@ -7,7 +7,7 @@ const FRAMES := {
 		"outer": &"f_c", "color": "#d9c7a3",
 		"portals": [
 			[&"a_to_b", Rect2(640, 400, 640, 400), &"f_b", []],
-			[&"a_secret", Rect2(120, 120, 480, 300), &"f_c", [&"debug.secret_open"]],
+			[&"a_secret", Rect2(120, 120, 480, 300), &"f_c", [&"game.ending.reached"]],
 		],
 	},
 	&"f_b": {

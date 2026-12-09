@@ -1,4 +1,9 @@
 shader_type canvas_item;
+render_mode blend_mul, unshaded;
+
+// Literals below mirror WashController: 32 = MASK_STEP, 8 = MAX_REGIONS (array sizes and
+// the idx bound), vec2(1.6, 1.0) = ASPECT. Keep them in sync.
+// Multiply blend: wash art is authored so white/transparent = no tint.
 
 uniform sampler2D region_mask : filter_nearest, hint_default_black;
 uniform float progress[8];
@@ -22,13 +27,16 @@ void fragment() {
 	float reveal = 1.0;
 	if (idx > 0 && idx < 8) {
 		float p = progress[idx];
-		vec2 aspect = vec2(1.6, 1.0);
-		float d = distance(UV * aspect, origins[idx] * aspect) / radii[idx];
-		d = clamp(d, 0.0, 1.0);
-		float n = (vnoise(UV * aspect * 12.0) + 0.5 * vnoise(UV * aspect * 31.0)) / 1.5;
-		float front = p * (1.0 + feather + jitter);
-		reveal = 1.0 - smoothstep(front - feather, front, d + n * jitter);
-		reveal = p >= 1.0 ? 1.0 : (p <= 0.0 ? 0.0 : reveal);
+		if (p <= 0.0) {
+			reveal = 0.0;
+		} else if (p < 1.0) {
+			vec2 aspect = vec2(1.6, 1.0);
+			float d = distance(UV * aspect, origins[idx] * aspect) / radii[idx];
+			d = clamp(d, 0.0, 1.0);
+			float n = (vnoise(UV * aspect * 12.0) + 0.5 * vnoise(UV * aspect * 31.0)) / 1.5;
+			float front = p * (1.0 + feather + jitter);
+			reveal = 1.0 - smoothstep(front - feather, front, d + n * jitter);
+		}
 	}
-	COLOR = vec4(c.rgb, c.a * reveal);
+	COLOR = vec4(mix(vec3(1.0), c.rgb, c.a * reveal), 1.0);
 }
