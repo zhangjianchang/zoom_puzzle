@@ -1,0 +1,512 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2400" viewBox="0 0 1920 1200">
+<!--
+  f_b 山坡小屋 · back layer (A2 淡彩). Opaque. Logical canvas 1920x1200, rendered at 2x.
+  Seen inside f_a's centre painting, so it keeps f_a's paper, ink weight and wash density.
+  Portal (logical): b_to_c 1100,300 480x300 = the cottage's lit window. Inside the rect this
+  layer is only paper + a faint blue-grey wash: every scene element sits in a group masked by
+  #holes. The window frame, sill and the red bird live in front.svg. No clue red here.
+
+  Left: sky, far hills, a green hillside with a tree and a path climbing it. Middle: a hanging
+  path lantern on a crook post (Interactables/WarmLight sits on its glass, 846,762) and a
+  stone beside it (Interactables/Occluder, centred 878,986). Right: the cottage wall close up
+  (eave, clapboards, stone footing, a creeper in a pot), warm light spilling from the window.
+  It is dusk: the lantern lights the stone and path from the upper left.
+
+  Recipes as in f_a/back.svg: swelling ink via <use> (.m1-.m4) + url(#rough) + url(#inkbleed);
+  washes via url(#wash) (often on a scaled group) + url(#wc), outer opacity = strength;
+  full-canvas .bb rects in filtered groups; paper = #mottle + #fiber multiplied on top.
+-->
+<defs>
+<!-- @defs -->
+  <style>
+    .bb { fill: none; stroke: none; }
+    .ink { fill: none; stroke: #2e2b27; stroke-linecap: round; stroke-linejoin: round; }
+    .m1 { stroke-width: 1.7; }
+    .m2 { stroke-width: 2.6; stroke-dasharray: 76 200; stroke-dashoffset: -8; }
+    .m3 { stroke-width: 3.5; stroke-dasharray: 46 200; stroke-dashoffset: -22; }
+    .m4 { stroke-width: 4.3; stroke-dasharray: 18 200; stroke-dashoffset: -34; }
+    .t1 { stroke-width: 1.2; }
+    .t2 { stroke-width: 2.0; stroke-dasharray: 58 200; stroke-dashoffset: -16; }
+    .t3 { stroke-width: 2.7; stroke-dasharray: 22 200; stroke-dashoffset: -30; }
+  </style>
+  <mask id="holes" maskUnits="userSpaceOnUse" x="-200" y="-200" width="2320" height="1600">
+    <rect x="-200" y="-200" width="2320" height="1600" fill="#fff"/>
+    <rect x="1100" y="300" width="480" height="300" fill="#000"/>
+  </mask>
+
+  <!-- ===== ink paths (logical coords; pathLength=100 drives the swell dashes) ===== -->
+  <g id="inkMain">
+    <!-- cottage corner post -->
+    <path pathLength="100" d="M1000 184 C1001 420 999 700 1001 1013"/>
+    <path pathLength="100" d="M1028 182 C1029 420 1027 700 1029 1011"/>
+    <!-- eave: fascia top, underside, end -->
+    <path pathLength="100" d="M918 157 C1100 149 1500 137 1934 128"/>
+    <path pathLength="100" d="M936 187 C1100 179 1500 168 1934 160"/>
+    <path pathLength="100" d="M918 157 C924 168 930 178 936 187"/>
+    <!-- footing top and the ground line at the wall -->
+    <path pathLength="100" d="M1029 908 C1300 905 1600 910 1934 906"/>
+    <path pathLength="100" d="M958 1014 C1300 1010 1600 1016 1934 1012"/>
+    <!-- lantern post and crook -->
+    <path pathLength="100" d="M786 704 C787 800 785 900 787 1014"/>
+    <path pathLength="100" d="M798 704 C799 800 797 900 798 1012"/>
+    <path pathLength="100" d="M790 708 C800 692 834 690 846 704 L846 722"/>
+    <!-- stone -->
+    <path pathLength="100" d="M836 1014 C832 1000 834 984 838 966 C846 958 864 955 880 955 C898 955 914 958 920 966 C924 984 926 1000 922 1015"/>
+    <path pathLength="100" d="M838 968 C846 976 866 978 880 978 C898 978 914 975 920 968"/>
+    <!-- tree trunk -->
+    <path pathLength="100" d="M276 506 C290 490 296 452 297 400 C298 374 296 352 291 334"/>
+    <path pathLength="100" d="M342 506 C326 490 320 452 320 400 C320 374 322 354 329 336"/>
+    <!-- hillside crest, broken at the tree and before the lantern -->
+    <path pathLength="100" d="M-10 502 C60 490 140 472 262 474"/>
+    <path pathLength="100" d="M360 482 C460 508 560 562 650 626"/>
+    <!-- path edges, lower part -->
+    <path pathLength="100" d="M392 1192 C430 1130 480 1086 530 1046"/>
+    <path pathLength="100" d="M568 1020 C600 996 630 970 628 930"/>
+    <path pathLength="100" d="M744 994 C734 1004 726 1014 714 1040 C700 1080 694 1120 698 1150"/>
+  </g>
+  <g id="inkFine">
+    <!-- lantern: ring, cap, body, panes, base, finial -->
+    <path pathLength="100" d="M842 724 C842 719 850 719 850 724 C850 729 842 729 842 724"/>
+    <path pathLength="100" d="M824 738 L846 726 L868 738 Z"/>
+    <path pathLength="100" d="M830 738 L862 738 L863 788 L829 788 Z"/>
+    <path pathLength="100" d="M846 739 L846 787 M831 762 L861 762"/>
+    <path pathLength="100" d="M825 788 H867 L865 796 H827 Z"/>
+    <!-- tree branches into the canopy -->
+    <path pathLength="100" d="M294 340 C282 312 266 292 244 276 C232 268 222 262 214 254 M297 356 C276 346 254 336 232 318"/>
+    <path pathLength="100" d="M324 340 C338 312 356 290 380 272 C394 262 404 250 410 236 M321 360 C350 350 384 338 420 316 C436 306 448 296 456 286"/>
+    <path pathLength="100" d="M309 334 C312 300 306 270 302 244 C300 230 304 216 310 204 M380 272 C384 296 386 316 382 336"/>
+    <!-- rafter tails under the eave -->
+    <path pathLength="100" d="M980 186 l1 13 h14 l-1 -14 M1120 182 l1 13 h14 l-1 -14 M1260 179 l1 13 h14 l-1 -14 M1400 176 l1 13 h14 l-1 -14 M1540 173 l1 13 h14 l-1 -14 M1680 170 l1 13 h14 l-1 -14 M1820 167 l1 13 h14 l-1 -14"/>
+    <!-- footing stones -->
+    <path pathLength="100" d="M1040 912 C1080 910 1120 912 1150 914 C1156 930 1156 948 1150 958 C1110 960 1070 960 1042 956 C1036 942 1036 926 1040 912"/>
+    <path pathLength="100" d="M1160 914 C1210 912 1250 913 1290 915 C1296 930 1294 946 1288 956 C1240 958 1200 958 1164 956"/>
+    <path pathLength="100" d="M1302 912 C1350 910 1400 912 1440 914 C1446 928 1444 946 1438 956 M1452 912 C1500 911 1560 912 1610 914 C1616 930 1614 946 1608 956 C1560 958 1500 958 1456 956"/>
+    <path pathLength="100" d="M1622 912 C1680 910 1740 913 1790 914 C1796 930 1794 948 1790 956 M1804 912 C1850 910 1900 912 1934 912"/>
+    <path pathLength="100" d="M1034 962 C1060 960 1100 962 1120 964 C1124 980 1124 996 1120 1008 M1132 964 C1190 962 1250 964 1300 966 C1304 982 1302 998 1298 1008 M1312 964 C1360 962 1420 964 1470 966 M1480 964 C1540 962 1600 964 1660 966 C1666 982 1664 998 1660 1008 M1672 964 C1730 962 1800 964 1860 966 C1866 982 1864 998 1860 1008"/>
+    <!-- pot -->
+    <path pathLength="100" d="M1726 950 C1750 946 1778 946 1802 950 L1794 1010 C1774 1014 1754 1014 1734 1010 Z"/>
+    <path pathLength="100" d="M1724 958 C1750 962 1778 962 1804 958"/>
+    <!-- fence posts and rails -->
+    <path pathLength="100" d="M405 652 L405 680 M411 652 L411 680 M466 696 L466 730 M473 696 L473 730 M536 738 L536 778 M544 738 L544 778 M614 776 L614 822 M623 776 L623 822"/>
+    <path pathLength="100" d="M411 660 C430 672 450 686 466 704 M473 706 C494 718 514 730 536 748 M544 750 C568 762 592 774 614 788"/>
+    <path pathLength="100" d="M411 671 C430 684 450 698 466 718 M473 720 C494 732 514 746 536 764 M544 766 C568 780 592 792 614 806"/>
+    <!-- pebbles at the path's edge -->
+    <path pathLength="100" d="M520 1072 C526 1064 540 1064 544 1072 C540 1078 526 1078 520 1072 M752 1086 C758 1078 774 1078 778 1086 C772 1092 758 1092 752 1086 M598 1158 C606 1150 622 1150 628 1158 C622 1166 604 1166 598 1158 M300 816 C304 810 314 810 318 816 C314 821 304 821 300 816"/>
+    <!-- path edges, upper part -->
+    <path pathLength="100" d="M560 872 C450 816 360 742 292 662 C244 604 206 552 180 510"/>
+    <path pathLength="100" d="M208 508 C242 548 292 598 352 650 C430 718 540 790 660 840 C736 872 770 920 760 964"/>
+  </g>
+</defs>
+
+<!-- ===== paper ground (also the only thing inside the portal rect) ===== -->
+<rect x="0" y="0" width="1920" height="1200" fill="#efe6d2"/>
+<rect x="0" y="0" width="1920" height="1200" fill="#8fa3ad" opacity=".06"/>
+
+<g mask="url(#holes)">
+
+  <!-- ===== SKY: blue-grey glazes, paper left for clouds; a whisper of ochre at dusk ===== -->
+  <g opacity=".09"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g filter="url(#wash)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#8fa3ad" fill-rule="evenodd" d="M-60 -60 H1010 V600 H-60 Z
+        M40 262 C70 196 190 176 270 206 C330 160 470 166 510 222 C590 222 640 270 600 310 C480 338 250 334 100 318 C40 310 20 290 40 262 Z
+        M560 120 C610 80 720 78 780 108 C850 98 930 120 920 160 C830 184 700 184 610 172 C560 164 540 142 560 120 Z
+        M720 300 C760 284 830 286 860 300 C900 300 930 316 910 330 C850 340 780 338 730 330 C706 324 704 310 720 300 Z"/>
+    </g></g></g>
+  <g opacity=".11"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="translate(-151 73)"><g filter="url(#wash)"><g transform="translate(151 -73)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#8fa3ad" d="M-60 -60 H1010 V110 C860 150 700 96 540 134 C380 170 200 120 -60 160 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".10"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="translate(213 -41)"><g filter="url(#wash)"><g transform="translate(-213 41)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#b08f5e" d="M-60 336 C200 350 480 318 760 342 C860 350 940 344 1010 352 V520 H-60 Z"/>
+    </g></g></g></g></g>
+
+  <!-- ===== FAR HILLS: two blue-grey ranges ===== -->
+  <g opacity=".16"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.5)"><g filter="url(#wash)"><g transform="scale(2)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#8fa3ad" d="M360 412 C440 372 520 340 620 344 C720 348 800 378 880 396 C940 410 980 416 1010 420 V620 H360 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".30"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.5)"><g filter="url(#wash)"><g transform="scale(2)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#8fa3ad" d="M-60 474 C60 444 160 412 280 418 C400 424 470 394 590 384 C700 376 800 400 900 420 C950 430 990 438 1010 442 V700 H-60 Z"/>
+    </g></g></g></g></g>
+
+  <!-- ===== HILLSIDE: green body, darker glaze low down, foreground ground across ===== -->
+  <g opacity=".38"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g filter="url(#wash)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#7f9a7a" d="M-60 504 C40 490 140 470 250 472 C370 476 470 512 570 570 C670 630 770 724 870 796 C930 838 980 866 1010 880 V1260 H-60 Z"/>
+      <path fill="#7f9a7a" d="M1000 1010 C1300 1004 1600 1016 1980 1008 V1260 H1000 Z"/>
+    </g></g></g>
+  <!-- sunlit slope: paper washed back on the upper hill -->
+  <g opacity=".75"><g filter="url(#wash)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g filter="url(#soft)">
+      <path fill="#efe6d2" d="M40 540 C120 510 230 500 330 520 C420 540 470 580 440 620 C380 660 220 660 120 640 C50 620 10 570 40 540 Z"/>
+    </g>
+  </g></g>
+  <g opacity=".22"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="translate(97 -61)"><g filter="url(#wash)"><g transform="translate(-97 61)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#7f9a7a" d="M-60 740 C160 720 360 790 520 850 C680 910 860 960 1010 990 V1260 H-60 Z"/>
+      <path fill="#7f9a7a" d="M-60 600 C40 620 100 680 120 760 C60 770 0 760 -60 760 Z"/>
+      <path fill="#7f9a7a" d="M480 640 C560 660 640 720 700 780 C640 790 560 770 500 730 C470 700 460 660 480 640 Z"/>
+      <path fill="#7f9a7a" d="M1120 1060 C1400 1050 1700 1070 1980 1056 V1260 H1100 Z"/>
+      <path fill="#6b4a33" d="M-60 1120 C300 1100 700 1140 1100 1120 C1500 1100 1800 1130 1980 1116 V1260 H-60 Z"/>
+    </g></g></g></g></g>
+
+  <!-- last light warming the upper slope -->
+  <g opacity=".12"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="translate(-61 37)"><g filter="url(#wash)"><g transform="translate(61 -37)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#b08f5e" d="M-60 520 C60 494 160 480 260 482 C380 486 470 520 560 576 C500 610 400 640 300 650 C180 660 60 640 -60 620 Z"/>
+    </g></g></g></g></g>
+  <!-- ===== PATH: ochre, climbing from the foreground past the lantern to the crest ===== -->
+  <g opacity=".36"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.5)"><g filter="url(#wash)"><g transform="scale(2)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#b08f5e" d="M380 1260 C430 1150 520 1060 600 1000 C660 955 640 910 560 872 C450 816 360 742 292 662 C242 602 204 550 180 510 C190 506 198 506 208 508 C242 548 292 598 352 650 C430 718 540 790 660 840 C760 884 790 950 740 1010 C690 1070 680 1160 720 1260 Z"/>
+    </g></g></g></g></g>
+  <!-- path: worn centre a little paler, ruts a little darker -->
+  <g opacity=".14"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#6b4a33" d="M690 1020 C640 1080 640 1170 660 1260 H720 C680 1160 690 1070 740 1010 C760 984 768 960 760 940 C752 966 724 990 690 1020 Z"/>
+      <path fill="#6b4a33" d="M560 872 C450 816 360 742 292 662 C306 690 330 720 360 748 C430 810 500 846 560 872 Z"/>
+    </g></g></g></g></g>
+
+  <!-- ===== TREE on the crest ===== -->
+  <!-- cast shadow on the grass -->
+  <g opacity=".12"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.5)"><g filter="url(#wash)"><g transform="scale(2)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#2e2b27" d="M200 500 C240 486 320 484 400 492 C440 498 450 510 420 518 C360 526 260 524 210 516 C190 512 186 506 200 500 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".44"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#6b4a33" d="M280 504 C292 488 296 450 297 400 C298 372 296 350 291 332 L329 334 C322 352 320 372 320 400 C320 450 324 488 338 505 Z"/>
+    </g></g></g></g></g>
+  <!-- canopy: a pale first wash over the whole crown, then lobed leaf masses, glazed darker
+       underneath, a touch of blue-grey on the shaded right; paper kept on the lit tops -->
+  <g opacity=".26"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.5)"><g filter="url(#wash)"><g transform="scale(2)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#7f9a7a" d="M536 264 Q534 305 478 339 Q475 367 447 378 Q422 417 374 419 Q351 418 325 386 Q258 400 221 369 Q199 351 206 318 Q161 302 151 282 Q138 253 151 227 Q170 188 264 189 Q264 166 276 159 Q336 122 398 165 Q422 163 434 176 Q469 184 471 216 Q531 233 536 264 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".30"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#7f9a7a" d="M299 324 Q296 334 270 339 Q254 364 221 361 Q196 362 185 343 Q166 332 164 317 Q169 303 190 293 Q204 279 227 280 Q265 270 283 287 Q302 304 299 324 Z"/>
+      <path fill="#7f9a7a" d="M367 222 Q371 243 350 257 Q335 275 298 263 Q270 275 256 266 Q236 252 240 229 Q237 206 261 191 Q280 177 307 183 Q332 180 342 200 Q365 208 367 222 Z"/>
+      <path fill="#7f9a7a" d="M451 209 Q455 225 438 236 Q430 253 408 250 Q365 262 347 239 Q339 226 346 209 Q347 195 361 186 Q372 173 395 178 Q428 163 445 177 Q459 189 451 209 Z"/>
+      <path fill="#7f9a7a" d="M523 284 Q522 306 504 321 Q485 338 457 333 Q440 333 429 317 Q399 302 404 276 Q406 259 432 252 Q444 240 462 242 Q490 233 503 250 Q522 265 523 284 Z"/>
+      <path fill="#7f9a7a" d="M421 362 Q415 374 392 382 Q383 399 360 398 Q320 411 301 388 Q281 376 280 360 Q277 343 297 330 Q314 310 354 321 Q387 313 399 330 Q420 344 421 362 Z"/>
+      <path fill="#7f9a7a" d="M288 261 Q287 274 272 284 Q258 296 240 292 Q220 292 213 280 Q201 267 209 252 Q215 239 237 236 Q262 223 280 234 Q294 243 288 261 Z"/>
+      <path fill="#7f9a7a" d="M473 347 Q471 362 455 373 Q441 384 416 377 Q391 373 381 358 Q375 347 380 336 Q387 322 409 321 Q433 308 448 322 Q470 331 473 347 Z"/>
+      <path fill="#7f9a7a" d="M230 282 Q234 300 220 309 Q204 320 183 310 Q164 300 166 279 Q166 263 178 255 Q193 247 209 255 Q227 265 230 282 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".30"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#7f9a7a" d="M277 338 Q282 346 278 352 Q267 365 226 353 Q194 354 187 343 Q185 335 192 326 Q199 315 228 318 Q260 308 272 318 Q280 327 277 338 Z"/>
+      <path fill="#7f9a7a" d="M370 249 Q363 258 329 261 Q313 275 290 266 Q267 265 261 254 Q251 246 253 238 Q260 228 287 225 Q309 218 328 230 Q364 237 370 249 Z"/>
+      <path fill="#7f9a7a" d="M462 231 Q462 241 447 247 Q430 258 397 251 Q366 253 357 242 Q347 233 352 223 Q360 209 395 208 Q425 199 440 212 Q459 220 462 231 Z"/>
+      <path fill="#7f9a7a" d="M522 301 Q518 312 489 318 Q471 333 449 324 Q425 325 419 316 Q415 306 425 294 Q430 281 454 280 Q477 272 493 282 Q517 289 522 301 Z"/>
+      <path fill="#7f9a7a" d="M402 376 Q403 384 393 389 Q382 404 348 396 Q318 396 313 381 Q306 373 306 366 Q312 353 342 353 Q375 347 392 363 Q401 369 402 376 Z"/>
+      <path fill="#7f9a7a" d="M294 277 Q291 285 271 288 Q262 296 250 294 Q228 295 223 284 Q219 276 226 269 Q231 260 250 261 Q268 253 277 260 Q294 267 294 277 Z"/>
+      <path fill="#7f9a7a" d="M457 362 Q455 369 444 374 Q437 384 420 378 Q400 378 393 370 Q382 363 383 357 Q391 351 413 351 Q430 341 442 352 Q455 356 457 362 Z"/>
+      <path fill="#7f9a7a" d="M229 296 Q227 303 215 307 Q206 314 194 309 Q173 311 168 304 Q166 297 172 291 Q177 284 191 282 Q210 276 221 286 Q228 290 229 296 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".16"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#8fa3ad" d="M523 284 Q522 306 504 321 Q485 338 457 333 Q440 333 429 317 Q399 302 404 276 Q406 259 432 252 Q444 240 462 242 Q490 233 503 250 Q522 265 523 284 Z"/>
+      <path fill="#2e2b27" d="M402 376 Q403 384 393 389 Q382 404 348 396 Q318 396 313 381 Q306 373 306 366 Q312 353 342 353 Q375 347 392 363 Q401 369 402 376 Z"/>
+    </g></g></g></g></g>
+  <!-- low fence along the path's upper bend (posts shrink up the slope) -->
+  <g opacity=".46"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <g fill="#6b4a33">
+        <path d="M405 652 H411 V680 H405 Z"/>
+        <path d="M466 696 H473 V730 H466 Z"/>
+        <path d="M536 738 H544 V778 H536 Z"/>
+        <path d="M614 776 H623 V822 H614 Z"/>
+      </g>
+    </g></g></g></g></g>
+  <!-- ===== COTTAGE ===== -->
+  <!-- roof: slate blue-grey above the eave -->
+  <g opacity=".38"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#8fa3ad" d="M920 -60 H1980 V128 C1700 132 1400 138 1100 147 C1020 150 960 153 920 157 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".14"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.5)"><g filter="url(#wash)"><g transform="scale(2)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#2e2b27" d="M920 70 C1200 60 1600 50 1980 44 V128 C1700 132 1400 138 1100 147 C1020 150 960 153 920 157 Z"/>
+    </g></g></g></g></g>
+  <!-- wall: ochre boards -->
+  <g opacity=".30"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.5)"><g filter="url(#wash)"><g transform="scale(2)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#b08f5e" d="M1000 176 C1400 168 1700 162 1980 158 V1012 H1000 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".12"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="translate(-77 129)"><g filter="url(#wash)"><g transform="translate(77 -129)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#b08f5e" d="M1030 640 C1200 700 1300 760 1500 740 C1700 720 1820 780 1980 760 V910 H1030 Z"/>
+      <path fill="#6b4a33" d="M1760 200 C1840 190 1900 200 1980 196 V900 C1900 880 1820 700 1800 520 C1790 400 1770 300 1760 200 Z"/>
+    </g></g></g></g></g>
+  <!-- eave fascia and underside -->
+  <g opacity=".52"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#6b4a33" d="M918 157 C1100 149 1500 137 1980 127 V160 C1500 168 1100 179 936 187 Z"/>
+    </g></g></g></g></g>
+  <!-- clapboards: a soft shadow under each board's lap -->
+  <g opacity=".10"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="translate(0 5)" fill="none" stroke="#2e2b27" stroke-width="9">
+      <path d="M1042 229 C1342 227.7 1642 226.6 1930 229.0"/>
+      <path d="M1048 271 C1348 270.8 1648 271.8 1930 271.2"/>
+      <path d="M1050 315 C1350 315.2 1650 316.4 1930 317.3"/>
+      <path d="M1033 360 C1333 358.9 1633 359.8 1930 360.1"/>
+      <path d="M1037 403 C1337 404.2 1637 403.1 1930 402.8"/>
+      <path d="M1051 447 C1351 448.5 1651 447.8 1930 447.4"/>
+      <path d="M1039 493 C1339 492.6 1639 491.2 1930 492.2"/>
+      <path d="M1046 535 C1346 537.4 1646 534.9 1930 535.8"/>
+      <path d="M1047 580 C1347 581.4 1647 578.7 1930 580.2"/>
+      <path d="M1043 624 C1343 624.2 1643 623.9 1930 625.0"/>
+      <path d="M1041 668 C1341 669.5 1641 669.0 1930 667.4"/>
+      <path d="M1046 712 C1346 712.3 1646 712.0 1930 711.2"/>
+      <path d="M1044 757 C1344 756.0 1644 755.0 1930 755.7"/>
+      <path d="M1049 799 C1349 799.7 1649 799.6 1930 801.2"/>
+      <path d="M1036 843 C1336 843.2 1636 844.0 1930 844.3"/>
+      <path d="M1045 888 C1345 888.3 1645 887.5 1930 886.9"/>
+    </g>
+    </g></g></g></g></g>
+  <!-- shadow band under the eave -->
+  <g opacity=".15"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.5)"><g filter="url(#wash)"><g transform="scale(2)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#2e2b27" d="M1000 182 C1300 176 1600 168 1980 160 V246 C1760 258 1560 236 1360 256 C1200 270 1100 250 1000 264 Z"/>
+    </g></g></g></g></g>
+  <!-- corner post -->
+  <g opacity=".42"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#6b4a33" d="M1000 184 H1028 V1012 H1000 Z"/>
+    </g></g></g></g></g>
+  <!-- stone footing: blue-grey, ink shading underneath -->
+  <g opacity=".30"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#8fa3ad" d="M1029 908 C1300 905 1600 910 1980 906 V1014 H1029 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".12"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.5)"><g filter="url(#wash)"><g transform="scale(2)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#2e2b27" d="M1029 950 C1200 956 1500 948 1980 956 V1014 H1029 Z"/>
+    </g></g></g></g></g>
+  <!-- shadow of the sill on the wall -->
+  <g opacity=".14"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.5)"><g filter="url(#wash)"><g transform="scale(2)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#2e2b27" d="M1046 664 H1640 L1652 704 C1500 716 1200 712 1056 704 Z"/>
+      <path fill="#2e2b27" d="M1612 270 H1640 V664 H1612 Z"/>
+    </g></g></g></g></g>
+
+  <!-- window light spilling onto the wall (wet-in-wet, no hard edge) -->
+  <g opacity=".30"><g filter="url(#wash)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g filter="url(#soft)">
+      <path fill="#f5cf80" d="M1030 300 C1060 220 1250 216 1340 226 C1480 214 1650 236 1676 320 C1700 440 1690 590 1660 690 C1500 750 1200 748 1060 690 C1012 590 1004 420 1030 300 Z"/>
+    </g>
+  </g></g>
+  <circle cx="1340" cy="450" r="380" fill="url(#glow)" opacity=".22"/>
+
+  <!-- creeper in a pot at the right -->
+  <g opacity=".52"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#8fa3ad" d="M1726 950 C1750 946 1778 946 1802 950 L1794 1010 C1774 1014 1754 1014 1734 1010 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".56"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <g fill="#7f9a7a">
+        <ellipse cx="1748" cy="930" rx="24" ry="10" transform="rotate(-30 1748 930)"/>
+        <ellipse cx="1786" cy="900" rx="22" ry="9" transform="rotate(25 1786 900)"/>
+        <ellipse cx="1754" cy="852" rx="21" ry="9" transform="rotate(-40 1754 852)"/>
+        <ellipse cx="1800" cy="806" rx="22" ry="9" transform="rotate(30 1800 806)"/>
+        <ellipse cx="1772" cy="760" rx="19" ry="8" transform="rotate(-20 1772 760)"/>
+        <ellipse cx="1812" cy="712" rx="21" ry="9" transform="rotate(40 1812 712)"/>
+        <ellipse cx="1778" cy="664" rx="19" ry="8" transform="rotate(-35 1778 664)"/>
+        <ellipse cx="1824" cy="614" rx="19" ry="8" transform="rotate(20 1824 614)"/>
+        <ellipse cx="1790" cy="566" rx="18" ry="8" transform="rotate(-45 1790 566)"/>
+        <ellipse cx="1836" cy="520" rx="18" ry="8" transform="rotate(30 1836 520)"/>
+        <ellipse cx="1804" cy="470" rx="17" ry="7" transform="rotate(-25 1804 470)"/>
+        <ellipse cx="1846" cy="428" rx="16" ry="7" transform="rotate(45 1846 428)"/>
+        <ellipse cx="1818" cy="384" rx="15" ry="6" transform="rotate(-30 1818 384)"/>
+        <ellipse cx="1858" cy="340" rx="15" ry="6" transform="rotate(20 1858 340)"/>
+        <ellipse cx="1796" cy="742" rx="18" ry="8" transform="rotate(70 1796 742)"/>
+        <ellipse cx="1820" cy="470" rx="16" ry="7" transform="rotate(80 1820 470)"/>
+        <ellipse cx="1772" cy="880" rx="18" ry="8" transform="rotate(-70 1772 880)"/>
+        <ellipse cx="1872" cy="300" rx="15" ry="6" transform="rotate(-20 1872 300)"/>
+        <ellipse cx="1850" cy="268" rx="14" ry="6" transform="rotate(50 1850 268)"/>
+        <ellipse cx="1736" cy="796" rx="17" ry="7" transform="rotate(10 1736 796)"/>
+        <ellipse cx="1760" cy="610" rx="15" ry="6" transform="rotate(-60 1760 610)"/>
+      </g>
+    </g></g></g></g></g>
+
+  <!-- shrubs on the slope, in the foreground and at the wall foot; wildflowers in blue-grey -->
+  <g opacity=".40"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#7f9a7a" d="M171 720 Q181 735 170 746 Q159 756 127 752 Q98 767 76 758 Q48 754 40 740 Q38 727 52 713 Q54 699 75 695 Q95 678 123 684 Q142 687 151 703 Q169 710 171 720 Z"/>
+      <path fill="#7f9a7a" d="M211 697 Q217 712 205 722 Q187 735 159 727 Q140 725 131 714 Q121 700 131 686 Q138 669 165 671 Q183 667 192 683 Q210 687 211 697 Z"/>
+      <path fill="#7f9a7a" d="M325 1017 Q320 1032 290 1043 Q285 1063 257 1067 Q227 1088 184 1057 Q144 1065 131 1052 Q93 1046 87 1032 Q88 1017 107 1002 Q116 985 147 974 Q157 962 189 972 Q222 960 248 979 Q295 978 312 989 Q330 1002 325 1017 Z"/>
+      <path fill="#7f9a7a" d="M382 1030 Q380 1045 363 1057 Q345 1067 313 1058 Q285 1060 274 1048 Q266 1041 269 1031 Q267 1020 283 1011 Q292 996 316 999 Q356 989 370 1009 Q383 1018 382 1030 Z"/>
+      <path fill="#7f9a7a" d="M1240 1004 Q1241 1020 1217 1030 Q1202 1042 1175 1039 Q1136 1048 1120 1027 Q1099 1016 1096 1001 Q1103 992 1124 985 Q1138 966 1174 973 Q1202 972 1216 985 Q1236 994 1240 1004 Z"/>
+      <path fill="#7f9a7a" d="M1283 1011 Q1282 1025 1259 1034 Q1244 1049 1222 1036 Q1207 1034 1201 1025 Q1191 1015 1196 1003 Q1201 991 1226 990 Q1248 983 1262 995 Q1279 1001 1283 1011 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".30"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#7f9a7a" d="M176 738 Q170 746 152 752 Q134 766 99 753 Q66 753 56 747 Q48 737 53 728 Q60 718 100 721 Q130 707 146 725 Q172 729 176 738 Z"/>
+      <path fill="#7f9a7a" d="M215 709 Q214 717 205 724 Q188 733 162 726 Q149 723 145 715 Q141 709 144 703 Q150 697 169 699 Q191 690 202 697 Q212 702 215 709 Z"/>
+      <path fill="#7f9a7a" d="M323 1035 Q316 1045 280 1053 Q264 1075 207 1063 Q159 1063 142 1048 Q139 1036 150 1024 Q160 1015 188 1012 Q255 990 280 1016 Q312 1025 323 1035 Z"/>
+      <path fill="#7f9a7a" d="M385 1043 Q379 1048 356 1051 Q340 1069 309 1056 Q287 1057 282 1050 Q274 1042 276 1034 Q287 1026 316 1026 Q346 1016 357 1031 Q378 1036 385 1043 Z"/>
+      <path fill="#7f9a7a" d="M1233 1014 Q1233 1023 1221 1029 Q1207 1040 1169 1032 Q1129 1033 1117 1023 Q1117 1015 1124 1008 Q1132 998 1163 998 Q1192 988 1209 1001 Q1229 1006 1233 1014 Z"/>
+      <path fill="#7f9a7a" d="M1270 1022 Q1268 1027 1259 1030 Q1253 1035 1240 1031 Q1215 1033 1210 1026 Q1206 1020 1209 1014 Q1215 1009 1229 1008 Q1249 997 1262 1009 Q1269 1015 1270 1022 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".12"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#2e2b27" d="M176 738 Q170 746 152 752 Q134 766 99 753 Q66 753 56 747 Q48 737 53 728 Q60 718 100 721 Q130 707 146 725 Q172 729 176 738 Z"/>
+      <path fill="#2e2b27" d="M215 709 Q214 717 205 724 Q188 733 162 726 Q149 723 145 715 Q141 709 144 703 Q150 697 169 699 Q191 690 202 697 Q212 702 215 709 Z"/>
+      <path fill="#2e2b27" d="M323 1035 Q316 1045 280 1053 Q264 1075 207 1063 Q159 1063 142 1048 Q139 1036 150 1024 Q160 1015 188 1012 Q255 990 280 1016 Q312 1025 323 1035 Z"/>
+      <path fill="#2e2b27" d="M385 1043 Q379 1048 356 1051 Q340 1069 309 1056 Q287 1057 282 1050 Q274 1042 276 1034 Q287 1026 316 1026 Q346 1016 357 1031 Q378 1036 385 1043 Z"/>
+      <path fill="#2e2b27" d="M1233 1014 Q1233 1023 1221 1029 Q1207 1040 1169 1032 Q1129 1033 1117 1023 Q1117 1015 1124 1008 Q1132 998 1163 998 Q1192 988 1209 1001 Q1229 1006 1233 1014 Z"/>
+      <path fill="#2e2b27" d="M1270 1022 Q1268 1027 1259 1030 Q1253 1035 1240 1031 Q1215 1033 1210 1026 Q1206 1020 1209 1014 Q1215 1009 1229 1008 Q1249 997 1262 1009 Q1269 1015 1270 1022 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".55"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g fill="#8fa3ad"><circle cx="92" cy="830" r="3.3"/><circle cx="124" cy="830" r="3.5"/><circle cx="32" cy="818" r="3.5"/><circle cx="94" cy="837" r="2.4"/><circle cx="76" cy="808" r="3.0"/><circle cx="87" cy="798" r="2.5"/><circle cx="57" cy="838" r="3.3"/><circle cx="45" cy="833" r="2.4"/><circle cx="91" cy="803" r="2.2"/><circle cx="417" cy="887" r="2.5"/><circle cx="428" cy="916" r="2.6"/><circle cx="426" cy="901" r="3.1"/><circle cx="350" cy="919" r="3.2"/><circle cx="426" cy="917" r="2.6"/><circle cx="366" cy="885" r="2.4"/><circle cx="336" cy="891" r="3.0"/><circle cx="330" cy="907" r="2.7"/><circle cx="120" cy="1094" r="2.9"/><circle cx="121" cy="1079" r="3.2"/><circle cx="95" cy="1100" r="2.2"/><circle cx="164" cy="1095" r="2.2"/><circle cx="168" cy="1074" r="3.0"/><circle cx="90" cy="1060" r="2.5"/><circle cx="185" cy="1066" r="3.3"/><circle cx="182" cy="1099" r="2.7"/><circle cx="125" cy="1081" r="3.3"/><circle cx="100" cy="1090" r="3.3"/><circle cx="1385" cy="1059" r="3.5"/><circle cx="1309" cy="1072" r="3.1"/><circle cx="1391" cy="1072" r="3.5"/><circle cx="1354" cy="1071" r="2.6"/><circle cx="1317" cy="1061" r="2.4"/><circle cx="1368" cy="1101" r="2.4"/><circle cx="1304" cy="1101" r="2.9"/><circle cx="1340" cy="1068" r="3.0"/><circle cx="1672" cy="1108" r="2.8"/><circle cx="1595" cy="1128" r="2.2"/><circle cx="1639" cy="1124" r="2.4"/><circle cx="1663" cy="1129" r="3.1"/><circle cx="1668" cy="1092" r="2.8"/><circle cx="1604" cy="1125" r="2.6"/><circle cx="1635" cy="1131" r="3.4"/><circle cx="1687" cy="1107" r="2.9"/><circle cx="1662" cy="1109" r="2.6"/><circle cx="890" cy="1064" r="2.7"/><circle cx="948" cy="1100" r="3.1"/><circle cx="899" cy="1072" r="2.3"/><circle cx="877" cy="1092" r="3.4"/><circle cx="886" cy="1092" r="3.3"/><circle cx="919" cy="1087" r="3.3"/><circle cx="886" cy="1088" r="2.6"/><circle cx="458" cy="571" r="3.2"/><circle cx="439" cy="579" r="3.1"/><circle cx="468" cy="538" r="3.0"/><circle cx="435" cy="567" r="2.8"/><circle cx="491" cy="566" r="3.3"/><circle cx="444" cy="566" r="3.2"/></g>
+  </g></g>
+  <!-- ===== LANTERN AND STONE ===== -->
+  <!-- lantern light: warm wash on the paper, then a whisper of glow -->
+  <ellipse cx="846" cy="780" rx="240" ry="230" fill="#efe6d2" opacity=".45" filter="url(#soft)"/>
+  <g opacity=".30"><g filter="url(#wash)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g filter="url(#soft)">
+      <path fill="#f5cf80" d="M650 760 C660 640 760 586 860 592 C960 598 1030 680 1030 790 C1030 900 960 990 850 1000 C740 1010 650 900 650 760 Z"/>
+    </g>
+  </g></g>
+  <circle cx="846" cy="762" r="260" fill="url(#glow)" opacity=".30"/>
+  <ellipse cx="840" cy="1012" rx="150" ry="22" fill="url(#glow)" opacity=".45"/>
+  <!-- post -->
+  <g opacity=".48"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#6b4a33" d="M786 704 H798 V1013 H786 Z"/>
+    </g></g></g></g></g>
+  <!-- lantern glass: lit, near opaque; cap and base brown -->
+  <g opacity=".92"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#f5cf80" d="M830 738 H862 L863 788 H829 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".55"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#6b4a33" d="M824 738 L846 726 L868 738 Z M825 788 H867 L865 796 H827 Z"/>
+    </g></g></g></g></g>
+  <!-- stone: blue-grey body, shadowed right side, shadow on the ground away from the lamp -->
+  <g opacity=".14"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.5)"><g filter="url(#wash)"><g transform="scale(2)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#2e2b27" d="M880 1008 C920 1004 966 1008 996 1018 C970 1030 920 1030 884 1024 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".42"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#8fa3ad" d="M836 1014 C832 1000 834 984 838 966 C846 958 864 955 880 955 C898 955 914 958 920 966 C924 984 926 1000 922 1015 C900 1020 856 1020 836 1014 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".22"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#2e2b27" d="M896 977 C906 976 914 973 920 968 C924 984 926 1000 922 1015 C910 1018 900 1019 892 1018 C896 1004 898 990 896 977 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".30"><g filter="url(#wash)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <path fill="#f5cf80" filter="url(#soft)" d="M842 964 C850 958 870 956 890 958 C880 968 860 974 842 970 Z M838 976 C846 980 856 982 860 990 C852 1000 842 1004 836 1000 Z"/>
+  </g></g>
+
+  <!-- ===== INK ===== -->
+  <g filter="url(#inkbleed)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g filter="url(#rough)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <g opacity=".88">
+        <use href="#inkMain" class="ink m1"/>
+        <use href="#inkMain" class="ink m2"/>
+        <use href="#inkMain" class="ink m3"/>
+        <use href="#inkMain" class="ink m4"/>
+      </g>
+    </g>
+  </g>
+  <g filter="url(#inkbleed)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.5)"><g filter="url(#rough)"><g transform="scale(2)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <g opacity=".8">
+        <use href="#inkFine" class="ink t1"/>
+        <use href="#inkFine" class="ink t2"/>
+        <use href="#inkFine" class="ink t3"/>
+      </g>
+    </g></g></g>
+  </g>
+
+  <!-- dry, pale ink: clapboards, roof courses, far hill line, grass -->
+  <g filter="url(#inkbleed)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+  <g filter="url(#rough)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g filter="url(#dry)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <g class="ink" stroke-width="1.7" opacity=".52">
+        <path pathLength="100" stroke-dasharray="23 9 28 12" stroke-dashoffset="-1" d="M1042 229 C1342 227.7 1642 226.6 1930 229.0"/>
+        <path pathLength="100" stroke-dasharray="37 10 11 13" stroke-dashoffset="-26" d="M1048 271 C1348 270.8 1648 271.8 1930 271.2"/>
+        <path pathLength="100" stroke-dasharray="38 10 11 13" stroke-dashoffset="-7" d="M1050 315 C1350 315.2 1650 316.4 1930 317.3"/>
+        <path pathLength="100" stroke-dasharray="38 8 27 11" stroke-dashoffset="-26" d="M1033 360 C1333 358.9 1633 359.8 1930 360.1"/>
+        <path pathLength="100" stroke-dasharray="42 5 28 8" stroke-dashoffset="-1" d="M1037 403 C1337 404.2 1637 403.1 1930 402.8"/>
+        <path pathLength="100" stroke-dasharray="38 11 21 14" stroke-dashoffset="-9" d="M1051 447 C1351 448.5 1651 447.8 1930 447.4"/>
+        <path pathLength="100" stroke-dasharray="36 11 20 14" stroke-dashoffset="-23" d="M1039 493 C1339 492.6 1639 491.2 1930 492.2"/>
+        <path pathLength="100" stroke-dasharray="44 9 14 12" stroke-dashoffset="-29" d="M1046 535 C1346 537.4 1646 534.9 1930 535.8"/>
+        <path pathLength="100" stroke-dasharray="45 9 20 12" stroke-dashoffset="-22" d="M1047 580 C1347 581.4 1647 578.7 1930 580.2"/>
+        <path pathLength="100" stroke-dasharray="28 11 12 14" stroke-dashoffset="-1" d="M1043 624 C1343 624.2 1643 623.9 1930 625.0"/>
+        <path pathLength="100" stroke-dasharray="32 9 10 12" stroke-dashoffset="-30" d="M1041 668 C1341 669.5 1641 669.0 1930 667.4"/>
+        <path pathLength="100" stroke-dasharray="29 6 17 9" stroke-dashoffset="-12" d="M1046 712 C1346 712.3 1646 712.0 1930 711.2"/>
+        <path pathLength="100" stroke-dasharray="28 6 23 9" stroke-dashoffset="-27" d="M1044 757 C1344 756.0 1644 755.0 1930 755.7"/>
+        <path pathLength="100" stroke-dasharray="27 6 12 9" stroke-dashoffset="-5" d="M1049 799 C1349 799.7 1649 799.6 1930 801.2"/>
+        <path pathLength="100" stroke-dasharray="28 8 10 11" stroke-dashoffset="-4" d="M1036 843 C1336 843.2 1636 844.0 1930 844.3"/>
+        <path pathLength="100" stroke-dasharray="36 4 24 7" stroke-dashoffset="-28" d="M1045 888 C1345 888.3 1645 887.5 1930 886.9"/>
+      </g>
+      <g class="ink" stroke-width="1.5" opacity=".46">
+        <path d="M934 118 C1200 110 1600 98 1930 90 M950 80 C1200 72 1600 62 1930 54 M966 44 C1200 38 1600 28 1930 20"/>
+        <path stroke-dasharray="1 9 1 44" d="M934 128 C1200 120 1600 108 1930 100"/>
+        <path stroke-dasharray="1 9 1 44" stroke-dashoffset="-26" d="M950 94 C1200 86 1600 76 1930 68"/>
+        <path stroke-dasharray="1 9 1 44" stroke-dashoffset="-12" d="M960 60 C1200 54 1600 44 1930 36"/>
+      </g>
+      <g class="ink" stroke-width="1.4" opacity=".30">
+        <path d="M-10 476 C60 446 160 414 280 420 C400 426 470 396 590 386 C700 378 800 402 900 422 C950 432 980 438 1000 442"/>
+        <path stroke-width="1.1" d="M380 404 C460 368 530 342 620 346 C700 350 760 370 820 386"/>
+      </g>
+      <g class="ink" stroke-width="1.2" opacity=".42">
+        <path d="M1680 1182 q-1 -9 -4 -15 M1684 1182 q1 -7 4 -13 M924 1094 q1 -6 -4 -10 M928 1094 q1 -5 2 -8 M1155 1046 q-1 -8 -2 -14 M1159 1046 q1 -7 4 -12 M126 1063 q-0 -7 -2 -12 M130 1063 q1 -6 4 -10 M910 1048 q1 -8 -4 -13 M914 1048 q1 -6 3 -11 M270 1150 q-1 -9 -3 -15 M274 1150 q1 -8 4 -13 M1763 1151 q-0 -7 -6 -11 M1767 1151 q1 -5 5 -9 M996 1175 q-2 -7 -4 -12 M1000 1175 q1 -6 4 -10 M1225 1128 q0 -10 -5 -16 M1229 1128 q1 -8 3 -14 M767 1159 q-1 -6 -3 -10 M771 1159 q1 -5 6 -8 M1523 1106 q-1 -6 -5 -10 M1527 1106 q1 -5 5 -8 M1393 1086 q-3 -11 -6 -18 M1397 1086 q1 -9 4 -15 M1901 1128 q1 -5 -5 -8 M1905 1128 q1 -4 5 -7 M1609 1049 q-0 -7 -5 -12 M1613 1049 q1 -6 6 -10 M832 1132 q1 -5 -3 -9 M836 1132 q1 -4 4 -8 M1432 1044 q1 -6 -6 -10 M1436 1044 q1 -5 4 -8 M893 1135 q-1 -8 -4 -14 M897 1135 q1 -7 6 -12 M292 1118 q0 -5 -3 -8 M296 1118 q1 -4 2 -7 M1444 1052 q-2 -11 -3 -18 M1448 1052 q1 -9 2 -15 M1472 1082 q0 -8 -6 -13 M1476 1082 q1 -7 5 -11 M1732 1136 q-1 -10 -3 -16 M1736 1136 q1 -8 6 -14 M244 1054 q0 -8 -3 -13 M248 1054 q1 -7 4 -11 M1496 1054 q-1 -6 -6 -9 M1500 1054 q1 -5 2 -8 M1314 1115 q0 -8 -2 -13 M1318 1115 q1 -6 2 -11 M180 1102 q1 -5 -6 -8 M184 1102 q1 -4 3 -7 M1878 1127 q-2 -6 -4 -10 M1882 1127 q1 -5 5 -8 M975 1070 q1 -8 -2 -13 M979 1070 q1 -7 6 -11 M1722 1062 q-1 -7 -4 -12 M1726 1062 q1 -6 3 -11 M1292 1099 q-2 -6 -6 -10 M1296 1099 q1 -5 5 -9 M1813 1133 q-2 -7 -5 -12 M1817 1133 q1 -6 4 -10 M1439 1045 q-2 -10 -3 -17 M1443 1045 q1 -8 3 -14 M1360 1189 q-1 -7 -5 -12 M1364 1189 q1 -6 2 -10 M880 1143 q-1 -7 -5 -12 M884 1143 q1 -6 6 -10 M209 1177 q1 -6 -6 -10 M213 1177 q1 -5 3 -9 M1747 1059 q0 -9 -3 -16 M1751 1059 q1 -8 5 -13 M1825 1095 q-1 -8 -4 -13 M1829 1095 q1 -7 3 -11 M346 1173 q-3 -6 -6 -11 M350 1173 q1 -5 3 -9 M1170 1066 q-3 -6 -6 -11 M1174 1066 q1 -5 6 -9 M800 1176 q-3 -9 -3 -14 M804 1176 q1 -7 6 -12 M1870 1072 q1 -6 -3 -10 M1874 1072 q1 -5 4 -8 M1294 1073 q1 -10 -6 -16 M1298 1073 q1 -8 2 -14 M1251 1135 q1 -8 -2 -13 M1255 1135 q1 -7 3 -11 M1404 1052 q1 -11 -3 -18 M1408 1052 q1 -9 2 -15 M1203 1171 q-3 -7 -3 -12 M1207 1171 q1 -6 4 -10 M1901 1082 q1 -5 -5 -8 M1905 1082 q1 -4 3 -7 M166 1161 q-1 -6 -4 -9 M170 1161 q1 -5 3 -8 M1212 1044 q0 -11 -5 -18 M1216 1044 q1 -9 6 -15 M1511 1125 q-0 -9 -4 -16 M1515 1125 q1 -8 3 -13 M1190 1053 q-0 -10 -4 -16 M1194 1053 q1 -8 4 -14 M1350 1111 q0 -10 -4 -17 M1354 1111 q1 -9 5 -15 M21 1140 q-0 -10 -2 -16 M25 1140 q1 -8 5 -14 M155 1037 q1 -9 -4 -14 M159 1037 q1 -7 4 -12 M89 1033 q-2 -8 -5 -13 M93 1033 q1 -7 4 -11"/>
+        <path stroke-width="1" d="M45 967 q-2 -7 -4 -11 M48 967 q1 -6 4 -9 M63 768 q-2 -6 -4 -10 M66 768 q1 -5 4 -8 M364 936 q-2 -7 -4 -11 M367 936 q1 -6 4 -9 M175 881 q-2 -4 -4 -7 M178 881 q1 -4 4 -6 M503 848 q-2 -7 -4 -11 M506 848 q1 -6 4 -9 M51 956 q-2 -5 -4 -8 M54 956 q1 -4 4 -6 M27 820 q-2 -4 -4 -7 M30 820 q1 -4 4 -6 M69 617 q-2 -5 -4 -9 M72 617 q1 -4 4 -7 M236 552 q-2 -5 -4 -9 M239 552 q1 -4 4 -7 M61 876 q-2 -5 -4 -8 M64 876 q1 -4 4 -6 M274 854 q-2 -6 -4 -10 M277 854 q1 -5 4 -8 M383 960 q-2 -5 -4 -8 M386 960 q1 -4 4 -7 M116 975 q-2 -6 -4 -10 M119 975 q1 -5 4 -8 M310 904 q-2 -5 -4 -8 M313 904 q1 -4 4 -7 M246 750 q-2 -5 -4 -8 M249 750 q1 -4 4 -7 M298 953 q-2 -4 -4 -6 M301 953 q1 -3 4 -5 M212 535 q-2 -6 -4 -10 M215 535 q1 -5 4 -8 M492 757 q-2 -7 -4 -12 M495 757 q1 -6 4 -9 M428 753 q-2 -4 -4 -6 M431 753 q1 -3 4 -5 M99 936 q-2 -5 -4 -9 M102 936 q1 -4 4 -7 M574 912 q-2 -5 -4 -8 M577 912 q1 -4 4 -7"/>
+      </g>
+      <g class="ink" stroke-width="1.6" opacity=".55">
+        <path d="M30 1190 C26 1160 18 1140 4 1124 M44 1190 C46 1150 56 1126 70 1110 M58 1192 C62 1166 74 1150 92 1140 M90 1192 C86 1170 80 1158 66 1146 M120 1194 C124 1172 134 1160 150 1152"/>
+        <path d="M1830 1192 C1826 1160 1818 1140 1806 1126 M1846 1192 C1848 1154 1858 1132 1874 1116 M1868 1194 C1870 1170 1880 1156 1898 1146 M1896 1194 C1894 1176 1888 1164 1876 1156"/>
+        <path d="M960 1100 C958 1084 952 1074 944 1066 M968 1100 C970 1082 978 1070 988 1064 M1580 1080 C1578 1064 1572 1054 1564 1046 M1588 1080 C1590 1062 1598 1052 1608 1046"/>
+      </g>
+      <g class="ink" stroke-width="1.4" opacity=".55">
+        <path pathLength="100" stroke-dasharray="26 12 14 20" stroke-dashoffset="-0" d="M171 720 Q181 735 170 746 Q159 756 127 752 Q98 767 76 758 Q48 754 40 740 Q38 727 52 713 Q54 699 75 695 Q95 678 123 684 Q142 687 151 703 Q169 710 171 720 Z"/>
+        <path pathLength="100" stroke-dasharray="30 12 15 20" stroke-dashoffset="-13" d="M211 697 Q217 712 205 722 Q187 735 159 727 Q140 725 131 714 Q121 700 131 686 Q138 669 165 671 Q183 667 192 683 Q210 687 211 697 Z"/>
+        <path pathLength="100" stroke-dasharray="34 12 16 20" stroke-dashoffset="-26" d="M325 1017 Q320 1032 290 1043 Q285 1063 257 1067 Q227 1088 184 1057 Q144 1065 131 1052 Q93 1046 87 1032 Q88 1017 107 1002 Q116 985 147 974 Q157 962 189 972 Q222 960 248 979 Q295 978 312 989 Q330 1002 325 1017 Z"/>
+        <path pathLength="100" stroke-dasharray="38 12 17 20" stroke-dashoffset="-39" d="M382 1030 Q380 1045 363 1057 Q345 1067 313 1058 Q285 1060 274 1048 Q266 1041 269 1031 Q267 1020 283 1011 Q292 996 316 999 Q356 989 370 1009 Q383 1018 382 1030 Z"/>
+        <path pathLength="100" stroke-dasharray="42 12 18 20" stroke-dashoffset="-52" d="M1240 1004 Q1241 1020 1217 1030 Q1202 1042 1175 1039 Q1136 1048 1120 1027 Q1099 1016 1096 1001 Q1103 992 1124 985 Q1138 966 1174 973 Q1202 972 1216 985 Q1236 994 1240 1004 Z"/>
+        <path pathLength="100" stroke-dasharray="46 12 19 20" stroke-dashoffset="-65" d="M1283 1011 Q1282 1025 1259 1034 Q1244 1049 1222 1036 Q1207 1034 1201 1025 Q1191 1015 1196 1003 Q1201 991 1226 990 Q1248 983 1262 995 Q1279 1001 1283 1011 Z"/>
+      </g>
+      <g class="ink" stroke-width="1.2" opacity=".30">
+        <path d="M120 640 C160 660 200 690 230 720 M60 700 C120 730 170 770 210 810 M430 560 C470 590 500 620 520 650"/>
+        <path d="M640 960 C660 1000 670 1060 668 1110 M500 1120 C530 1080 560 1040 590 1010"/>
+      </g>
+    </g>
+  </g>
+  </g>
+  <!-- creeper stems, foliage touches on the tree, tufts at the wall foot -->
+  <g filter="url(#inkbleed)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.5)"><g filter="url(#rough)"><g transform="scale(2)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <g class="ink" opacity=".8">
+        <path stroke-width="2" d="M1762 950 C1770 900 1756 860 1770 820 C1786 770 1790 720 1784 670 C1780 620 1806 580 1808 530 C1810 480 1826 440 1830 400 C1834 370 1846 350 1856 336 C1862 320 1866 300 1862 280"/>
+        <path stroke-width="1.5" d="M1784 670 C1770 640 1766 620 1760 600 M1830 400 C1820 380 1818 370 1816 360"/>
+        <path stroke-width="1.2" d="M1766 900 C1776 896 1782 896 1786 900 M1762 852 C1758 848 1756 848 1754 852 M1780 806 C1788 806 1796 806 1800 806 M1786 712 C1796 712 1806 712 1812 712 M1790 664 C1786 664 1782 664 1778 664 M1806 614 C1814 614 1820 614 1824 614 M1808 520 C1820 520 1830 520 1836 520 M1824 430 C1832 430 1840 430 1846 428"/>
+      </g>
+      <g class="ink" stroke-width="1.2" opacity=".5" filter="url(#dry)">
+        <path pathLength="100" stroke-dasharray="18 14 10 22" stroke-dashoffset="-0" d="M277 338 Q282 346 278 352 Q267 365 226 353 Q194 354 187 343 Q185 335 192 326 Q199 315 228 318 Q260 308 272 318 Q280 327 277 338 Z"/>
+        <path pathLength="100" stroke-dasharray="21 14 11 22" stroke-dashoffset="-11" d="M370 249 Q363 258 329 261 Q313 275 290 266 Q267 265 261 254 Q251 246 253 238 Q260 228 287 225 Q309 218 328 230 Q364 237 370 249 Z"/>
+        <path pathLength="100" stroke-dasharray="24 14 12 22" stroke-dashoffset="-22" d="M462 231 Q462 241 447 247 Q430 258 397 251 Q366 253 357 242 Q347 233 352 223 Q360 209 395 208 Q425 199 440 212 Q459 220 462 231 Z"/>
+        <path pathLength="100" stroke-dasharray="27 14 13 22" stroke-dashoffset="-33" d="M522 301 Q518 312 489 318 Q471 333 449 324 Q425 325 419 316 Q415 306 425 294 Q430 281 454 280 Q477 272 493 282 Q517 289 522 301 Z"/>
+        <path pathLength="100" stroke-dasharray="30 14 14 22" stroke-dashoffset="-44" d="M402 376 Q403 384 393 389 Q382 404 348 396 Q318 396 313 381 Q306 373 306 366 Q312 353 342 353 Q375 347 392 363 Q401 369 402 376 Z"/>
+        <path pathLength="100" stroke-dasharray="33 14 15 22" stroke-dashoffset="-55" d="M294 277 Q291 285 271 288 Q262 296 250 294 Q228 295 223 284 Q219 276 226 269 Q231 260 250 261 Q268 253 277 260 Q294 267 294 277 Z"/>
+        <path pathLength="100" stroke-dasharray="36 14 16 22" stroke-dashoffset="-66" d="M457 362 Q455 369 444 374 Q437 384 420 378 Q400 378 393 370 Q382 363 383 357 Q391 351 413 351 Q430 341 442 352 Q455 356 457 362 Z"/>
+        <path pathLength="100" stroke-dasharray="39 14 17 22" stroke-dashoffset="-77" d="M229 296 Q227 303 215 307 Q206 314 194 309 Q173 311 168 304 Q166 297 172 291 Q177 284 191 282 Q210 276 221 286 Q228 290 229 296 Z"/>
+      </g>
+    </g></g></g>
+  </g>
+</g>
+
+<!-- ===== paper on top: mottling + fibre ===== -->
+<rect x="0" y="0" width="1920" height="1200" filter="url(#mottle)" style="mix-blend-mode:multiply"/>
+<rect x="0" y="0" width="1920" height="1200" filter="url(#fiber)" style="mix-blend-mode:multiply"/>
+</svg>

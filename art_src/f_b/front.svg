@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2400" viewBox="0 0 1920 1200">
+<!--
+  f_b 山坡小屋 · front layer (A2 淡彩). Transparent background, drawn above portal content.
+  The window casing (head, jambs, bottom rail) and the sill hide the seam around the portal;
+  the red bird on the sill is f_b's one clue red (#c8452f), wholly below the window's lower
+  edge (logical y >= 604) and above the safe-band bottom (y <= 1140).
+  Everything sits in one group masked by #holes (white ground, portal rect black), so the
+  portal rect is fully transparent (ArtCheck.check_layers).
+  Portal (logical): b_to_c 1100,300 480x300.
+  Casing: head 1048-1632 x 248-300 (cap 248-262), jambs 1068-1100 / 1580-1612,
+  bottom rail 1068-1612 x 600-626, sill top face 1044-1636 x 626-644, sill nose 644-664.
+  Recipes as in f_a/front.svg: swelling ink via <use> + url(#rough) + url(#inkbleed); washes
+  via url(#wash) + url(#wc); paper fibre multiplied into painted pixels only (#paperin). The
+  bird is painted after the paperin group, like f_a's tassel, so its red stays clean.
+-->
+<defs>
+<!-- @defs -->
+  <style>
+    .bb { fill: none; stroke: none; }
+    .ink { fill: none; stroke: #2e2b27; stroke-linecap: round; stroke-linejoin: round; }
+    .m1 { stroke-width: 1.5; }
+    .m2 { stroke-width: 2.4; stroke-dasharray: 76 200; stroke-dashoffset: -8; }
+    .m3 { stroke-width: 3.2; stroke-dasharray: 46 200; stroke-dashoffset: -22; }
+    .m4 { stroke-width: 4.0; stroke-dasharray: 18 200; stroke-dashoffset: -34; }
+    .t1 { stroke-width: 1.0; }
+    .t2 { stroke-width: 1.8; stroke-dasharray: 58 200; stroke-dashoffset: -16; }
+  </style>
+  <mask id="holes" maskUnits="userSpaceOnUse" x="-200" y="-200" width="2320" height="1600">
+    <rect x="-200" y="-200" width="2320" height="1600" fill="#fff"/>
+    <rect x="1100" y="300" width="480" height="300" fill="#000"/>
+  </mask>
+
+  <g id="caseMain">
+    <!-- head cap and head -->
+    <path pathLength="100" d="M1042 248 C1200 246 1450 250 1638 247"/>
+    <path pathLength="100" d="M1638 247 C1640 252 1639 258 1636 263 C1450 264 1200 262 1046 264 C1043 258 1042 252 1042 248"/>
+    <!-- jambs, outer edges -->
+    <path pathLength="100" d="M1068 262 C1066 380 1069 500 1067 628"/>
+    <path pathLength="100" d="M1612 262 C1614 380 1611 500 1613 628"/>
+    <!-- sill: top face back edge, front edge, nose bottom, ends -->
+    <path pathLength="100" d="M1040 644 C1200 642 1450 646 1640 643"/>
+    <path pathLength="100" d="M1038 664 C1200 666 1450 662 1642 665"/>
+    <path pathLength="100" d="M1040 644 C1044 636 1050 630 1056 626 M1640 643 C1636 636 1630 630 1624 626 M1040 644 L1038 664 M1640 643 L1642 665"/>
+  </g>
+  <g id="caseFine">
+    <!-- inner edges against the glass (the rect) -->
+    <path pathLength="100" d="M1090 300 C1250 299 1420 301 1592 300 M1588 296 C1589 400 1587 500 1588 604 M1592 604 C1420 605 1250 603 1090 604 M1092 604 C1091 500 1093 400 1092 296"/>
+    <!-- head lower edge, bottom rail lower edge -->
+    <path pathLength="100" d="M1058 286 C1250 285 1450 287 1622 286"/>
+    <path pathLength="100" d="M1060 626 C1250 627 1450 625 1622 626"/>
+    <!-- joints -->
+    <path pathLength="100" d="M1068 286 L1092 300 M1612 286 L1588 300 M1068 610 L1092 604 M1612 610 L1588 604"/>
+  </g>
+</defs>
+
+<g mask="url(#holes)">
+<g filter="url(#paperin)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+
+  <!-- casing wood: ochre body (inner hole smaller than the rect: the mask cuts the seam clean) -->
+  <g opacity=".52"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.3)"><g filter="url(#wash)"><g transform="scale(3.333333)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#b08f5e" fill-rule="evenodd" d="M1042 248 H1638 V264 H1612 V626 H1068 V264 H1042 Z M1116 316 H1564 V584 H1116 Z"/>
+      <path fill="#b08f5e" d="M1056 626 H1624 L1640 644 V664 H1038 V644 Z"/>
+    </g></g></g></g></g>
+  <!-- brown glaze: head cap, the outer band of the casing, sill nose -->
+  <g opacity=".44"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.3)"><g filter="url(#wash)"><g transform="scale(3.333333)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#6b4a33" d="M1042 248 H1638 V264 H1042 Z"/>
+      <path fill="#6b4a33" fill-rule="evenodd" d="M1068 264 H1612 V626 H1068 Z M1084 286 H1596 V612 H1084 Z"/>
+      <path fill="#6b4a33" d="M1038 644 H1640 V664 H1038 Z"/>
+    </g></g></g></g></g>
+  <!-- shade: underside of the head cap, right jamb outer edge, under the sill nose -->
+  <g opacity=".28"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.3)"><g filter="url(#wash)"><g transform="scale(3.333333)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#2e2b27" d="M1046 264 H1636 L1622 276 H1060 Z"/>
+      <path fill="#2e2b27" d="M1598 276 H1612 V626 H1598 Z"/>
+      <path fill="#2e2b27" d="M1038 656 H1642 V664 H1038 Z"/>
+    </g></g></g></g></g>
+  <!-- window light on the inner edges and across the sill top (wet, unbounded) -->
+  <g opacity=".50"><g filter="url(#wash)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g filter="url(#soft)">
+      <path fill="#f5cf80" fill-rule="evenodd" d="M1076 282 H1604 V640 H1076 Z M1108 306 H1572 V594 H1108 Z"/>
+    </g>
+  </g></g>
+  <g opacity=".40"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.3)"><g filter="url(#wash)"><g transform="scale(3.333333)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#f5cf80" d="M1060 628 H1620 L1634 642 H1046 Z"/>
+      <path fill="#f5cf80" fill-rule="evenodd" d="M1084 286 H1596 V612 H1084 Z M1104 304 H1576 V598 H1104 Z"/>
+    </g></g></g></g></g>
+  <!-- soft shadow of the bird on the sill top -->
+  <g opacity=".22"><g filter="url(#wash)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <path fill="#2e2b27" filter="url(#soft)" d="M1440 638 C1470 634 1520 636 1540 640 C1520 644 1470 645 1444 643 Z"/>
+  </g></g>
+
+  <!-- casing ink -->
+  <g filter="url(#inkbleed)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g filter="url(#rough)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <g opacity=".86">
+        <use href="#caseMain" class="ink m1"/>
+        <use href="#caseMain" class="ink m2"/>
+        <use href="#caseMain" class="ink m3"/>
+        <use href="#caseMain" class="ink m4"/>
+      </g>
+    </g>
+  </g>
+  <g filter="url(#inkbleed)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.5)"><g filter="url(#rough)"><g transform="scale(2)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <g opacity=".7">
+        <use href="#caseFine" class="ink t1"/>
+        <use href="#caseFine" class="ink t2"/>
+      </g>
+      <!-- wood grain, dry and pale -->
+      <g filter="url(#dry)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+        <g class="ink" stroke-width="1.0" opacity=".45">
+          <path d="M1120 255 C1220 254 1300 256 1400 254 M1460 256 C1520 255 1580 257 1620 255"/>
+          <path d="M1110 274 C1210 273 1320 275 1420 273 M1480 275 C1540 274 1580 276 1600 275"/>
+          <path d="M1077 330 C1076 400 1078 470 1076 560 M1603 320 C1604 400 1602 480 1604 580"/>
+          <path d="M1100 615 C1200 614 1320 616 1420 614 M1480 616 C1540 615 1580 617 1600 615"/>
+          <path d="M1060 652 C1160 651 1260 653 1360 651 M1530 653 C1580 652 1620 654 1636 653"/>
+        </g>
+      </g>
+    </g></g></g>
+  </g>
+</g>
+
+<!-- ===== the red bird on the sill (clue) ===== -->
+<g transform="scale(.5)"><g filter="url(#rough)"><g transform="scale(2)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+  <g fill="#c8452f">
+    <path d="M1446 626 C1446 612 1460 606 1474 607 C1490 608 1500 617 1503 625 C1511 621 1520 616 1528 613 C1530 620 1521 630 1507 636 C1495 642 1468 643 1456 639 C1449 636 1446 631 1446 626 Z"/>
+    <path d="M1440 620 C1442 630 1450 636 1460 639 L1462 624 Z"/>
+    <path d="M1435 616 C1435 609 1440 605 1446 605 C1453 605 1457 610 1457 616 C1457 622 1452 627 1446 627 C1440 627 1435 622 1435 616 Z"/>
+  </g>
+  <!-- wing shading in pale ink -->
+  <path fill="#2e2b27" opacity=".24" d="M1466 618 C1480 613 1496 618 1504 627 C1492 634 1474 633 1466 626 Z"/>
+  <!-- beak, eye -->
+  <path fill="#2e2b27" d="M1436 612 L1426 616 L1436 619 Z"/>
+  <circle cx="1443" cy="612" r="1.7" fill="#2e2b27"/>
+  <g class="ink" opacity=".8">
+    <path stroke-width="1.4" d="M1437 621 C1440 627 1446 630 1447 632 C1450 638 1462 642 1474 642 C1490 642 1502 638 1508 635 C1521 629 1530 620 1528 613 C1520 616 1511 621 1503 625"/>
+    <path stroke-width="1.2" d="M1436 610 C1439 606 1444 604 1449 605 C1456 606 1462 607 1474 607 C1488 608 1497 615 1502 623"/>
+    <path stroke-width="1" d="M1468 617 C1480 613 1494 617 1503 626"/>
+    <path stroke-width="1.2" d="M1466 640 L1465 644 M1462 644 L1468 644 M1478 641 L1479 644 M1476 644 L1482 644"/>
+  </g>
+</g></g></g>
+</g>
+</svg>

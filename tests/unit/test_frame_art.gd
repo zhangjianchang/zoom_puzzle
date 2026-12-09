@@ -1,8 +1,15 @@
 extends GutTest
 ## Rule checks for the painted art of every frame listed in ART_FRAMES (the replaceable PNGs
-## under frames/<id>/art/). Tasks 6 and 7 append f_b and f_c.
+## under frames/<id>/art/). Task 7 appends f_c.
 
-const ART_FRAMES: Array[StringName] = [&"f_a"]
+const ART_FRAMES: Array[StringName] = [&"f_a", &"f_b"]
+## Which layers of each frame may hold clue red (art-direction.md section 3): "back", "front"
+## and/or "cover" (any cover of the frame). Every other layer must have none. Frames not listed
+## here are not checked by test_clue_red_only_in_allowed_layers.
+const RED_LAYERS: Dictionary[StringName, Array] = {
+	&"f_a": ["cover"],
+	&"f_b": ["front"],
+}
 const GRAPH_PATH := "res://data/world_graph.tres"
 
 
@@ -15,6 +22,16 @@ func _image(path: String) -> Image:
 	if not FileAccess.file_exists(path):
 		return null
 	return Image.load_from_file(ProjectSettings.globalize_path(path))
+
+
+## red_bbox scans every other pixel of a 3840x2400 image; cache it per path within a run.
+static var _red_cache: Dictionary[String, Rect2i] = {}
+
+
+func _red(path: String, img: Image) -> Rect2i:
+	if not _red_cache.has(path):
+		_red_cache[path] = ArtCheck.red_bbox(img)
+	return _red_cache[path]
 
 
 func _rects(fd: FrameDef) -> Array[Rect2]:
@@ -102,14 +119,15 @@ func test_clue_red_in_safe_band() -> void:
 		for path: String in [ArtPaths.back_path(id), ArtPaths.front_path(id)]:
 			var img := _image(path)
 			if img != null:
-				boxes.append(ArtCheck.red_bbox(img))
+				boxes.append(_red(path, img))
 		for p: PortalDef in fd.portals:
 			if p.visible_when.is_empty():
 				continue
-			var cover := _image(ArtPaths.cover_path(id, p.id))
+			var cover_path := ArtPaths.cover_path(id, p.id)
+			var cover := _image(cover_path)
 			if cover == null:
 				continue
-			var b := ArtCheck.red_bbox(cover)
+			var b := _red(cover_path, cover)
 			if b.has_area():
 				# Cover pixels are 2x the portal rect; shift into 2x frame space.
 				b.position += Vector2i(p.rect.position) * ArtPaths.SCALE
@@ -124,3 +142,34 @@ func test_clue_red_in_safe_band() -> void:
 			continue
 		assert_gte(union.position.y, ArtPaths.SAFE_Y.x, "%s red top %s" % [id, union])
 		assert_lte(union.end.y, ArtPaths.SAFE_Y.y, "%s red bottom %s" % [id, union])
+
+
+## The red rule per layer: clue red appears only in the layers RED_LAYERS allows for a frame
+## (f_a: the secret cover; f_b and f_c: the front layer). Missing images are reported by
+## test_layers / test_covers, so they are skipped here.
+func test_clue_red_only_in_allowed_layers() -> void:
+	for id: StringName in ART_FRAMES:
+		if not RED_LAYERS.has(id):
+			continue
+		var allowed: Array = RED_LAYERS[id]
+		var fd := _frame(id)
+		if fd == null:
+			fail_test("frame %s missing from world graph" % id)
+			continue
+		var layers: Dictionary[String, String] = {
+			"back": ArtPaths.back_path(id),
+			"front": ArtPaths.front_path(id),
+		}
+		for p: PortalDef in fd.portals:
+			if p.cover != null or FileAccess.file_exists(ArtPaths.cover_path(id, p.id)):
+				layers["cover:%s" % p.id] = ArtPaths.cover_path(id, p.id)
+		for layer: String in layers:
+			var kind := layer.get_slice(":", 0)
+			if allowed.has(kind):
+				continue
+			var path: String = layers[layer]
+			var img := _image(path)
+			if img == null:
+				continue
+			var b := _red(path, img)
+			assert_false(b.has_area(), "%s %s must not contain clue red, found at %s" % [id, layer, b])
