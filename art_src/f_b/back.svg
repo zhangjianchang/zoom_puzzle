@@ -33,6 +33,12 @@
     <rect x="-200" y="-200" width="2320" height="1600" fill="#fff"/>
     <rect x="1100" y="300" width="480" height="300" fill="#000"/>
   </mask>
+  <!-- the wall's clapboards stop at the window casing (front.svg: 1042-1638 x 248-664), so
+       they cannot show through the casing's translucent washes -->
+  <mask id="nocasing" maskUnits="userSpaceOnUse" x="-200" y="-200" width="2320" height="1600">
+    <rect x="-200" y="-200" width="2320" height="1600" fill="#fff"/>
+    <rect x="1038" y="244" width="604" height="424" fill="#000"/>
+  </mask>
 
   <!-- ===== ink paths (logical coords; pathLength=100 drives the swell dashes) ===== -->
   <g id="inkMain">
@@ -248,7 +254,7 @@
       <path fill="#6b4a33" d="M918 157 C1100 149 1500 137 1980 127 V160 C1500 168 1100 179 936 187 Z"/>
     </g></g></g></g></g>
   <!-- clapboards: a soft shadow under each board's lap -->
-  <g opacity=".10"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+  <g opacity=".10" mask="url(#nocasing)"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
     <g transform="scale(.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
     <g transform="translate(0 5)" fill="none" stroke="#2e2b27" stroke-width="9">
       <path d="M1042 229 C1342 227.7 1642 226.6 1930 229.0"/>
@@ -432,7 +438,7 @@
   <g filter="url(#inkbleed)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
   <g filter="url(#rough)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
     <g filter="url(#dry)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
-      <g class="ink" stroke-width="1.7" opacity=".52">
+      <g class="ink" stroke-width="1.7" opacity=".52" mask="url(#nocasing)">
         <path pathLength="100" stroke-dasharray="23 9 28 12" stroke-dashoffset="-1" d="M1042 229 C1342 227.7 1642 226.6 1930 229.0"/>
         <path pathLength="100" stroke-dasharray="37 10 11 13" stroke-dashoffset="-26" d="M1048 271 C1348 270.8 1648 271.8 1930 271.2"/>
         <path pathLength="100" stroke-dasharray="38 10 11 13" stroke-dashoffset="-7" d="M1050 315 C1350 315.2 1650 316.4 1930 317.3"/>
