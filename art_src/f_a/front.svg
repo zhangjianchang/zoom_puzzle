@@ -27,13 +27,6 @@
     <rect x="640" y="400" width="640" height="400" fill="#000"/>
     <rect x="120" y="120" width="480" height="300" fill="#000"/>
   </mask>
-  <!-- paper fibre multiplied into painted pixels only (keeps the background transparent) -->
-  <filter id="paperin" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency=".004 .06" numOctaves="3" seed="11" result="t"/>
-    <feColorMatrix in="t" values="0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .25  0 0 0 .18 0" result="f"/>
-    <feComposite in="f" in2="SourceAlpha" operator="in" result="fa"/>
-    <feBlend in="fa" in2="SourceGraphic" mode="multiply"/>
-  </filter>
 
   <!-- big frame (a_to_b): outer 598,358 - 1322,842; bevel 14 wide; slip from 628 to the rect -->
   <g id="bigMain">

@@ -33,10 +33,6 @@
     <rect x="640" y="400" width="640" height="400" fill="#000"/>
     <rect x="120" y="120" width="480" height="300" fill="#000"/>
   </mask>
-  <filter id="mottle">
-    <feTurbulence type="fractalNoise" baseFrequency="0.003" numOctaves="4" seed="17"/>
-    <feColorMatrix values="0 0 0 0 .55  0 0 0 0 .45  0 0 0 0 .30  0 0 0 .24 -.05"/>
-  </filter>
 
   <!-- ===== ink paths (logical coords; pathLength=100 drives the swell dashes) ===== -->
   <g id="inkMain">

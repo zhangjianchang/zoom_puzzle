@@ -5,7 +5,9 @@
   the inner content of the defs element below. (render.sh extracts by matching
   the literal tags line-by-line, so keep the tag text out of comments.)
   Ids are stable (no per-card prefix): rough, wash, fiber, grain, glow,
-  plus helpers wc (watercolour edge/rim/granulation), inkbleed, dry, soft.
+  plus helpers wc (watercolour edge/rim/granulation), inkbleed, dry, soft,
+  mottle (low-frequency paper stain, multiplied over back/cover layers) and
+  paperin (fibre multiplied into painted pixels only, for transparent front layers).
 
   Palette (copy into layer files):
     paper  #efe6d2   ink   #2e2b27
@@ -54,6 +56,19 @@
     <feTurbulence type="fractalNoise" baseFrequency="0.06 0.09" numOctaves="3" seed="4" result="g"/>
     <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -5 3.45" result="m"/>
     <feComposite in="SourceGraphic" in2="m" operator="in"/>
+  </filter>
+  <!-- paper: faint low-frequency stain; multiply over opaque layers together with fiber -->
+  <filter id="mottle">
+    <feTurbulence type="fractalNoise" baseFrequency="0.003" numOctaves="4" seed="17"/>
+    <feColorMatrix values="0 0 0 0 .55  0 0 0 0 .45  0 0 0 0 .30  0 0 0 .24 -.05"/>
+  </filter>
+  <!-- paper fibre (same as fiber) multiplied into painted pixels only: keeps a front layer's
+       background transparent. Apply to a group that carries a full-canvas .bb rect. -->
+  <filter id="paperin" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".004 .06" numOctaves="3" seed="11" result="t"/>
+    <feColorMatrix in="t" values="0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .25  0 0 0 .18 0" result="f"/>
+    <feComposite in="f" in2="SourceAlpha" operator="in" result="fa"/>
+    <feBlend in="fa" in2="SourceGraphic" mode="multiply"/>
   </filter>
   <!-- broad soft blur for wet-in-wet light -->
   <filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="30"/></filter>
