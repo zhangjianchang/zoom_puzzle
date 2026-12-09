@@ -119,3 +119,33 @@ func test_validate() -> void:
 	assert_eq(_validate_after(func(w: WashController, _f: Node) -> void: w.regions[0].flag = &""), 1, "empty flag")
 	assert_eq(_validate_after(func(w: WashController, _f: Node) -> void: w.layers = [^"../Art/Back", ^"../Nope"]), 1, "not a sprite")
 	assert_eq(_validate_after(func(w: WashController, _f: Node) -> void: w.mask = null), 1, "mask null")
+
+
+func test_radii_follow_region_extent() -> void:
+	var img := Image.create(16, 10, false, Image.FORMAT_RGBA8)
+	img.fill(Color8(0, 0, 0, 255))
+	for y: int in range(10):
+		for x: int in range(8):
+			img.set_pixel(x, y, Color8(32, 0, 0, 255))
+	var root := Node2D.new()
+	var art := Node2D.new()
+	art.name = "Art"
+	root.add_child(art)
+	var s := Sprite2D.new()
+	s.name = "BackWash"
+	s.texture = _tex()
+	art.add_child(s)
+	var w := WashController.new()
+	w.name = "Wash"
+	w.mask = ImageTexture.create_from_image(img)
+	w.layers = [^"../Art/BackWash"]
+	w.regions = [_region(1, &"t.r1", Vector2(480, 600))]
+	root.add_child(w)
+	add_child_autofree(root)
+	var radii := w.layer_material(0).get_shader_parameter(&"radii") as PackedFloat32Array
+	var aspect := Vector2(1.6, 1.0)
+	var origin := Vector2(0.25, 0.5) * aspect
+	var corner := Vector2(0.0, 0.0) * aspect
+	var expected := origin.distance_to(corner)
+	assert_almost_eq(radii[1], expected, 1e-3)
+	assert_lt(radii[1], aspect.length() * 0.6)

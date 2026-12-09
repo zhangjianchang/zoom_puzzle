@@ -7,6 +7,13 @@ extends Node
 
 const MAX_REGIONS := 8
 const MASK_STEP := 32
+## The shader measures distance in UV scaled by this (the frame is 16:10).
+const ASPECT := Vector2(1.6, 1.0)
+const MIN_RADIUS := 0.001
+
+## mask resource -> PackedVector4Array of per-index bounds (min x, min y, max x, max y in
+## UV; max < min when the index has no pixels). Frames are re-created often; scan once.
+static var _bounds_cache: Dictionary = {}
 
 @export var mask: Texture2D
 @export var regions: Array[WashRegion] = []
@@ -48,6 +55,7 @@ func _ready() -> void:
 	for r: WashRegion in regions:
 		if r != null and r.index > 0 and r.index < MAX_REGIONS:
 			origins[r.index] = r.origin / ZoomConst.FRAME_SIZE
+	var radii := _radii(origins)
 	var shader := preload("res://zoom/wash/wash.gdshader")
 	for path: NodePath in layers:
 		var sprite := get_node_or_null(path) as Sprite2D
@@ -57,9 +65,69 @@ func _ready() -> void:
 		mat.shader = shader
 		mat.set_shader_parameter(&"region_mask", mask)
 		mat.set_shader_parameter(&"origins", origins)
+		mat.set_shader_parameter(&"radii", radii)
 		sprite.material = mat
 		_materials.append(mat)
 	_snap_to_flags()
+
+
+## Per-index spread radius: the farthest corner of the region's bounding box from its
+## origin, in the shader's aspect-scaled UV space. Falls back to the full-frame diagonal.
+func _radii(origins: PackedVector2Array) -> PackedFloat32Array:
+	var radii := PackedFloat32Array()
+	radii.resize(MAX_REGIONS)
+	radii.fill(ASPECT.length())
+	if mask == null:
+		return radii
+	var bounds := _mask_bounds(mask)
+	for r: WashRegion in regions:
+		if not _valid(r):
+			continue
+		var b := bounds[r.index]
+		if b.z < b.x:
+			continue
+		var o := origins[r.index] * ASPECT
+		var far := 0.0
+		for cx: float in [b.x, b.z]:
+			for cy: float in [b.y, b.w]:
+				far = maxf(far, o.distance_to(Vector2(cx, cy) * ASPECT))
+		radii[r.index] = maxf(far, MIN_RADIUS)
+	return radii
+
+
+static func _mask_bounds(tex: Texture2D) -> PackedVector4Array:
+	if _bounds_cache.has(tex):
+		return _bounds_cache[tex]
+	var bounds := PackedVector4Array()
+	bounds.resize(MAX_REGIONS)
+	bounds.fill(Vector4(1.0, 1.0, 0.0, 0.0))
+	var img := tex.get_image()
+	if img != null and not img.is_empty():
+		if img.get_format() != Image.FORMAT_RGBA8:
+			img.convert(Image.FORMAT_RGBA8)
+		var w := img.get_width()
+		var h := img.get_height()
+		var px := img.get_data()
+		var lo := PackedInt32Array()
+		var hi := PackedInt32Array()
+		for i: int in range(MAX_REGIONS):
+			lo.append_array([w, h])
+			hi.append_array([-1, -1])
+		for y: int in range(h):
+			for x: int in range(w):
+				var idx := roundi(px[(y * w + x) * 4] * 1.0 / MASK_STEP)
+				if idx < 1 or idx >= MAX_REGIONS:
+					continue
+				lo[idx * 2] = mini(lo[idx * 2], x)
+				lo[idx * 2 + 1] = mini(lo[idx * 2 + 1], y)
+				hi[idx * 2] = maxi(hi[idx * 2], x + 1)
+				hi[idx * 2 + 1] = maxi(hi[idx * 2 + 1], y + 1)
+		for i: int in range(1, MAX_REGIONS):
+			if hi[i * 2] >= 0:
+				bounds[i] = Vector4(float(lo[i * 2]) / w, float(lo[i * 2 + 1]) / h,
+						float(hi[i * 2]) / w, float(hi[i * 2 + 1]) / h)
+	_bounds_cache[tex] = bounds
+	return bounds
 
 
 func progress_of(index: int) -> float:

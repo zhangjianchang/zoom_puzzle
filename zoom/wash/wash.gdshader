@@ -3,6 +3,7 @@ shader_type canvas_item;
 uniform sampler2D region_mask : filter_nearest, hint_default_black;
 uniform float progress[8];
 uniform vec2 origins[8];
+uniform float radii[8];
 uniform float feather = 0.08;
 uniform float jitter = 0.06;
 
@@ -22,7 +23,8 @@ void fragment() {
 	if (idx > 0 && idx < 8) {
 		float p = progress[idx];
 		vec2 aspect = vec2(1.6, 1.0);
-		float d = distance(UV * aspect, origins[idx] * aspect) / length(aspect);
+		float d = distance(UV * aspect, origins[idx] * aspect) / radii[idx];
+		d = clamp(d, 0.0, 1.0);
 		float n = (vnoise(UV * aspect * 12.0) + 0.5 * vnoise(UV * aspect * 31.0)) / 1.5;
 		float front = p * (1.0 + feather + jitter);
 		reveal = 1.0 - smoothstep(front - feather, front, d + n * jitter);

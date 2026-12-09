@@ -191,4 +191,4 @@ frames/<id>/art/<id>_wash_mask.png     区域遮罩，16:10，建议 480×300
 
 ### 晕开的边缘
 
-着色器默认 `feather = 0.08`、`jitter = 0.06`（`zoom/wash/wash.gdshader`），已在真实窗口里看过（`debug/wash_demo`，截图在 `docs/art/captures/wash_demo_*.png`）：边缘是带毛刺的不规则水痕，不是机器圆弧，不用改。扩散距离按整幅画面的对角线算，区域只占画面一部分时，扩散会比 `spread_sec` 结束得早（演示里半幅区域约 0.4 秒就铺满）。
+着色器默认 `feather = 0.08`、`jitter = 0.06`（`zoom/wash/wash.gdshader`），已在真实窗口里看过（`debug/wash_demo`，截图在 `docs/art/captures/wash_demo_*.png`）：边缘是带毛刺的不规则水痕，不是机器圆弧，不用改。扩散的终点是区域自己的包围盒：`WashController` 扫一遍遮罩，取起点到包围盒最远角的距离当半径（传给着色器的 `radii`），所以不论区域大小，都在 `spread_sec` 内从起点铺满。
