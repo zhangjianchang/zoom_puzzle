@@ -86,6 +86,9 @@ func _make_fill(tex: Texture2D) -> Node2D:
 		return poly
 	var sprite := Sprite2D.new()
 	sprite.texture = tex
+	# Covers are drawn far below 1:1 while zooming; sample their mipmaps (snapshot
+	# textures have none, so they fall back to plain linear).
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	sprite.centered = false
 	sprite.position = rect.position
 	sprite.scale = rect.size / tex.get_size()

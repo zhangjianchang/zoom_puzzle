@@ -95,6 +95,13 @@ func test_scene_art_nodes_are_sprites() -> void:
 			continue
 		var frame := fd.scene.instantiate()
 		add_child_autofree(frame)
+		# Mipmaps are only sampled with a mipmap filter; Art sets it, its sprites inherit
+		# (live frames and the snapshot SubViewport instances alike).
+		var art := frame.get_node_or_null("Art") as CanvasItem
+		assert_not_null(art, "%s has an Art node" % id)
+		if art != null:
+			assert_eq(art.texture_filter, CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS,
+					"%s Art texture_filter" % id)
 		for node_path: String in ["Art/Back", "Art/Front"]:
 			var s := frame.get_node_or_null(node_path) as Sprite2D
 			assert_not_null(s, "%s %s is a Sprite2D" % [id, node_path])
@@ -103,6 +110,8 @@ func test_scene_art_nodes_are_sprites() -> void:
 			assert_eq(s.scale, Vector2(0.5, 0.5), "%s %s scale" % [id, node_path])
 			assert_false(s.centered, "%s %s centered" % [id, node_path])
 			assert_not_null(s.texture, "%s %s texture" % [id, node_path])
+			assert_eq(s.texture_filter, CanvasItem.TEXTURE_FILTER_PARENT_NODE,
+					"%s %s inherits Art's texture_filter" % [id, node_path])
 		var front := frame.get_node_or_null("Art/Front") as CanvasItem
 		if front != null:
 			assert_eq(front.z_index, 1, "%s Art/Front z_index" % id)

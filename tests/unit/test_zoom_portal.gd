@@ -103,3 +103,19 @@ func test_attach_live_moves_frame_between_portals() -> void:
 	# The previous portal no longer owns the frame, so replacing its content must not free it.
 	other.attach_snapshot(null)
 	assert_false(f.is_queued_for_deletion())
+
+
+func test_cover_and_snapshot_fill_sample_mipmaps() -> void:
+	var img := Image.create(64, 40, false, Image.FORMAT_RGB8)
+	var tex := ImageTexture.create_from_image(img)
+	_portal.show_cover(tex)
+	var cover := _portal.get_child(0) as Sprite2D
+	assert_not_null(cover, "cover fill is a Sprite2D")
+	if cover != null:
+		assert_eq(cover.texture_filter, CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS)
+	_portal.attach_snapshot(tex)
+	await wait_process_frames(1)  # let the replaced cover's queue_free run
+	var snap := _portal.get_child(0) as Sprite2D
+	assert_not_null(snap, "snapshot fill is a Sprite2D")
+	if snap != null:
+		assert_eq(snap.texture_filter, CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS)

@@ -100,8 +100,9 @@ f_a 的实际画法备注：
 
 ## 7. 贴图压缩：Basis Universal（`compress/mode=4`）+ mipmap
 
-- **选定**：三张 f_a 图都用 Basis Universal，开 mipmap。桌面版和网页版用同一套导入参数。
-- **理由**：VRAM 压缩，包体和显存都小，桌面和网页都能用；mipmap 避免 2 倍图在缩小显示时闪烁。
+- **选定**：三个画面的全部 7 张 PNG（6 张 3840×2400 整幅图加 1 张 960×600 遮盖图）都用 Basis Universal，开 mipmap。桌面版和网页版用同一套导入参数。
+- **理由**：VRAM 压缩，包体和显存都小，桌面和网页都能用；mipmap 减轻 2 倍图在缩小显示时的闪烁和摩尔纹。
+- **mipmap 要配采样过滤才生效**：Godot 2D 默认过滤是 Linear，不读 mipmap。所以每个画面场景的 `Art` 节点设了 `texture_filter = 4`（`TEXTURE_FILTER_LINEAR_WITH_MIPMAPS`），Back、Front 两个 Sprite2D 继承它（快照 SubViewport 里的画面实例也一样）；`ZoomPortal._make_fill` 建的遮盖图 Sprite2D 也设了同一个过滤。新增的图层节点要放在 `Art` 下面，或者自己设这个过滤。`project.godot` 没有改默认过滤。`test_frame_art.gd` 的 `test_scene_art_nodes_are_sprites` 会检查这一项。
 - **色带检查**（2026-12-08，Mac，窗口 1920×1080，屏幕颗粒开着）：对 zoom 1 截图里最平滑的两处（台灯暖光、墙上大面积灰蓝染）做强对比拉伸，看不到色阶断层，也看不到 4×4 块状压缩痕迹。原因：画面本身带纸纹、颗粒和水彩边缘，没有大片纯渐变；屏幕颗粒也起了抖动作用。所以**不需要**退到 Lossy。
 - **退路**：如果以后某张图出现明显色带，把那张图（以及同一画面的另外几张，保持一致）改成 `compress/mode=1`（Lossy/WebP），重新导入、重新截图，并在这里写明原因。代价是显存按未压缩 RGBA 算（6 张整幅图加 1 张遮盖图，带 mipmap 约 300 MB）。
 - 截至本版的 PNG 源文件大小：`f_a_back.png` 约 7.2 MiB，`f_a_front.png` 约 1.4 MiB，`f_a_cover_a_secret.png` 约 0.6 MiB。`f_b_back.png` 约 8.3 MiB，`f_b_front.png` 约 0.9 MiB；`f_c_back.png` 约 7.5 MiB，`f_c_front.png` 约 0.8 MiB（f_b、f_c 也用 Basis Universal + mipmap）。back 层体积主要来自纸纹和颗粒，超过 12 MiB 时先减弱 back 里的细颗粒（细颗粒交给屏幕效果）。

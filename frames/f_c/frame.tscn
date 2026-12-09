@@ -10,6 +10,7 @@ script = ExtResource("1_b2rn7")
 frame_id = &"f_c"
 
 [node name="Art" type="Node2D" parent="." unique_id=1446383673]
+texture_filter = 4
 
 [node name="Back" type="Sprite2D" parent="Art" unique_id=2101084553]
 scale = Vector2(0.5, 0.5)
