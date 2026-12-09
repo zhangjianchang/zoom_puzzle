@@ -362,16 +362,23 @@ func _default_outer(frame_id: StringName) -> Array:
 	return []
 
 
+## Frees the outer instance (if any), putting the current frame back under the world at identity.
+func _drop_outer() -> void:
+	if _win.outer == null:
+		return
+	var old := _win.outer
+	_win.outer = null
+	LiveWindow.detach(_win.current)
+	_win.world.add_child(_win.current)
+	_win.current.transform = Transform2D.IDENTITY
+	LiveWindow.detach(old)
+	old.queue_free()
+
+
 ## Makes sure the outer instance for (`id`, `portal_id`) exists, instantiating synchronously.
 func _ensure_outer(id: StringName, portal_id: StringName) -> bool:
 	if _win.outer != null and (_win.outer_id != id or _win.outer_portal != portal_id):
-		var old := _win.outer
-		_win.outer = null
-		LiveWindow.detach(_win.current)
-		_win.world.add_child(_win.current)
-		_win.current.transform = Transform2D.IDENTITY
-		LiveWindow.detach(old)
-		old.queue_free()
+		_drop_outer()
 	_win.set_outer([id, portal_id])
 	if _win.outer == null:
 		var inst := _win.instantiate(id)
@@ -399,14 +406,7 @@ func _sync_default_outer() -> void:
 	var old: Array = [] if _win.outer_id == &"" else [_win.outer_id, _win.outer_portal]
 	if entry == old:
 		return
-	if _win.outer != null:
-		var stale := _win.outer
-		_win.outer = null
-		LiveWindow.detach(_win.current)
-		_win.world.add_child(_win.current)
-		_win.current.transform = Transform2D.IDENTITY
-		LiveWindow.detach(stale)
-		stale.queue_free()
+	_drop_outer()
 	_win.set_outer(entry)
 
 
