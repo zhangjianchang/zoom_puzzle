@@ -136,3 +136,55 @@ tools/art/render.sh f_a back front       # 只渲染指定图层
 - **纸**：back 和遮盖图最上面盖 `url(#fiber)`（`mix-blend-mode: multiply`），再加一层很淡的低频斑驳。front 是透明底，用 `paperin` 滤镜只把纤维乘进有颜色的像素。`mottle`、`paperin` 和其他滤镜一样都在 `art_src/common/defs.svg` 里，各层直接引用，不要在层文件里另抄一份。
 - **入口**：back 的场景内容和 front 的全部内容都放在一个 `<mask>` 下（白底，入口矩形涂黑）。
 - 带滤镜的组里都放一个全画布大小的透明 `rect.bb`，否则细长的形（一条横线）的滤镜区域太小，抖动和晕染会被裁掉，出现硬边。
+
+## 10. 上色分层（村子里的画面）
+
+村子里的画面一开始是墨线，随着剧情推进逐块“上色”（`zoom/wash/` 的 `WashController`）。所以和第 4 节相比，这些画面要多交付淡彩层和一张区域遮罩。设计依据见设计文档第 8 节。
+
+### 五个文件
+
+```
+frames/<id>/art/<id>_back.png          3840×2400，不透明；纸 + 墨线，不带任何颜色
+frames/<id>/art/<id>_back_wash.png     3840×2400，透明底；淡彩
+frames/<id>/art/<id>_front.png         3840×2400，透明底；前景墨线；入口矩形（×2）内 alpha 全为 0
+frames/<id>/art/<id>_front_wash.png    3840×2400，透明底；前景淡彩；入口矩形（×2）内 alpha 全为 0
+frames/<id>/art/<id>_wash_mask.png     区域遮罩，16:10，建议 480×300
+```
+
+- 墨线（back、front）一直显示；淡彩（back_wash、front_wash）由遮罩决定哪些区域已经上色。
+- 路径由 `ArtPaths.back_wash_path`、`front_wash_path`、`wash_mask_path` 给出。
+- 淡彩层的尺寸、入口透明、导入参数、体积规则和第 4 节、第 7 节一样（Basis Universal + mipmap，≤ 12 MiB）。
+
+### 区域遮罩
+
+- 只看红色通道 R：**R = 区域下标 × `WashController.MASK_STEP`（32）**。下标 1–7，对应 R 为 32、64 … 224；**R = 0 表示不属于任何区域，一直显示**。最多 7 个区域（`WashController.MAX_REGIONS` 是 8，含下标 0）。
+- 每个像素的 R 必须正好是 32 的倍数，不能有抗锯齿的过渡值（着色器按 `round(R×255/32)` 取下标，中间值会取错区域）。G、B、A 不参与，随意。
+- 遮罩比整幅图小很多（建议 480×300），着色器按 UV 采样，所以只要保持 16:10（误差不超过 `ZoomConst.ASPECT_TOL`）。区域边缘的羽化和抖动由着色器的 `feather`、`jitter` 做，遮罩里不用画。
+- 导入必须是 **Lossless（`compress/mode=0`）、不生成 mipmap**：有损压缩和 mipmap 都会把相邻区域的值混在一起。这和其他 PNG 的导入要求相反。
+
+### 场景节点
+
+- `Art/BackWash`：`Sprite2D`，紧跟在 `Art/Back` 之后；规格同 `Art/Back`（`centered=false`，`scale=(0.5, 0.5)`）。
+- `Art/FrontWash`：`Sprite2D`，紧跟在 `Art/Front` 之后；规格同 `Art/Front`（`z_index = 1`）。
+- `Frame/Wash`：`WashController`。`mask` 指向遮罩，`regions` 里每个 `WashRegion` 写下标（1–7）、触发的 flag 和扩散起点，`layers` 指向上面两个节点。
+
+### 内容要求
+
+- **墨线状态下画面要能看懂，入口要找得到。** 淡彩只是加色；只靠颜色区分的线索，不能放在墨线状态里。
+- 书房、画家小屋、桌面一直是彩色的，不需要这些文件，也不需要 `Wash` 节点。
+
+### 出图方式
+
+- 用代码出图：淡彩组单独写进 `back_wash.svg`、`front_wash.svg`（和墨线的 `back.svg`、`front.svg` 分开），遮罩另出一张。
+- 以后换成 AI 出图或手绘，也必须按这五个文件交付（设计文档第 8 节【已定】）。
+
+### 规则检查
+
+`tests/unit/test_frame_art.gd` 的 `test_wash_art`：只要某个画面有 `_back_wash.png`，就要求 `_front_wash.png` 和 `_wash_mask.png` 也存在，并检查：
+
+| 检查 | 规则 |
+|---|---|
+| `check_layers` | 两张淡彩图都是 3840×2400；front_wash 在每个入口矩形 ×2 内完全透明 |
+| `check_import`、`check_file_size` | 两张淡彩图按第 4 节的规则 |
+| `check_wash_mask` | 遮罩 16:10；每个像素的 R 是 32 的倍数且 ≤ 224 |
+| `check_mask_import` | 遮罩 `compress/mode=0`，`mipmaps/generate=false` |

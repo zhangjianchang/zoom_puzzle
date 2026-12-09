@@ -66,6 +66,35 @@ func test_import_and_size() -> void:
 			assert_eq(v.size(), 0, "%s: %s" % [path, v])
 
 
+## Village frames ship five files (art-direction.md section 10). Frames without a back_wash are
+## not wash frames and are skipped; none exist yet.
+func test_wash_art() -> void:
+	var graph := load(GRAPH_PATH) as WorldGraph
+	var checked := 0
+	for fd: FrameDef in graph.frames:
+		var id := fd.id
+		if not FileAccess.file_exists(ArtPaths.back_wash_path(id)):
+			continue
+		checked += 1
+		var back_wash := _image(ArtPaths.back_wash_path(id))
+		var front_wash := _image(ArtPaths.front_wash_path(id))
+		var mask := _image(ArtPaths.wash_mask_path(id))
+		assert_not_null(front_wash, "%s front_wash exists" % id)
+		assert_not_null(mask, "%s wash_mask exists" % id)
+		if back_wash == null or front_wash == null or mask == null:
+			continue
+		var v := ArtCheck.check_layers(back_wash, front_wash, _rects(fd))
+		v.append_array(ArtCheck.check_wash_mask(mask))
+		for path: String in [ArtPaths.back_wash_path(id), ArtPaths.front_wash_path(id)]:
+			v.append_array(ArtCheck.check_import(path))
+			v.append_array(ArtCheck.check_file_size(path))
+		v.append_array(ArtCheck.check_file_size(ArtPaths.wash_mask_path(id)))
+		v.append_array(ArtCheck.check_mask_import(ArtPaths.wash_mask_path(id)))
+		assert_eq(v.size(), 0, "%s wash art: %s" % [id, v])
+	if checked == 0:
+		pass_test("no wash layers yet")
+
+
 func test_covers() -> void:
 	for id: StringName in ART_FRAMES:
 		var fd := _frame(id)

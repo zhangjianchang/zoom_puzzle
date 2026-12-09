@@ -32,6 +32,41 @@ func test_paths() -> void:
 	assert_eq(ArtPaths.cover_path(&"f_a", &"a_secret"), "res://frames/f_a/art/f_a_cover_a_secret.png")
 
 
+func test_wash_paths() -> void:
+	assert_eq(ArtPaths.back_wash_path(&"v_x"), "res://frames/v_x/art/v_x_back_wash.png")
+	assert_eq(ArtPaths.front_wash_path(&"v_x"), "res://frames/v_x/art/v_x_front_wash.png")
+	assert_eq(ArtPaths.wash_mask_path(&"v_x"), "res://frames/v_x/art/v_x_wash_mask.png")
+
+
+func _mask(size: Vector2i = Vector2i(480, 300)) -> Image:
+	var img := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
+	img.fill(Color8(0, 0, 0, 255))
+	return img
+
+
+func test_wash_mask_ok() -> void:
+	var img := _mask()
+	img.set_pixel(1, 1, Color8(32, 0, 0, 255))
+	img.set_pixel(2, 2, Color8(224, 0, 0, 255))
+	assert_eq(ArtCheck.check_wash_mask(img).size(), 0)
+
+
+func test_wash_mask_bad_value() -> void:
+	var img := _mask()
+	img.set_pixel(5, 5, Color8(40, 0, 0, 255))
+	assert_eq(ArtCheck.check_wash_mask(img).size(), 1)
+
+
+func test_wash_mask_bad_aspect() -> void:
+	assert_gt(ArtCheck.check_wash_mask(_mask(Vector2i(480, 480))).size(), 0)
+
+
+func test_mask_import() -> void:
+	assert_eq(ArtCheck.check_mask_import(_write_import("m_ok", false, 0)).size(), 0)
+	assert_gt(ArtCheck.check_mask_import(_write_import("m_lossy", false, 4)).size(), 0)
+	assert_gt(ArtCheck.check_mask_import(_write_import("m_mip", true, 0)).size(), 0)
+
+
 func test_layers_ok() -> void:
 	var rects: Array[Rect2] = [Rect2(640, 400, 640, 400)]
 	assert_eq(ArtCheck.check_layers(_opaque_back(), _front_outside_rect(), rects).size(), 0)

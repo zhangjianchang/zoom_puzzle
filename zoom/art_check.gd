@@ -47,6 +47,50 @@ static func check_import(png_path: String) -> PackedStringArray:
 	return out
 
 
+## Region mask for the wash shader: 16:10 (within ZoomConst.ASPECT_TOL), and every pixel's R is
+## a multiple of WashController.MASK_STEP no larger than (MAX_REGIONS - 1) * MASK_STEP.
+## Reports the count and first offender rather than one line per pixel.
+static func check_wash_mask(img: Image) -> PackedStringArray:
+	var out := PackedStringArray()
+	var want := 16.0 / 10.0
+	var aspect := float(img.get_width()) / float(img.get_height())
+	if absf(aspect - want) / want > ZoomConst.ASPECT_TOL:
+		out.append("mask size %s is not 16:10 (tolerance %s)" % [img.get_size(), ZoomConst.ASPECT_TOL])
+	var max_r := (WashController.MAX_REGIONS - 1) * WashController.MASK_STEP
+	var bad := 0
+	var first := Vector2i.ZERO
+	var first_r := 0
+	for y in img.get_height():
+		for x in img.get_width():
+			var r := roundi(img.get_pixel(x, y).r * 255.0)
+			if r % WashController.MASK_STEP != 0 or r > max_r:
+				if bad == 0:
+					first = Vector2i(x, y)
+					first_r = r
+				bad += 1
+	if bad > 0:
+		out.append("mask has %d pixels whose R is not a multiple of %d up to %d; first at %s has R=%d" % [
+				bad, WashController.MASK_STEP, max_r, first, first_r])
+	return out
+
+
+## Lossy compression and mipmaps both blend neighbouring region values, so a mask must be
+## imported Lossless (compress/mode 0) with no mipmaps.
+static func check_mask_import(png_path: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	var import_path := png_path + ".import"
+	var cfg := ConfigFile.new()
+	if cfg.load(import_path) != OK:
+		out.append("%s: cannot read import file" % import_path)
+		return out
+	if cfg.get_value("params", "mipmaps/generate", false) != false:
+		out.append("%s: params/mipmaps/generate must be false" % import_path)
+	var mode: Variant = cfg.get_value("params", "compress/mode", 0)
+	if mode != 0:
+		out.append("%s: params/compress/mode is %s, expected 0 (Lossless)" % [import_path, mode])
+	return out
+
+
 static func check_file_size(png_path: String) -> PackedStringArray:
 	var out := PackedStringArray()
 	var file := FileAccess.open(png_path, FileAccess.READ)

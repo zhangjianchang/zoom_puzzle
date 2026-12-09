@@ -21,3 +21,15 @@ static func front_path(frame_id: StringName) -> String:
 
 static func cover_path(frame_id: StringName, portal_id: StringName) -> String:
 	return "res://frames/%s/art/%s_cover_%s.png" % [frame_id, frame_id, portal_id]
+
+
+static func back_wash_path(frame_id: StringName) -> String:
+	return "res://frames/%s/art/%s_back_wash.png" % [frame_id, frame_id]
+
+
+static func front_wash_path(frame_id: StringName) -> String:
+	return "res://frames/%s/art/%s_front_wash.png" % [frame_id, frame_id]
+
+
+static func wash_mask_path(frame_id: StringName) -> String:
+	return "res://frames/%s/art/%s_wash_mask.png" % [frame_id, frame_id]
