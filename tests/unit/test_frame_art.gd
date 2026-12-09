@@ -1,14 +1,15 @@
 extends GutTest
 ## Rule checks for the painted art of every frame listed in ART_FRAMES (the replaceable PNGs
-## under frames/<id>/art/). Task 7 appends f_c.
+## under frames/<id>/art/).
 
-const ART_FRAMES: Array[StringName] = [&"f_a", &"f_b"]
+const ART_FRAMES: Array[StringName] = [&"f_a", &"f_b", &"f_c"]
 ## Which layers of each frame may hold clue red (art-direction.md section 3): "back", "front"
 ## and/or "cover" (any cover of the frame). Every other layer must have none. Frames not listed
 ## here are not checked by test_clue_red_only_in_allowed_layers.
 const RED_LAYERS: Dictionary[StringName, Array] = {
 	&"f_a": ["cover"],
 	&"f_b": ["front"],
+	&"f_c": ["front"],
 }
 const GRAPH_PATH := "res://data/world_graph.tres"
 

@@ -1,0 +1,554 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2400" viewBox="0 0 1920 1200">
+<!--
+  f_c 屋内桌面 · back layer (A2 淡彩). Opaque. Logical canvas 1920x1200, rendered at 2x.
+  Seen inside f_b's lit cottage window, so it is a warm, lamplit interior, and it keeps
+  f_a/f_b's paper, ink weight and wash density.
+  Portal (logical): c_to_a 200,700 800x500 = the drawing area of the open sketchbook's right
+  page; it runs off the bottom edge on purpose. Inside the rect this layer is paper only (the
+  live f_a shows there, as if drawn on the page): every scene element sits in a group masked
+  by #holes. The book's cover, page edges, gutter, headband and the red ribbon live in
+  front.svg; the desk is kept out from under the whole book footprint (#nobook), so nothing
+  of it can show through the front layer's translucent cover wash. No clue red here.
+
+  Wall and desk top, the desk's back edge at y ~528. Upper left: a corner of the window
+  (dusk outside: a hillside with a lone tree, f_b's hill) with a curtain beside it. On the
+  desk, right of the book: a small oil lamp (the light source, chimney centre 1300,450), a
+  teacup, a jar of brushes, two stacked books at the right edge, an open watercolour tin with
+  its lid used as a palette, a brush and a pencil. The lamp lights everything from the upper
+  right; shadows fall to the lower left. The left page carries a faint pencil study of the lamp.
+
+  Recipes as in f_a/f_b back.svg: swelling ink via <use> (.m1-.m4) + url(#rough) +
+  url(#inkbleed); washes via url(#wash) (often on a scaled group) + url(#wc), outer opacity =
+  strength; light via url(#wash) + url(#soft) + url(#glow); full-canvas .bb rects in filtered
+  groups; paper = #mottle + #fiber multiplied on top. Shared filters come from
+  art_src/common/defs.svg (the @defs line).
+-->
+<defs>
+<!-- @defs -->
+  <style>
+    .bb { fill: none; stroke: none; }
+    .ink { fill: none; stroke: #2e2b27; stroke-linecap: round; stroke-linejoin: round; }
+    .m1 { stroke-width: 1.7; }
+    .m2 { stroke-width: 2.6; stroke-dasharray: 76 200; stroke-dashoffset: -8; }
+    .m3 { stroke-width: 3.5; stroke-dasharray: 46 200; stroke-dashoffset: -22; }
+    .m4 { stroke-width: 4.3; stroke-dasharray: 18 200; stroke-dashoffset: -34; }
+    .t1 { stroke-width: 1.2; }
+    .t2 { stroke-width: 2.0; stroke-dasharray: 58 200; stroke-dashoffset: -16; }
+    .t3 { stroke-width: 2.7; stroke-dasharray: 22 200; stroke-dashoffset: -30; }
+  </style>
+  <mask id="holes" maskUnits="userSpaceOnUse" x="-200" y="-200" width="2320" height="1600">
+    <rect x="-200" y="-200" width="2320" height="1600" fill="#fff"/>
+    <rect x="200" y="700" width="800" height="500" fill="#000"/>
+  </mask>
+  <!-- the desk and everything on it stay out from under the sketchbook (front.svg draws its
+       cover and edges with translucent washes) -->
+  <mask id="nobook" maskUnits="userSpaceOnUse" x="-200" y="-200" width="2320" height="1600">
+    <rect x="-200" y="-200" width="2320" height="1600" fill="#fff"/>
+    <path d="M-60 650 H1040 Q1046 650 1046 656 V1260 H-60 Z" fill="#000"/>
+  </mask>
+  <!-- the window glass: the dusk outside is clipped to it -->
+  <clipPath id="glass"><rect x="-60" y="-60" width="574" height="470"/></clipPath>
+
+  <!-- ===== ink paths (logical coords; pathLength=100 drives the swell dashes) ===== -->
+  <g id="inkMain">
+    <!-- desk's back edge against the wall, broken behind the lamp, the jar and the books -->
+    <path pathLength="100" d="M-10 529 C300 526 700 532 1000 528 C1100 527 1180 529 1238 527"/>
+    <path pathLength="100" d="M1364 527 C1420 526 1470 528 1504 527"/>
+    <path pathLength="100" d="M1618 527 C1640 526 1660 528 1678 527"/>
+    <!-- window casing: outer right edge, inner edges against the glass, sill -->
+    <path pathLength="100" d="M548 -20 C547 120 549 300 548 440"/>
+    <path pathLength="100" d="M514 -20 C515 120 513 300 514 410 C380 411 200 409 -20 410"/>
+    <path pathLength="100" d="M-20 440 C200 438 400 441 582 439 C584 450 584 460 582 470 C400 472 200 469 -20 471"/>
+    <!-- outlines of the things on the desk: lamp, cup (moved right by 66), jar, books, tin -->
+    <path pathLength="100" d="M1283 274 L1282 372 C1280 398 1256 412 1252 446 C1248 474 1262 504 1276 520"/>
+    <path pathLength="100" d="M1317 274 L1318 372 C1320 398 1344 412 1348 446 C1352 474 1338 504 1324 520"/>
+    <path pathLength="100" d="M1262 552 C1234 566 1226 606 1240 632 C1260 642 1340 642 1360 632 C1374 606 1366 566 1338 552"/>
+    <path pathLength="100" d="M1236 636 C1222 640 1214 646 1216 650 C1230 660 1370 660 1384 650 C1386 646 1378 640 1364 636"/>
+    <path transform="translate(66 0)" pathLength="100" d="M1002 630 C1004 672 1022 700 1060 704 C1098 700 1116 672 1118 630"/>
+    <path transform="translate(66 0)" pathLength="100" d="M984 712 C984 722 1020 728 1060 728 C1100 728 1136 722 1136 712 C1136 706 1126 702 1114 700"/>
+    <path transform="translate(66 0)" pathLength="100" d="M984 712 C984 706 994 702 1006 700"/>
+    <path pathLength="100" d="M1514 512 C1508 560 1510 600 1518 622 C1540 632 1580 632 1602 622 C1610 600 1612 560 1606 512"/>
+    <path pathLength="100" d="M1684 604 L1930 604 M1684 604 L1684 712 L1930 712 M1684 686 L1930 686"/>
+    <path pathLength="100" d="M1716 566 L1930 566 M1716 566 L1716 656 L1930 656 M1716 634 L1930 634"/>
+    <path pathLength="100" d="M1148 880 H1414 Q1424 880 1424 890 V986 Q1424 996 1414 996 H1148 Q1138 996 1138 986 V890 Q1138 880 1148 880 Z M1140 996 L1142 1006 H1420 L1422 996"/>
+  </g>
+  <g id="inkFine">
+    <!-- window mullions and the sill's under-edge -->
+    <path pathLength="100" d="M236 -20 L236 410 M252 -20 L252 410 M-20 196 L236 196 M252 196 L514 196 M-20 210 L236 210 M252 210 L514 210"/>
+    <path pathLength="100" d="M-20 478 C200 477 400 479 574 477"/>
+    <!-- curtain: edges, hem -->
+    <path pathLength="100" d="M560 -20 C562 120 556 300 566 432 C570 470 568 490 572 504"/>
+    <path pathLength="100" d="M648 -20 C650 140 640 300 652 420 C656 460 652 486 656 500"/>
+    <path pathLength="100" d="M572 504 C590 494 604 508 618 500 C632 492 644 506 656 500"/>
+    <!-- oil lamp: chimney, burner, reservoir, foot, knob -->
+    <path pathLength="100" d="M1281 274 C1290 270 1310 270 1319 274"/>
+    <path pathLength="100" d="M1268 520 H1332 L1336 548 H1264 Z M1336 530 C1346 528 1352 532 1350 538 C1348 542 1342 542 1336 540"/>
+    <!-- teacup and saucer -->
+    <path transform="translate(66 0)" pathLength="100" d="M1002 628 C1002 620 1030 615 1060 615 C1090 615 1118 620 1118 628 C1118 636 1090 641 1060 641 C1030 641 1002 636 1002 628"/>
+    <path transform="translate(66 0)" pathLength="100" d="M1005 646 C986 642 978 660 990 672 C996 678 1006 678 1013 674"/>
+    <!-- brush jar and what stands in it -->
+    <path pathLength="100" d="M1514 510 C1514 504 1536 500 1560 500 C1584 500 1606 504 1606 510 C1606 516 1584 520 1560 520 C1536 520 1514 516 1514 510"/>
+    <path pathLength="100" d="M1530 508 L1496 330 M1538 508 L1505 328 M1548 506 L1542 282 M1556 506 L1551 282 M1572 506 L1600 296 M1580 507 L1609 298 M1588 508 L1646 352 M1595 510 L1654 355"/>
+    <!-- stacked books at the right edge -->
+    <!-- pinned sketch: the sheet's edges -->
+    <path pathLength="100" d="M806 126 L956 122 C958 180 957 250 960 306 L810 310 C808 250 809 180 806 126 Z"/>
+    <!-- pencil above the book -->
+    <path pathLength="100" d="M606 618 L870 596 M607 628 L871 606 M870 596 L888 598 L888 608 L871 606 M888 598 L912 602 L888 608"/>
+    <!-- watercolour tin and its lid (palette) -->
+    <path pathLength="100" d="M1448 872 H1700 Q1710 872 1710 882 V978 Q1710 988 1700 988 H1448 Q1438 988 1438 978 V882 Q1438 872 1448 872 Z"/>
+    <!-- brush lying on the desk -->
+    <path pathLength="100" d="M1120 1118 L1420 1082 M1121 1126 L1421 1090 M1420 1082 L1460 1078 L1462 1086 L1421 1090"/>
+  </g>
+</defs>
+
+<!-- ===== paper ground (also the only thing inside the portal rect) ===== -->
+<rect x="0" y="0" width="1920" height="1200" fill="#efe6d2"/>
+
+<g mask="url(#holes)">
+  <!-- a whisper of lamplight over the whole room (outside the page's drawing area) -->
+  <rect x="0" y="0" width="1920" height="1200" fill="#f5cf80" opacity=".10"/>
+
+<g mask="url(#nobook)">
+  <!-- ===== WALL: warm ochre glaze, cooler toward the corners; the window keeps its own colour ===== 
+       (the evenodd hole leaves the window to the dusk glazes) -->
+  <g opacity=".16"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g filter="url(#wash)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#8fa3ad" fill-rule="evenodd" d="M-60 -60 H1980 V540 H-60 Z M-60 -60 H550 V476 H-60 Z"/>
+    </g></g></g>
+  <g opacity=".08"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="translate(-151 73)"><g filter="url(#wash)"><g transform="translate(151 -73)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#b08f5e" d="M560 -60 H1980 V540 H560 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".13"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="translate(211 -97)"><g filter="url(#wash)"><g transform="translate(-211 97)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#8fa3ad" d="M1700 -60 H1980 V300 C1900 260 1840 160 1800 100 C1760 40 1720 0 1700 -60 Z"/>
+      <path fill="#8fa3ad" d="M560 -60 H1060 V90 C900 130 760 80 560 110 Z"/>
+      <path fill="#8fa3ad" d="M660 300 C700 400 760 480 820 530 H660 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".10"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.5)"><g filter="url(#wash)"><g transform="scale(2)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#6b4a33" d="M-60 476 H560 C620 500 700 510 760 530 V545 H-60 Z"/>
+    </g></g></g></g></g>
+  <!-- ===== WINDOW CORNER: dusk outside (blue-grey sky, a warm band low down, f_b's hill and tree) ===== -->
+  <g clip-path="url(#glass)">
+    <g opacity=".20"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <g filter="url(#wash)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#8fa3ad" d="M-60 -60 H520 V420 H-60 Z"/>
+      </g></g></g>
+    <g opacity=".16"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <g transform="translate(-131 53)"><g filter="url(#wash)"><g transform="translate(131 -53)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#b08f5e" d="M-60 236 C100 226 300 240 520 228 V420 H-60 Z"/>
+      </g></g></g></g></g>
+    <g opacity=".28"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <g transform="scale(0.5)"><g filter="url(#wash)"><g transform="scale(2)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#8fa3ad" d="M-60 318 C60 300 160 290 260 300 C360 310 440 296 520 300 V420 H-60 Z"/>
+      </g></g></g></g></g>
+    <g opacity=".40"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <g transform="scale(0.5)"><g filter="url(#wash)"><g transform="scale(2)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#7f9a7a" d="M-60 372 C80 360 200 350 300 338 C360 330 400 322 440 320 C480 322 500 330 520 334 V420 H-60 Z"/>
+      </g></g></g></g></g>
+    <g opacity=".55"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#6b4a33" d="M403 322 C404 310 404 300 402 292 L408 292 C407 300 408 310 410 322 Z"/>
+      </g></g></g></g></g>
+    <g opacity=".42"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#7f9a7a" d="M384 296 C380 284 388 272 400 272 C404 262 420 262 424 272 C436 272 440 286 432 294 C424 302 394 304 384 296 Z"/>
+      </g></g></g></g></g>
+  </g>
+  <!-- casing and mullions: ochre wood, brown glaze; the sill takes the lamplight -->
+  <g opacity=".50"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#b08f5e" fill-rule="evenodd" d="M-60 -60 H548 V440 H-60 Z M-60 -60 H514 V410 H-60 Z"/>
+      <path fill="#b08f5e" d="M-60 438 H582 V472 H-60 Z"/>
+      <path fill="#b08f5e" d="M236 -60 H252 V410 H236 Z M-60 196 H514 V210 H-60 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".36"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#6b4a33" fill-rule="evenodd" d="M-60 -60 H548 V440 H-60 Z M-60 -60 H514 V410 H-60 Z"/>
+      <path fill="#6b4a33" d="M-60 462 H582 V474 H-60 Z"/>
+      <path fill="#6b4a33" d="M236 -60 H252 V410 H236 Z M-60 196 H514 V210 H-60 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".20"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.5)"><g filter="url(#wash)"><g transform="scale(2)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#2e2b27" d="M-60 472 H578 L560 492 H-60 Z"/>
+      <path fill="#2e2b27" d="M514 -60 H526 V410 H514 Z"/>
+    </g></g></g></g></g>
+  <!-- curtain hanging beside the window: blue-grey cloth, folds in pale ink -->
+  <g opacity=".36"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#8fa3ad" d="M558 -60 H650 C642 140 640 300 652 420 C656 460 652 486 656 500 C644 506 632 492 618 500 C604 508 590 494 572 504 C568 490 570 470 566 432 C556 300 562 120 558 -60 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".16"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#2e2b27" d="M584 -60 C586 120 580 300 590 430 C592 460 594 480 596 500 L606 502 C600 470 600 440 598 420 C592 300 596 120 596 -60 Z"/>
+      <path fill="#2e2b27" d="M624 -60 C628 120 620 300 630 430 C632 460 634 480 636 500 L646 498 C642 470 640 440 638 420 C632 300 636 120 638 -60 Z"/>
+    </g></g></g></g></g>
+  <!-- a loose sketch pinned to the wall (the cottage on its hill: the loop again); no red -->
+  <g opacity=".16"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.5)"><g filter="url(#wash)"><g transform="scale(2)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#2e2b27" transform="translate(-8 10)" d="M806 126 L956 122 C958 180 957 250 960 306 L810 310 C808 250 809 180 806 126 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".80"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#efe6d2" d="M806 126 L956 122 C958 180 957 250 960 306 L810 310 C808 250 809 180 806 126 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".14"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#b08f5e" d="M806 126 L956 122 C958 180 957 250 960 306 L810 310 C808 250 809 180 806 126 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".70"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <circle fill="#8fa3ad" cx="881" cy="136" r="5"/>
+    </g></g></g></g></g>
+
+  <!-- ===== DESK: ochre wood, browner toward the edges away from the lamp ===== -->
+  <g opacity=".46"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g filter="url(#wash)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#b08f5e" d="M-60 526 C400 522 900 530 1300 525 C1600 522 1800 528 1980 524 V1260 H-60 Z"/>
+    </g></g></g>
+  <g opacity=".12"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="translate(97 -61)"><g filter="url(#wash)"><g transform="translate(-97 61)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#b08f5e" d="M-60 690 C400 688 900 694 1300 690 C1600 687 1800 692 1980 689 V866 C1600 868 1200 862 800 866 C400 870 100 864 -60 866 Z"/>
+      <path fill="#b08f5e" d="M-60 1046 C400 1044 900 1050 1300 1046 C1600 1043 1800 1048 1980 1045 V1260 H-60 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".14"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="translate(-77 129)"><g filter="url(#wash)"><g transform="translate(77 -129)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#6b4a33" d="M-60 1060 C300 1040 700 1090 1100 1070 C1500 1050 1800 1090 1980 1070 V1260 H-60 Z"/>
+      <path fill="#6b4a33" d="M1980 760 C1900 800 1860 900 1880 1040 C1900 1100 1940 1120 1980 1120 Z"/>
+      <path fill="#6b4a33" d="M-60 526 H600 C500 600 300 640 -60 650 Z"/>
+    </g></g></g></g></g>
+  <!-- wall-desk contact shadow -->
+  <g opacity=".16"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.5)"><g filter="url(#wash)"><g transform="scale(2)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#2e2b27" d="M-60 520 C400 518 900 524 1300 520 C1600 518 1800 522 1980 520 V552 C1700 560 1400 548 1100 558 C800 566 400 552 -60 560 Z"/>
+    </g></g></g></g></g>
+
+  <!-- ===== LAMPLIGHT: paper washed back round the lamp, a wet warm wash, a pool on the desk ===== -->
+  <ellipse cx="1300" cy="470" rx="360" ry="300" fill="#efe6d2" opacity=".42" filter="url(#soft)"/>
+  <g opacity=".34"><g filter="url(#wash)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g filter="url(#soft)">
+      <path fill="#f5cf80" d="M760 470 C770 220 1040 80 1320 90 C1600 100 1880 240 1900 470 C1920 700 1640 860 1320 870 C1000 880 750 720 760 470 Z"/>
+    </g>
+  </g></g>
+  <g opacity=".26"><g filter="url(#wash)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g filter="url(#soft)">
+      <path fill="#f5cf80" d="M900 760 C960 680 1140 650 1320 652 C1520 654 1700 690 1740 780 C1720 860 1520 900 1320 900 C1120 900 940 850 900 760 Z"/>
+    </g>
+  </g></g>
+  <circle cx="1300" cy="450" r="470" fill="url(#glow)" opacity=".30"/>
+
+  <!-- ===== shadows on the desk (lamp at the upper right: they fall to the lower left) ===== -->
+  <g opacity=".18"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#2e2b27" d="M1000 720 C1010 708 1060 704 1110 712 C1130 718 1120 730 1096 736 C1060 742 1010 738 1000 720 Z"/>
+      <path fill="#2e2b27" d="M1430 626 C1440 614 1490 612 1520 620 C1540 630 1520 640 1490 642 C1460 644 1432 638 1430 626 Z"/>
+      <path fill="#2e2b27" d="M1650 640 C1660 610 1680 600 1684 604 V716 C1676 726 1650 726 1644 714 C1640 690 1642 660 1650 640 Z"/>
+      <path fill="#2e2b27" d="M1110 900 C1120 890 1134 888 1140 892 V1000 L1420 1006 C1400 1022 1200 1024 1130 1018 C1110 1000 1104 940 1110 900 Z"/>
+      <path fill="#2e2b27" d="M1420 886 C1430 878 1438 876 1440 880 V984 C1436 994 1424 996 1420 990 Z"/>
+      <path fill="#2e2b27" d="M600 632 L866 610 L880 618 L604 640 Z"/>
+      <path fill="#2e2b27" d="M1114 1132 L1414 1096 L1450 1094 L1452 1102 L1418 1106 L1118 1140 Z"/>
+      <path fill="#2e2b27" d="M1222 652 C1240 662 1360 664 1388 654 C1380 668 1250 670 1222 652 Z"/>
+    </g></g></g></g></g>
+
+  <!-- ===== OBJECTS ===== -->
+  <!-- oil lamp: brass foot and burner, blue-grey glass reservoir with oil, chimney lit from within -->
+  <g opacity=".55"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#b08f5e" d="M1236 636 C1222 640 1214 646 1216 650 C1230 660 1370 660 1384 650 C1386 646 1378 640 1364 636 Z"/>
+      <path fill="#b08f5e" d="M1268 520 H1332 L1336 548 H1264 Z M1336 530 C1346 528 1352 532 1350 538 C1348 542 1342 542 1336 540 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".30"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#6b4a33" d="M1216 648 C1230 658 1370 658 1384 648 L1384 652 C1370 662 1230 662 1216 652 Z"/>
+      <path fill="#6b4a33" d="M1264 534 H1290 V548 H1264 Z"/>
+      <path fill="#6b4a33" d="M1236 636 C1222 640 1214 646 1216 650 C1240 652 1270 650 1290 644 L1270 636 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".34"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#8fa3ad" d="M1262 552 C1234 566 1226 606 1240 632 C1260 642 1340 642 1360 632 C1374 606 1366 566 1338 552 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".40"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#b08f5e" d="M1232 596 C1260 592 1340 592 1368 596 C1370 612 1366 624 1360 632 C1340 642 1260 642 1240 632 C1234 624 1230 610 1232 596 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".16"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#2e2b27" d="M1262 552 C1234 566 1226 606 1240 632 C1250 636 1262 638 1272 638 C1258 610 1258 576 1272 552 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".62"><g filter="url(#wash)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g filter="url(#soft)">
+      <path fill="#f5cf80" d="M1283 274 L1282 372 C1280 398 1256 412 1252 446 C1248 474 1262 504 1276 520 H1324 C1338 504 1352 474 1348 446 C1344 412 1320 398 1318 372 L1317 274 Z"/>
+    </g>
+  </g></g>
+  <g opacity=".80"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#f5cf80" d="M1283 290 L1282 372 C1280 398 1256 412 1252 446 C1248 474 1262 504 1276 520 H1324 C1338 504 1352 474 1348 446 C1344 412 1320 398 1318 372 L1317 290 Z"/>
+    </g></g></g></g></g>
+  <!-- flame and wick: near-opaque light, a touch of ochre at the root (no red) -->
+  <circle cx="1300" cy="452" r="120" fill="url(#glow)" opacity=".55"/>
+  <ellipse cx="1300" cy="448" rx="26" ry="44" fill="#efe6d2" opacity=".9" filter="url(#soft)"/>
+  <g opacity=".90"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#f5cf80" d="M1300 404 C1314 424 1320 446 1315 461 C1311 472 1289 472 1285 461 C1280 446 1286 424 1300 404 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".95"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#efe6d2" d="M1300 420 C1307 434 1310 448 1307 457 C1305 463 1295 463 1293 457 C1290 448 1293 434 1300 420 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".45"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#b08f5e" d="M1293 462 C1296 468 1304 468 1307 462 C1306 470 1294 470 1293 462 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".45"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#6b4a33" d="M1298 470 H1302 V486 H1298 Z"/>
+    </g></g></g></g></g>
+  <!-- teacup on its saucer: blue-grey, tea inside, shaded on the side away from the lamp -->
+  <g opacity=".42"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#8fa3ad" transform="translate(66 0)" d="M984 712 C984 702 1020 698 1060 698 C1100 698 1136 702 1136 712 C1136 722 1100 728 1060 728 C1020 728 984 722 984 712 Z"/>
+      <path fill="#8fa3ad" transform="translate(66 0)" d="M1002 628 C1004 672 1022 700 1060 704 C1098 700 1116 672 1118 628 C1100 640 1020 640 1002 628 Z"/>
+      <path fill="#8fa3ad" transform="translate(66 0)" d="M1005 646 C986 642 978 660 990 672 C996 678 1006 678 1013 674 L1010 664 C1000 668 992 662 996 656 C998 652 1004 652 1006 654 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".46"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#6b4a33" transform="translate(66 0)" d="M1010 629 C1016 622 1040 620 1060 620 C1080 620 1104 622 1110 629 C1100 635 1080 637 1060 637 C1040 637 1020 635 1010 629 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".18"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#2e2b27" transform="translate(66 0)" d="M1002 630 C1004 672 1022 700 1060 704 C1046 690 1034 670 1030 640 C1020 638 1010 636 1002 630 Z"/>
+    </g></g></g></g></g>
+  <!-- jar of brushes: green glaze; ochre and brown handles, blue-grey ferrules, inked tips -->
+  <g opacity=".44"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#7f9a7a" d="M1514 512 C1508 560 1510 600 1518 622 C1540 632 1580 632 1602 622 C1610 600 1612 560 1606 512 C1590 520 1530 520 1514 512 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".18"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#2e2b27" d="M1514 512 C1508 560 1510 600 1518 622 C1526 626 1536 628 1546 629 C1536 600 1534 560 1538 518 C1528 517 1520 515 1514 512 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".58"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#b08f5e" d="M1530 508 L1500 350 L1509 348 L1538 508 Z"/>
+      <path fill="#b08f5e" d="M1572 506 L1597 318 L1606 320 L1580 507 Z"/>
+      <path fill="#6b4a33" d="M1548 506 L1543 300 L1552 300 L1556 506 Z"/>
+      <path fill="#6b4a33" d="M1588 508 L1640 368 L1648 371 L1595 510 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".50"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#8fa3ad" d="M1500 350 L1496 330 L1505 328 L1509 348 Z"/>
+      <path fill="#8fa3ad" d="M1597 318 L1600 296 L1609 298 L1606 320 Z"/>
+      <path fill="#8fa3ad" d="M1640 368 L1646 352 L1654 355 L1648 371 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".70"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#2e2b27" d="M1496 330 C1490 314 1492 298 1498 290 C1506 298 1508 314 1505 328 Z"/>
+      <path fill="#2e2b27" d="M1600 296 C1600 280 1606 266 1614 262 C1618 274 1614 288 1609 298 Z"/>
+      <path fill="#2e2b27" d="M1646 352 C1648 338 1656 328 1664 326 C1664 338 1660 348 1654 355 Z"/>
+      <path fill="#2e2b27" d="M1542 282 L1546 270 L1551 282 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".50"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#efe6d2" d="M1543 300 L1542 282 L1551 282 L1552 300 Z"/>
+    </g></g></g></g></g>
+  <!-- two books stacked at the right edge: green cloth below, brown above; page edges pale -->
+  <g opacity=".42"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#7f9a7a" d="M1684 604 H1980 V686 H1684 Z M1684 704 H1980 V712 H1684 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".42"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#6b4a33" d="M1716 566 H1980 V634 H1716 Z M1716 648 H1980 V656 H1716 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".16"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#2e2b27" d="M1716 656 H1980 V668 H1716 Z"/>
+      <path fill="#2e2b27" d="M1684 604 H1700 V712 H1684 Z"/>
+      <path fill="#2e2b27" d="M1716 566 H1730 V656 H1716 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".22"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#b08f5e" d="M1690 686 H1980 V704 H1690 Z M1720 634 H1980 V648 H1720 Z"/>
+    </g></g></g></g></g>
+  <!-- pencil above the book: ochre body, pale wood cone, graphite point -->
+  <g opacity=".60"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#b08f5e" d="M606 618 L870 596 L871 606 L607 628 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".30"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#6b4a33" d="M607 624 L871 603 L871 606 L607 628 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".55"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#2e2b27" d="M900 600 L912 602 L900 605 Z"/>
+    </g></g></g></g></g>
+  <!-- watercolour tin: blue-grey enamel, eight pans in the book's own colours (no red pan) -->
+  <g opacity=".38"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#8fa3ad" d="M1148 880 H1414 Q1424 880 1424 890 V986 Q1424 996 1414 996 H1148 Q1138 996 1138 986 V890 Q1138 880 1148 880 Z M1140 996 L1142 1006 H1420 L1422 996 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".80"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#f5cf80" d="M1156 894 H1208 V930 H1156 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".66"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#b08f5e" d="M1220 894 H1272 V930 H1220 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".60"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#6b4a33" d="M1284 894 H1336 V930 H1284 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".62"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#7f9a7a" d="M1348 894 H1400 V930 H1348 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".66"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#8fa3ad" d="M1156 940 H1208 V976 H1156 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".42"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#2e2b27" d="M1220 940 H1272 V976 H1220 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".40"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#7f9a7a" d="M1284 940 H1336 V976 H1284 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".40"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#b08f5e" d="M1348 940 H1400 V976 H1348 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".50"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#efe6d2" d="M1166 902 C1182 898 1196 906 1192 918 C1180 924 1168 918 1166 902 Z"/>
+      <path fill="#efe6d2" d="M1230 902 C1246 898 1260 906 1256 918 C1244 924 1232 918 1230 902 Z"/>
+      <path fill="#efe6d2" d="M1294 902 C1310 898 1324 906 1320 918 C1308 924 1296 918 1294 902 Z"/>
+      <path fill="#efe6d2" d="M1358 902 C1374 898 1388 906 1384 918 C1372 924 1360 918 1358 902 Z"/>
+      <path fill="#efe6d2" d="M1166 948 C1182 944 1196 952 1192 964 C1180 970 1168 964 1166 948 Z"/>
+      <path fill="#efe6d2" d="M1230 948 C1246 944 1260 952 1256 964 C1244 970 1232 964 1230 948 Z"/>
+      <path fill="#efe6d2" d="M1294 948 C1310 944 1324 952 1320 964 C1308 970 1296 964 1294 948 Z"/>
+      <path fill="#efe6d2" d="M1358 948 C1374 944 1388 952 1384 964 C1372 970 1360 964 1358 948 Z"/>
+    </g></g></g></g></g>
+  <!-- the lid, used as a palette: pale enamel, a blue-grey rim, puddles of mixed wash -->
+  <g opacity=".24"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#8fa3ad" fill-rule="evenodd" d="M1448 872 H1700 Q1710 872 1710 882 V978 Q1710 988 1700 988 H1448 Q1438 988 1438 978 V882 Q1438 872 1448 872 Z M1452 884 H1696 V976 H1452 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".30"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#8fa3ad" d="M1470 900 C1490 890 1530 892 1546 904 C1560 918 1540 936 1510 936 C1480 936 1460 916 1470 900 Z"/>
+      <path fill="#b08f5e" d="M1580 898 C1610 890 1660 896 1670 912 C1676 928 1640 936 1610 932 C1584 928 1568 910 1580 898 Z"/>
+      <path fill="#7f9a7a" d="M1520 942 C1550 934 1600 940 1610 952 C1612 966 1570 970 1540 966 C1516 962 1506 950 1520 942 Z"/>
+    </g></g></g></g></g>
+  <!-- brush lying in front of the tin -->
+  <g opacity=".55"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#6b4a33" d="M1120 1118 L1420 1082 L1421 1090 L1121 1126 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".50"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#8fa3ad" d="M1420 1082 L1460 1078 L1462 1086 L1421 1090 Z"/>
+    </g></g></g></g></g>
+  <g opacity=".72"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#2e2b27" d="M1460 1078 C1476 1074 1496 1076 1506 1082 C1496 1088 1478 1090 1462 1086 Z"/>
+    </g></g></g></g></g>
+  <!-- lamplight catching the near edges: sill, cup rim, jar rim, books, tin -->
+  <g opacity=".30"><g filter="url(#wc)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(0.35)"><g filter="url(#wash)"><g transform="scale(2.857143)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <path fill="#f5cf80" d="M380 438 H582 V450 H380 Z"/>
+      <path fill="#f5cf80" d="M1146 640 C1166 660 1178 680 1170 696 C1182 680 1184 650 1182 632 Z"/>
+      <path fill="#f5cf80" d="M1584 518 C1596 540 1602 580 1598 618 C1606 590 1608 550 1604 514 Z"/>
+      <path fill="#f5cf80" d="M1716 566 H1800 V574 H1716 Z"/>
+      <path fill="#f5cf80" d="M1300 880 H1420 V888 H1300 Z"/>
+    </g></g></g></g></g>
+</g>  <!-- /nobook -->
+<g mask="url(#nobook)">
+  <!-- ===== INK ===== -->
+  <g filter="url(#inkbleed)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g filter="url(#rough)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <g opacity=".88">
+        <use href="#inkMain" class="ink m1"/>
+        <use href="#inkMain" class="ink m2"/>
+        <use href="#inkMain" class="ink m3"/>
+        <use href="#inkMain" class="ink m4"/>
+      </g>
+    </g>
+  </g>
+  <g filter="url(#inkbleed)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.5)"><g filter="url(#rough)"><g transform="scale(2)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <g opacity=".8">
+        <use href="#inkFine" class="ink t1"/>
+        <use href="#inkFine" class="ink t2"/>
+        <use href="#inkFine" class="ink t3"/>
+      </g>
+      <!-- tin pans, palette puddle edges, pencil cone -->
+      <g class="ink" stroke-width="1" opacity=".55">
+        <path d="M1156 894 h52 v36 h-52 Z M1220 894 h52 v36 h-52 Z M1284 894 h52 v36 h-52 Z M1348 894 h52 v36 h-52 Z M1156 940 h52 v36 h-52 Z M1220 940 h52 v36 h-52 Z M1284 940 h52 v36 h-52 Z M1348 940 h52 v36 h-52 Z"/>
+        <path d="M1452 884 H1696 V976 H1452 Z"/>
+        <path d="M1546 904 C1560 918 1540 936 1510 936 M1670 912 C1676 928 1640 936 1610 932"/>
+        <path d="M872 598 L888 600"/>
+      </g>
+    </g></g></g>
+  </g>
+
+  <!-- dry, pale ink: desk planks and grain, wall texture, hill line, curtain folds, steam -->
+  <g filter="url(#inkbleed)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+  <g filter="url(#rough)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g filter="url(#dry)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <g class="ink" stroke-width="1.9" opacity=".60">
+        <path pathLength="100" stroke-dasharray="31 8 22 12" d="M-10 690 C300 688 700 694 1100 690 C1400 687 1700 692 1930 689"/>
+        <path pathLength="100" stroke-dasharray="40 9 17 13" stroke-dashoffset="-14" d="M-10 866 C300 864 700 870 1100 866 C1400 862 1700 868 1930 865"/>
+        <path pathLength="100" stroke-dasharray="27 10 33 9" stroke-dashoffset="-6" d="M-10 1046 C300 1044 700 1050 1100 1046 C1400 1043 1700 1048 1930 1045"/>
+      </g>
+      <g class="ink" stroke-width="1.2" opacity=".34">
+        <path d="M1130 582 C1250 580 1300 584 1420 581 M1660 604 C1700 603 1760 606 1800 604 M1100 760 C1250 758 1400 762 1560 759 M1620 800 C1700 798 1800 802 1900 800"/>
+        <path d="M1080 930 C1100 929 1120 931 1130 930 M1740 930 C1800 928 1860 932 1920 930 M1500 1010 C1600 1008 1700 1012 1820 1009 M1580 1120 C1680 1118 1780 1122 1900 1119"/>
+        <path d="M1200 1160 C1300 1158 1400 1162 1500 1159 M1080 1000 C1100 999 1120 1001 1130 1000 M1720 720 C1780 718 1840 722 1900 719"/>
+      </g>
+      <g class="ink" stroke-width="1.3" opacity=".28">
+        <path d="M700 120 C760 118 820 122 880 119 M940 260 C1000 258 1060 262 1100 260 M1700 180 C1760 178 1820 182 1880 179 M1480 70 C1540 68 1600 72 1640 70 M760 420 C820 418 880 422 940 420"/>
+      </g>
+      <g class="ink" stroke-width="1.3" opacity=".34">
+        <path d="M-10 322 C60 304 160 292 260 302 C360 312 440 298 514 302"/>
+        <path d="M-10 374 C80 362 200 352 300 340 C360 332 400 324 440 322 C480 324 500 332 514 336"/>
+      </g>
+      <g class="ink" stroke-width="1.2" opacity=".40">
+        <path d="M584 0 C586 120 580 300 590 430 C592 460 594 480 596 500 M624 0 C628 120 620 300 630 430 C632 460 634 480 636 500 M606 60 C608 200 604 330 612 460"/>
+      </g>
+      <g class="ink" stroke-width="1.5" opacity=".62">
+        <path d="M818 270 C850 250 880 236 910 240 C928 242 940 250 950 258 M836 232 L836 210 L858 196 L880 210 L880 232 M830 212 L858 192 L886 212 M852 232 V218 H862 V232 M920 238 C918 222 920 210 924 200 M912 206 C916 196 932 194 936 206 C940 214 928 220 920 214"/>
+        <path d="M822 290 C860 288 900 291 944 288"/>
+      </g>
+      <g class="ink" stroke-width="1.1" opacity=".34">
+        <path transform="translate(66 0)" d="M1046 604 C1036 590 1050 576 1040 560 C1032 548 1044 536 1038 522 M1070 600 C1080 586 1066 572 1078 556 C1086 544 1074 532 1082 520"/>
+      </g>
+    </g>
+  </g>
+  </g>
+</g>  <!-- /nobook -->
+
+  <!-- the left page's pencil study of the lamp, pale and broken (inside the book, outside the portal) -->
+  <g filter="url(#inkbleed)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+    <g transform="scale(.5)"><g filter="url(#rough)"><g transform="scale(2)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+      <g filter="url(#dry)"><rect class="bb" x="0" y="0" width="1920" height="1200"/>
+        <g class="ink" stroke-width="1.4" opacity=".46">
+          <path d="M80 760 L80 812 C79 826 66 834 64 852 C62 868 70 884 78 892 M104 760 L104 812 C105 826 118 834 120 852 C122 868 114 884 106 892"/>
+          <path d="M76 894 H108 L110 908 H74 Z M70 912 C54 920 50 944 58 958 C70 964 114 964 126 958 C134 944 130 920 114 912"/>
+          <path d="M52 962 C44 966 46 972 60 974 C80 976 106 976 124 974 C138 972 140 966 132 962"/>
+          <path d="M92 840 C97 848 99 856 97 862 C95 866 89 866 87 862 C85 856 87 848 92 840"/>
+          <path d="M40 990 C70 988 110 992 150 989 M30 1010 C60 1008 90 1012 120 1010"/>
+          <path d="M60 860 L54 852 M124 860 L130 852 M92 820 L92 810" stroke-width=".9"/>
+        </g>
+      </g>
+    </g></g></g>
+  </g>
+</g>  <!-- /holes -->
+
+<!-- ===== paper on top: mottling + fibre ===== -->
+<rect x="0" y="0" width="1920" height="1200" filter="url(#mottle)" style="mix-blend-mode:multiply"/>
+<rect x="0" y="0" width="1920" height="1200" filter="url(#fiber)" style="mix-blend-mode:multiply"/>
+</svg>
