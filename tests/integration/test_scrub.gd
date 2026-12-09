@@ -8,6 +8,7 @@ var _nav: ZoomNavigator
 
 func before_each() -> void:
 	GameState.reset()
+	GameState.set_flag(GameFlags.ENDING_REACHED)
 	_nav = ZoomNavigator.new()
 	_nav.graph = load(GRAPH_PATH) as WorldGraph
 	_nav.transition_duration = 0.2
@@ -107,7 +108,7 @@ func test_scrub_out_spring_back_from_empty_stack() -> void:
 	await wait_for_signal(_nav.transition_finished, 3.0)
 	assert_eq(_nav.current_id(), &"f_a")
 	assert_eq(_nav.nav_depth(), 0, "spring-back must not push a stack entry")
-	GameState.set_flag(&"debug.secret_open", true)
+	GameState.set_flag(GameFlags.ENDING_REACHED, true)
 	assert_true(_nav.zoom_in(&"a_secret", true))
 	assert_true(_nav.zoom_out(true))
 	assert_eq(_nav.current_id(), &"f_a")
@@ -116,7 +117,7 @@ func test_scrub_out_spring_back_from_empty_stack() -> void:
 func test_scrub_in_spring_back_applies_flag_change() -> void:
 	assert_true(_nav.begin_scrub_in(&"a_to_b"))
 	_nav.scrub_by(0.3)
-	GameState.set_flag(&"debug.secret_open", true)
+	GameState.set_flag(GameFlags.ENDING_REACHED, true)
 	_nav.end_scrub()
 	await wait_for_signal(_nav.transition_finished, 3.0)
 	assert_eq(_nav.current_id(), &"f_a")

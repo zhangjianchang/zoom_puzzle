@@ -351,7 +351,7 @@ func _resolve(entry: Array) -> Array:
 
 func _default_outer(frame_id: StringName) -> Array:
 	var def := graph.get_frame(frame_id)
-	if def == null or def.outer == &"":
+	if def == null or def.outer == &"" or not GameState.has_all(def.outer_when):
 		return []
 	var outer_def := graph.get_frame(def.outer)
 	if outer_def == null:
@@ -387,7 +387,27 @@ func _ensure_outer(id: StringName, portal_id: StringName) -> bool:
 func _on_flag_changed(_key: StringName, _value: Variant) -> void:
 	# Mid-transition changes are picked up by the apply() at the end of the transition.
 	if _win.current != null and not _transitioning:
+		if _stack.size() == 0:
+			_sync_default_outer()
 		_win.apply([])
+
+
+## At an empty nav stack the outer is the current frame's default outer, which may depend on
+## flags. Swaps it when it changed; the new instance is created by the following apply/flush.
+func _sync_default_outer() -> void:
+	var entry := _default_outer(_win.current_id)
+	var old: Array = [] if _win.outer_id == &"" else [_win.outer_id, _win.outer_portal]
+	if entry == old:
+		return
+	if _win.outer != null:
+		var stale := _win.outer
+		_win.outer = null
+		LiveWindow.detach(_win.current)
+		_win.world.add_child(_win.current)
+		_win.current.transform = Transform2D.IDENTITY
+		LiveWindow.detach(stale)
+		stale.queue_free()
+	_win.set_outer(entry)
 
 
 func _clear_all() -> void:

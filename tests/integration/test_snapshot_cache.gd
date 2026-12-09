@@ -10,6 +10,7 @@ var _cache: SnapshotCache
 
 func before_each() -> void:
 	GameState.reset()
+	GameState.set_flag(GameFlags.ENDING_REACHED)
 	_cache = SnapshotCache.new()
 	_cache.graph = load(GRAPH_PATH) as WorldGraph
 	add_child_autofree(_cache)
@@ -92,10 +93,11 @@ func test_one_job_per_frame() -> void:
 
 
 func test_flag_invalidates() -> void:
+	GameState.set_flag(GameFlags.ENDING_REACHED, false)
 	_cache.request(&"f_a")
 	await _drain()
 	assert_eq(_cache.pending_jobs(), 0)
-	GameState.set_flag(&"debug.secret_open")
+	GameState.set_flag(GameFlags.ENDING_REACHED)
 	assert_gt(_cache.pending_jobs(), 0)
 
 

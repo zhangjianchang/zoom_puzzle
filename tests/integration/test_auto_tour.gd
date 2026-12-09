@@ -11,6 +11,8 @@ func before_each() -> void:
 	_nav.transition_duration = 0.02
 	add_child_autofree(_nav)
 	_nav.start(_nav.graph.start)
+	# The tour resets GameState; as in main.gd, closing the loop is what grants the outer.
+	_nav.loop_closed.connect(func() -> void: GameState.set_flag(GameFlags.ENDING_REACHED))
 	_tour = AutoTour.new()
 	_tour.nav = _nav
 	_tour.cycles = 1
@@ -54,7 +56,7 @@ func test_refused_step_aborts_with_empty_finished_and_no_hang() -> void:
 
 func test_refused_start_does_not_reset_game_state() -> void:
 	_nav.zoom_in(&"a_to_b", true)
-	GameState.set_flag(&"debug.secret_open", true)
+	GameState.set_flag(GameFlags.ENDING_REACHED, true)
 	await _tour.start()
-	assert_true(bool(GameState.get_flag(&"debug.secret_open")))
+	assert_true(bool(GameState.get_flag(GameFlags.ENDING_REACHED)))
 	assert_push_warning_count(1)

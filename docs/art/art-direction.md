@@ -30,7 +30,7 @@
 
 - 画面里**只有和推理、交互有关的东西**才用暖红，其他一律不用这个红；光用暖黄，不用红。
 - 每个画面只有一处暖红：
-  - f_a：遮住隐藏入口的布上垂下的红流苏，画在遮盖图 `f_a_cover_a_secret.png` 里（入口打开后随布一起消失）；
+  - f_a：遮住隐藏入口的布上垂下的红流苏，画在遮盖图 `f_a_cover_a_secret.png` 里（入口由 `game.ending.reached` 控制，打开后随布一起消失）；
   - f_b：窗台（窗下沿外）上的红鸟，画在前景层；
   - f_c：速写本上沿垂出的书签丝带，画在入口上方的前景层。
 - f_a 的 back、front 里没有任何接近线索红的像素（与 `#c8452f` 的 RGB 距离都大于 0.26）；f_b 的 back 也一样（最近 0.33），f_c 的 back 也一样（最近 0.32）。
@@ -113,7 +113,7 @@ f_a 的实际画法备注：
 2. **保留**旁边的 `.import` 文件，不要删——导入参数（Basis、mipmap）就存在里面。
 3. 跑测试：`GODOT=<Godot 路径> bash tools/ci/run_tests.sh`。`test_frame_art.gd` 不过，说明尺寸、入口透明、红色位置或导入参数有问题。
 4. 进编辑器按 F5，滚轮缩放走一圈：看入口边缘有没有接缝、跳变，红色是不是只在第 3 节那三处。
-5. 截图存档：每次只传一个画面 id，分三次跑：`Godot --path . -s tools/capture_art.gd -- f_a`，再 `-- f_b`、`-- f_c`（要真实窗口，不能 `--headless`；一次传多个 id 曾在第一个画面后卡住）。隐藏入口打开后的 f_a：`-- f_a --secret`，输出 `f_a_secret_open.png`。输出都在 `docs/art/captures/`。
+5. 截图存档：每次只传一个画面 id，分三次跑：`Godot --path . -s tools/capture_art.gd -- f_a`，再 `-- f_b`、`-- f_c`（要真实窗口，不能 `--headless`；一次传多个 id 曾在第一个画面后卡住）。隐藏入口打开后的 f_a（先设 `game.ending.reached`）：`-- f_a --secret`，输出 `f_a_secret_open.png`。输出都在 `docs/art/captures/`。
 
 ## 9. 用代码重新渲染
 

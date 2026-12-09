@@ -2,7 +2,7 @@ extends SceneTree
 ## Art captures (needs a real window, not --headless):
 ##   Godot --path . -s tools/capture_art.gd -- <frame_id> [--secret]
 ## One frame id per invocation (several ids in one run have hung after the first frame).
-## --secret: set debug.secret_open first and save only <id>_secret_open.png (no portal scrubs).
+## --secret: set game.ending.reached first and save only <id>_secret_open.png (no portal scrubs).
 ## For each frame id: start there, let snapshots settle, save docs/art/captures/<id>.png (zoom 1,
 ## hidden portals show their cover); then for each visible portal scrub halfway in and save
 ## <id>_to_<target short>_mid.png (f_a -> f_b gives f_a_to_b_mid.png), and scrub back out.
@@ -47,7 +47,7 @@ func _run() -> void:
 			_fail("unknown frame '%s'" % id)
 			return
 		if secret:
-			game_state.call(&"set_flag", &"debug.secret_open", true)
+			game_state.call(&"set_flag", &"game.ending.reached", true)
 		nav.start(id)
 		await _settle(cache)
 		if secret:

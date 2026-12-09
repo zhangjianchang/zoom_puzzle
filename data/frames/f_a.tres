@@ -16,7 +16,7 @@ script = ExtResource("1_nbl3t")
 id = &"a_secret"
 rect = Rect2(120, 120, 480, 300)
 target = &"f_c"
-visible_when = Array[StringName]([&"debug.secret_open"])
+visible_when = Array[StringName]([&"game.ending.reached"])
 cover = ExtResource("4_cover")
 
 [resource]
@@ -24,5 +24,6 @@ script = ExtResource("3_ji2iy")
 id = &"f_a"
 scene = ExtResource("2_toma4")
 outer = &"f_c"
+outer_when = Array[StringName]([&"game.ending.reached"])
 portals = Array[ExtResource("1_nbl3t")]([SubResource("Resource_f0q6m"), SubResource("Resource_nxub0")])
 name_key = "frame.f_a"

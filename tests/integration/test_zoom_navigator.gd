@@ -8,6 +8,7 @@ var _nav: ZoomNavigator
 
 func before_each() -> void:
 	GameState.reset()
+	GameState.set_flag(GameFlags.ENDING_REACHED)
 	_nav = _make_nav(load(GRAPH_PATH) as WorldGraph)
 
 
@@ -108,26 +109,28 @@ func test_input_ignored_while_transitioning() -> void:
 
 
 func test_portal_visibility_reacts_to_flag() -> void:
+	GameState.set_flag(GameFlags.ENDING_REACHED, false)  # a_secret is hidden until the ending
 	_nav.start(&"f_a")
 	var secret: ZoomPortal = _nav.current_frame().get_portal(&"a_secret")
 	assert_eq(secret.content_kind(), &"cover")
-	GameState.set_flag(&"debug.secret_open")
+	GameState.set_flag(GameFlags.ENDING_REACHED)
 	assert_eq(secret.content_kind(), &"snapshot")
 
 
 func test_portal_at_screen() -> void:
+	GameState.set_flag(GameFlags.ENDING_REACHED, false)  # a_secret is hidden until the ending
 	_nav.start(&"f_a")
 	await wait_process_frames(1)
 	var to_screen: Transform2D = _nav.get_viewport().get_canvas_transform()
 	assert_eq(_nav.portal_at_screen(to_screen * Vector2(960, 600)), &"a_to_b")
 	assert_eq(_nav.portal_at_screen(to_screen * Vector2(300, 250)), &"")
 	assert_eq(_nav.portal_at_screen(to_screen * Vector2(1800, 1100)), &"")
-	GameState.set_flag(&"debug.secret_open")
+	GameState.set_flag(GameFlags.ENDING_REACHED)
 	assert_eq(_nav.portal_at_screen(to_screen * Vector2(300, 250)), &"a_secret")
 
 
 func test_non_instant_instantiates_after_transition() -> void:
-	GameState.set_flag(&"debug.secret_open")
+	GameState.set_flag(GameFlags.ENDING_REACHED)
 	_nav.start(&"f_a")
 	assert_true(_nav.zoom_in(&"a_secret", true))
 	assert_eq(_nav.current_id(), &"f_c")
@@ -181,6 +184,7 @@ func test_stress_200_cycles() -> void:
 
 
 func test_zoom_in_rejects_hidden_portal() -> void:
+	GameState.set_flag(GameFlags.ENDING_REACHED, false)  # a_secret is hidden until the ending
 	_nav.start(&"f_a")
 	assert_false(_nav.zoom_in(&"a_secret", true))
 	assert_false(_nav.zoom_in(&"no_such_portal", true))

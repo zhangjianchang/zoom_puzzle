@@ -1,7 +1,8 @@
 extends Node2D
 ## M0 entry scene: mouse zoom controls over the ZoomNavigator, plus debug keys.
 
-const SECRET_FLAG := &"debug.secret_open"
+## F3 toggles the ending flag (debug): reveals a_secret and enables the study's outer.
+const SECRET_FLAG := GameFlags.ENDING_REACHED
 const WHEEL_STEP := 0.08
 const WHEEL_IDLE_SEC := 0.15
 
@@ -96,4 +97,5 @@ func _on_transition_finished(_current: StringName) -> void:
 
 
 func _on_loop_closed() -> void:
+	GameState.set_flag(GameFlags.ENDING_REACHED)
 	PlatformService.unlock_achievement(&"ACH_M0_LOOP")

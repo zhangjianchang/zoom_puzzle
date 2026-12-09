@@ -4,7 +4,7 @@ extends GutTest
 ## the stale inner frames nor reveal hidden portals. Includes a seeded randomized stress.
 
 const GRAPH_PATH := "res://data/world_graph.tres"
-const SECRET := &"debug.secret_open"
+const SECRET := GameFlags.ENDING_REACHED
 const MAX_LIVE := 5
 const MAX_STACK := 32
 const STRESS_SEEDS: Array[int] = [11, 12, 2]
@@ -17,6 +17,7 @@ var _rng := RandomNumberGenerator.new()
 
 func before_each() -> void:
 	GameState.reset()
+	GameState.set_flag(GameFlags.ENDING_REACHED)
 	_cache = SnapshotCache.new()
 	_cache.graph = load(GRAPH_PATH) as WorldGraph
 	add_child_autofree(_cache)
@@ -83,6 +84,7 @@ func test_zoom_out_during_snapshot_refresh_keeps_stale_frames() -> void:
 
 
 func test_hidden_portal_stays_covered_after_zoom_out_refresh() -> void:
+	GameState.set_flag(GameFlags.ENDING_REACHED, false)  # a_secret is hidden until the ending
 	_nav.start(&"f_a")
 	assert_true(_nav.zoom_in(&"a_to_b", true))
 	await wait_process_frames(2)
@@ -162,12 +164,16 @@ func _check(tag: String) -> int:
 	return bad
 
 
-## Hidden portals (visible_when unmet) of every live frame in the tree must show their cover.
+## Hidden portals (visible_when unmet) of every live frame in the tree must show their cover,
+## except the outer's holder of the current frame: the player is already inside it, and the
+## ending flag (which reveals a_secret) can be cleared while there.
 func _uncovered_hidden_portals(tag: String) -> int:
 	var bad := 0
 	for f: Frame in _tree_frames(_nav):
 		for p: PortalDef in _cache.graph.get_frame(f.frame_id).portals:
 			var node := f.get_portal(p.id)
+			if f == _win().outer and p.id == _win().outer_portal:
+				continue
 			if node != null and not LiveWindow.is_visible(p) and node.content_kind() != &"cover":
 				gut.p("%s: hidden %s.%s shows %s" % [tag, f.frame_id, p.id, node.content_kind()])
 				bad += 1
