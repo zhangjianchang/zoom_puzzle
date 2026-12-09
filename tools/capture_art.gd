@@ -1,6 +1,8 @@
 extends SceneTree
 ## Art captures (needs a real window, not --headless):
-##   Godot --path . -s tools/capture_art.gd -- f_a [f_b ...]
+##   Godot --path . -s tools/capture_art.gd -- <frame_id> [--secret]
+## One frame id per invocation (several ids in one run have hung after the first frame).
+## --secret: set debug.secret_open first and save only <id>_secret_open.png (no portal scrubs).
 ## For each frame id: start there, let snapshots settle, save docs/art/captures/<id>.png (zoom 1,
 ## hidden portals show their cover); then for each visible portal scrub halfway in and save
 ## <id>_to_<target short>_mid.png (f_a -> f_b gives f_a_to_b_mid.png), and scrub back out.
@@ -11,6 +13,7 @@ const OUT_DIR := "res://docs/art/captures"
 const WINDOW_SIZE := Vector2i(1920, 1080)
 const SETTLE_TIMEOUT_FRAMES := 600
 const MID := 0.5
+const TRANSITION_TIMEOUT_FRAMES := 600
 
 
 func _initialize() -> void:
@@ -19,8 +22,12 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var ids: Array[StringName] = []
+	var secret := false
 	for a: String in OS.get_cmdline_user_args():
-		ids.append(StringName(a))
+		if a == "--secret":
+			secret = true
+		else:
+			ids.append(StringName(a))
 	if ids.is_empty():
 		_fail("usage: Godot --path . -s tools/capture_art.gd -- <frame_id>...")
 		return
@@ -39,8 +46,13 @@ func _run() -> void:
 		if fd == null:
 			_fail("unknown frame '%s'" % id)
 			return
+		if secret:
+			game_state.call(&"set_flag", &"debug.secret_open", true)
 		nav.start(id)
 		await _settle(cache)
+		if secret:
+			await _grab("%s_secret_open.png" % id)
+			continue
 		await _grab("%s.png" % id)
 		for p: Resource in fd.get(&"portals"):
 			if not game_state.call(&"has_all", p.get(&"visible_when")):
@@ -52,8 +64,13 @@ func _run() -> void:
 			await _grab("%s_to_%s_mid.png" % [id, String(p.get(&"target")).trim_prefix("f_")])
 			nav.scrub_by(-MID)
 			nav.end_scrub()
+			var waited := 0
 			while nav.is_transitioning():
+				if waited >= TRANSITION_TIMEOUT_FRAMES:
+					_fail("transition did not finish after %s scrub" % p.get(&"id"))
+					return
 				await process_frame
+				waited += 1
 			await _settle(cache)
 	quit(0)
 
