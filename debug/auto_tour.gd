@@ -1,7 +1,8 @@
 class_name AutoTour
 extends Node
-## F4 automated zoom tour. Drives the navigator API by portal id: per cycle zoom_in x3 around the
-## graybox loop, then zoom_out x3. Records per-transition frame-time stats and writes them to CSV.
+## F4 automated zoom tour. Drives the navigator API by portal id: per cycle one zoom_in per portal in
+## `loop_portals` around the graybox loop, then one zoom_out per entry. Records per-transition
+## frame-time stats and writes them to CSV.
 
 signal finished(csv_path: String)
 
@@ -11,7 +12,7 @@ const HEADER := "cycle,kind,from,to,frames,max_ms,p99_ms,avg_ms"
 @export var cycles: int = 20
 @export var write_csv: bool = true
 ## Zoom-in portal ids for one cycle (followed by one zoom_out per entry).
-var loop_portals: Array[StringName] = [&"a_to_b", &"b_to_c", &"c_to_a"]
+var loop_portals: Array[StringName] = [&"a_to_b", &"town_to_b", &"b_to_c", &"c_to_a"]
 
 ## One Dictionary per transition: cycle, kind, from, to, frames, max, p99, avg.
 var rows: Array[Dictionary] = []

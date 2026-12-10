@@ -1,5 +1,7 @@
 extends SceneTree
 ## Regenerates frames/*/frame.tscn, data/frames/*.tres and data/world_graph.tres.
+## Only covers the three original graybox frames f_a/f_b/f_c; newer frames (f_town, f_mill, ...)
+## are hand-written scenes.
 ## Run: Godot --headless --path . -s tools/gen_graybox.gd
 
 const FRAMES := {

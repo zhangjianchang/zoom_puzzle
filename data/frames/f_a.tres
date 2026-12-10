@@ -9,7 +9,7 @@
 script = ExtResource("1_nbl3t")
 id = &"a_to_b"
 rect = Rect2(640, 400, 640, 400)
-target = &"f_b"
+target = &"f_town"
 
 [sub_resource type="Resource" id="Resource_nxub0"]
 script = ExtResource("1_nbl3t")

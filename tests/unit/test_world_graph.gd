@@ -89,7 +89,7 @@ func test_shipped_graph_valid() -> void:
 
 func test_scene_portals_match_defs() -> void:
 	var g := load("res://data/world_graph.tres") as WorldGraph
-	assert_eq(g.frames.size(), 3)
+	assert_eq(g.frames.size(), 6)
 	for fd: FrameDef in g.frames:
 		assert_not_null(fd.scene, "scene for %s" % fd.id)
 		var frame := fd.scene.instantiate() as Frame
@@ -112,3 +112,14 @@ func test_ring_fixture_valid_and_is_the_three_frame_ring() -> void:
 	assert_eq(g.get_portal(&"f_c", &"c_to_a").target, &"f_a")
 	assert_eq(g.get_frame(&"f_a").outer_when, [GameFlags.ENDING_REACHED] as Array[StringName])
 	assert_eq(g.get_portal(&"f_a", &"a_secret").visible_when, [GameFlags.ENDING_REACHED] as Array[StringName])
+
+
+func test_shipped_graph_routes_study_through_town() -> void:
+	var g := load("res://data/world_graph.tres") as WorldGraph
+	assert_eq(g.get_portal(&"f_a", &"a_to_b").target, &"f_town")
+	assert_eq(g.get_frame(&"f_town").outer, &"f_a")
+	assert_eq(g.get_portal(&"f_town", &"town_to_mill").target, &"f_mill")
+	assert_eq(g.get_portal(&"f_town", &"town_to_b").target, &"f_b")
+	assert_eq(g.get_frame(&"f_b").outer, &"f_town")
+	assert_eq(g.get_portal(&"f_mill", &"mill_to_sluice").target, &"f_sluice")
+	assert_eq(g.get_frame(&"f_sluice").outer, &"f_mill")

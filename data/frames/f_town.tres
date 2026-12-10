@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FrameDef" format=3]
+
+[ext_resource type="Script" path="res://zoom/portal_def.gd" id="1_pd"]
+[ext_resource type="PackedScene" path="res://frames/f_town/frame.tscn" id="2_scene"]
+[ext_resource type="Script" path="res://zoom/frame_def.gd" id="3_fd"]
+
+[sub_resource type="Resource" id="Resource_p0"]
+script = ExtResource("1_pd")
+id = &"town_to_mill"
+rect = Rect2(240, 640, 640, 400)
+target = &"f_mill"
+
+[sub_resource type="Resource" id="Resource_p1"]
+script = ExtResource("1_pd")
+id = &"town_to_b"
+rect = Rect2(1120, 200, 560, 350)
+target = &"f_b"
+
+[resource]
+script = ExtResource("3_fd")
+id = &"f_town"
+scene = ExtResource("2_scene")
+outer = &"f_a"
+portals = Array[ExtResource("1_pd")]([SubResource("Resource_p0"), SubResource("Resource_p1")])
+name_key = "frame.f_town"

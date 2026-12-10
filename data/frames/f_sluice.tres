@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FrameDef" format=3]
+
+[ext_resource type="Script" path="res://zoom/portal_def.gd" id="1_pd"]
+[ext_resource type="PackedScene" path="res://frames/f_sluice/frame.tscn" id="2_scene"]
+[ext_resource type="Script" path="res://zoom/frame_def.gd" id="3_fd"]
+
+[resource]
+script = ExtResource("3_fd")
+id = &"f_sluice"
+scene = ExtResource("2_scene")
+outer = &"f_mill"
+name_key = "frame.f_sluice"

@@ -14,6 +14,6 @@ target = &"f_c"
 script = ExtResource("3_0548w")
 id = &"f_b"
 scene = ExtResource("2_l3ubv")
-outer = &"f_a"
+outer = &"f_town"
 portals = Array[ExtResource("1_dr0o0")]([SubResource("Resource_yoxw2")])
 name_key = "frame.f_b"
