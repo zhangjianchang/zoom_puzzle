@@ -101,3 +101,14 @@ func test_scene_portals_match_defs() -> void:
 			assert_not_null(zp, "portal %s in %s" % [pd.id, fd.id])
 			if zp != null:
 				assert_eq(zp.rect, pd.rect)
+
+
+func test_ring_fixture_valid_and_is_the_three_frame_ring() -> void:
+	var g := load("res://tests/fixtures/ring_graph.tres") as WorldGraph
+	assert_eq(g.validate(), PackedStringArray())
+	assert_eq(g.start, &"f_a")
+	assert_eq(g.get_portal(&"f_a", &"a_to_b").target, &"f_b")
+	assert_eq(g.get_portal(&"f_b", &"b_to_c").target, &"f_c")
+	assert_eq(g.get_portal(&"f_c", &"c_to_a").target, &"f_a")
+	assert_eq(g.get_frame(&"f_a").outer_when, [GameFlags.ENDING_REACHED] as Array[StringName])
+	assert_eq(g.get_portal(&"f_a", &"a_secret").visible_when, [GameFlags.ENDING_REACHED] as Array[StringName])

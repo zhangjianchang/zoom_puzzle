@@ -1,6 +1,6 @@
 extends GutTest
 
-const GRAPH_PATH := "res://data/world_graph.tres"
+const GRAPH_PATH := "res://tests/fixtures/ring_graph.tres"
 const EPS := 1e-4
 
 var _nav: ZoomNavigator

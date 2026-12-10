@@ -7,7 +7,7 @@ var _tour: AutoTour
 func before_each() -> void:
 	GameState.reset()
 	_nav = ZoomNavigator.new()
-	_nav.graph = load("res://data/world_graph.tres") as WorldGraph
+	_nav.graph = load("res://tests/fixtures/ring_graph.tres") as WorldGraph
 	_nav.transition_duration = 0.02
 	add_child_autofree(_nav)
 	_nav.start(_nav.graph.start)
@@ -15,6 +15,7 @@ func before_each() -> void:
 	_nav.loop_closed.connect(func() -> void: GameState.set_flag(GameFlags.ENDING_REACHED))
 	_tour = AutoTour.new()
 	_tour.nav = _nav
+	_tour.loop_portals = [&"a_to_b", &"b_to_c", &"c_to_a"] as Array[StringName]
 	_tour.cycles = 1
 	_tour.write_csv = false
 	add_child_autofree(_tour)

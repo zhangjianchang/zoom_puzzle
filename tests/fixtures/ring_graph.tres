@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="WorldGraph" format=3]
+
+[ext_resource type="Script" path="res://zoom/portal_def.gd" id="1_portal"]
+[ext_resource type="Script" path="res://zoom/frame_def.gd" id="2_frame"]
+[ext_resource type="Script" path="res://zoom/world_graph.gd" id="3_graph"]
+[ext_resource type="PackedScene" path="res://frames/f_a/frame.tscn" id="4_scene_a"]
+[ext_resource type="PackedScene" path="res://frames/f_b/frame.tscn" id="5_scene_b"]
+[ext_resource type="PackedScene" path="res://frames/f_c/frame.tscn" id="6_scene_c"]
+[ext_resource type="Texture2D" uid="uid://dqnc478imw0pu" path="res://frames/f_a/art/f_a_cover_a_secret.png" id="7_cover"]
+
+[sub_resource type="Resource" id="Portal_a_to_b"]
+script = ExtResource("1_portal")
+id = &"a_to_b"
+rect = Rect2(640, 400, 640, 400)
+target = &"f_b"
+
+[sub_resource type="Resource" id="Portal_a_secret"]
+script = ExtResource("1_portal")
+id = &"a_secret"
+rect = Rect2(120, 120, 480, 300)
+target = &"f_c"
+visible_when = Array[StringName]([&"game.ending.reached"])
+cover = ExtResource("7_cover")
+
+[sub_resource type="Resource" id="Portal_b_to_c"]
+script = ExtResource("1_portal")
+id = &"b_to_c"
+rect = Rect2(1100, 300, 480, 300)
+target = &"f_c"
+
+[sub_resource type="Resource" id="Portal_c_to_a"]
+script = ExtResource("1_portal")
+id = &"c_to_a"
+rect = Rect2(200, 700, 800, 500)
+target = &"f_a"
+
+[sub_resource type="Resource" id="Frame_a"]
+script = ExtResource("2_frame")
+id = &"f_a"
+scene = ExtResource("4_scene_a")
+outer = &"f_c"
+outer_when = Array[StringName]([&"game.ending.reached"])
+portals = Array[ExtResource("1_portal")]([SubResource("Portal_a_to_b"), SubResource("Portal_a_secret")])
+name_key = "frame.f_a"
+
+[sub_resource type="Resource" id="Frame_b"]
+script = ExtResource("2_frame")
+id = &"f_b"
+scene = ExtResource("5_scene_b")
+outer = &"f_a"
+portals = Array[ExtResource("1_portal")]([SubResource("Portal_b_to_c")])
+name_key = "frame.f_b"
+
+[sub_resource type="Resource" id="Frame_c"]
+script = ExtResource("2_frame")
+id = &"f_c"
+scene = ExtResource("6_scene_c")
+outer = &"f_b"
+portals = Array[ExtResource("1_portal")]([SubResource("Portal_c_to_a")])
+name_key = "frame.f_c"
+
+[resource]
+script = ExtResource("3_graph")
+start = &"f_a"
+frames = Array[ExtResource("2_frame")]([SubResource("Frame_a"), SubResource("Frame_b"), SubResource("Frame_c")])

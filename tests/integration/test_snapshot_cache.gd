@@ -2,7 +2,7 @@ extends GutTest
 ## Headless runs use the dummy renderer: these tests cover structure and scheduling only.
 ## Pixel output is verified on the GPU by tools/capture_m0.gd (docs/m0/snapshot.png).
 
-const GRAPH_PATH := "res://data/world_graph.tres"
+const GRAPH_PATH := "res://tests/fixtures/ring_graph.tres"
 const MAX_DRAIN_FRAMES := 200
 
 var _cache: SnapshotCache

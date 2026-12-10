@@ -3,7 +3,7 @@ extends GutTest
 ## asynchronously (C1 in the final review): a refresh landing mid zoom-out must neither free
 ## the stale inner frames nor reveal hidden portals. Includes a seeded randomized stress.
 
-const GRAPH_PATH := "res://data/world_graph.tres"
+const GRAPH_PATH := "res://tests/fixtures/ring_graph.tres"
 const SECRET := GameFlags.ENDING_REACHED
 const MAX_LIVE := 5
 const MAX_STACK := 32
