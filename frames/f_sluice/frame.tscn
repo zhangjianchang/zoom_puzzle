@@ -4,6 +4,8 @@
 [ext_resource type="Script" path="res://zoom/graybox_art.gd" id="2_back"]
 [ext_resource type="Script" path="res://zoom/graybox_frame_ring.gd" id="3_front"]
 [ext_resource type="Script" path="res://zoom/zoom_portal.gd" id="4_portal"]
+[ext_resource type="Script" path="res://frames/f_sluice/sluice_lever.gd" id="5_lever"]
+[ext_resource type="Script" path="res://components/draggable.gd" id="6_drag"]
 
 [node name="Frame" type="Node2D"]
 script = ExtResource("1_frame")
@@ -22,5 +24,73 @@ script = ExtResource("3_front")
 rects = Array[Rect2]([])
 
 [node name="Interactables" type="Node2D" parent="."]
+
+[node name="Lever" type="Node2D" parent="Interactables"]
+position = Vector2(820, 640)
+script = ExtResource("5_lever")
+stones = Array[NodePath]([NodePath("Stone1"), NodePath("Stone2"), NodePath("Stone3")])
+
+[node name="Stone1" type="Node2D" parent="Interactables/Lever"]
+script = ExtResource("6_drag")
+snap_points = PackedVector2Array(-150, -140, -300, -140, -450, -140, -600, -140)
+state_flag = &"sawmill.sluice.stone1"
+initial_index = 0
+group = &"sluice"
+
+[node name="Body" type="Polygon2D" parent="Interactables/Lever/Stone1"]
+color = Color(0.55, 0.55, 0.53, 1)
+polygon = PackedVector2Array(-26, -12, 26, -12, 26, 40, -26, 40)
+
+[node name="Notch1" type="Line2D" parent="Interactables/Lever/Stone1"]
+points = PackedVector2Array(0, 2, 0, 26)
+width = 4.0
+default_color = Color(0.15, 0.13, 0.12, 1)
+
+[node name="Stone2" type="Node2D" parent="Interactables/Lever"]
+script = ExtResource("6_drag")
+snap_points = PackedVector2Array(-150, -140, -300, -140, -450, -140, -600, -140)
+state_flag = &"sawmill.sluice.stone2"
+initial_index = 1
+group = &"sluice"
+
+[node name="Body" type="Polygon2D" parent="Interactables/Lever/Stone2"]
+color = Color(0.55, 0.55, 0.53, 1)
+polygon = PackedVector2Array(-36, -32, 36, -32, 36, 40, -36, 40)
+
+[node name="Notch1" type="Line2D" parent="Interactables/Lever/Stone2"]
+points = PackedVector2Array(-6, 2, -6, 26)
+width = 4.0
+default_color = Color(0.15, 0.13, 0.12, 1)
+
+[node name="Notch2" type="Line2D" parent="Interactables/Lever/Stone2"]
+points = PackedVector2Array(6, 2, 6, 26)
+width = 4.0
+default_color = Color(0.15, 0.13, 0.12, 1)
+
+[node name="Stone3" type="Node2D" parent="Interactables/Lever"]
+script = ExtResource("6_drag")
+snap_points = PackedVector2Array(-150, -140, -300, -140, -450, -140, -600, -140)
+state_flag = &"sawmill.sluice.stone3"
+initial_index = 2
+group = &"sluice"
+
+[node name="Body" type="Polygon2D" parent="Interactables/Lever/Stone3"]
+color = Color(0.55, 0.55, 0.53, 1)
+polygon = PackedVector2Array(-46, -52, 46, -52, 46, 40, -46, 40)
+
+[node name="Notch1" type="Line2D" parent="Interactables/Lever/Stone3"]
+points = PackedVector2Array(-12, 2, -12, 26)
+width = 4.0
+default_color = Color(0.15, 0.13, 0.12, 1)
+
+[node name="Notch2" type="Line2D" parent="Interactables/Lever/Stone3"]
+points = PackedVector2Array(0, 2, 0, 26)
+width = 4.0
+default_color = Color(0.15, 0.13, 0.12, 1)
+
+[node name="Notch3" type="Line2D" parent="Interactables/Lever/Stone3"]
+points = PackedVector2Array(12, 2, 12, 26)
+width = 4.0
+default_color = Color(0.15, 0.13, 0.12, 1)
 
 [node name="Portals" type="Node2D" parent="."]

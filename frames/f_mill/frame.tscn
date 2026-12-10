@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://zoom/graybox_art.gd" id="2_back"]
 [ext_resource type="Script" path="res://zoom/graybox_frame_ring.gd" id="3_front"]
 [ext_resource type="Script" path="res://zoom/zoom_portal.gd" id="4_portal"]
+[ext_resource type="Script" path="res://components/flag_visible.gd" id="5_flag_visible"]
 
 [node name="Frame" type="Node2D"]
 script = ExtResource("1_frame")
@@ -22,6 +23,14 @@ script = ExtResource("3_front")
 rects = Array[Rect2]([Rect2(80, 120, 480, 300)])
 
 [node name="Interactables" type="Node2D" parent="."]
+
+[node name="ChannelWater" type="Node2D" parent="Interactables"]
+script = ExtResource("5_flag_visible")
+visible_when = Array[StringName]([&"sawmill.sluice.solved"])
+
+[node name="Surface" type="Polygon2D" parent="Interactables/ChannelWater"]
+color = Color(0.25, 0.5, 0.85, 0.9)
+polygon = PackedVector2Array(660, 520, 1420, 760, 1420, 850, 660, 610)
 
 [node name="Portals" type="Node2D" parent="."]
 

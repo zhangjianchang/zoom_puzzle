@@ -1,8 +1,10 @@
 extends SceneTree
 ## Art captures (needs a real window, not --headless):
-##   Godot --path . -s tools/capture_art.gd -- <frame_id> [--secret]
+##   Godot --path . -s tools/capture_art.gd -- <frame_id> [--secret] [--set=<key>=<value>]...
 ## One frame id per invocation (several ids in one run have hung after the first frame).
 ## --secret: set game.ending.reached first and save only <id>_secret_open.png (no portal scrubs).
+## --set=<key>=<value> (repeatable): write a GameState flag before starting at the frame;
+## <value> is `true` or an integer (e.g. --set=sawmill.sluice.stone1=3).
 ## For each frame id: start there, let snapshots settle, save docs/art/captures/<id>.png (zoom 1,
 ## hidden portals show their cover); then for each visible portal scrub halfway in and save
 ## <id>_to_<target short>_mid.png (f_a -> f_b gives f_a_to_b_mid.png), and scrub back out.
@@ -23,9 +25,16 @@ func _initialize() -> void:
 func _run() -> void:
 	var ids: Array[StringName] = []
 	var secret := false
+	var flags: Dictionary[StringName, Variant] = {}
 	for a: String in OS.get_cmdline_user_args():
 		if a == "--secret":
 			secret = true
+		elif a.begins_with("--set="):
+			var kv := a.trim_prefix("--set=").split("=")
+			if kv.size() != 2 or kv[0].is_empty() or not (kv[1] == "true" or kv[1].is_valid_int()):
+				_fail("bad %s: expected --set=<key>=<true|integer>" % a)
+				return
+			flags[StringName(kv[0])] = true if kv[1] == "true" else kv[1].to_int()
 		else:
 			ids.append(StringName(a))
 	if ids.is_empty():
@@ -48,6 +57,8 @@ func _run() -> void:
 			return
 		if secret:
 			game_state.call(&"set_flag", &"game.ending.reached", true)
+		for key: StringName in flags:
+			game_state.call(&"set_flag", key, flags[key])
 		nav.start(id)
 		await _settle(cache)
 		if secret:
