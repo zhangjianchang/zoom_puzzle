@@ -16,7 +16,7 @@ const TARGET := 12
 const UNIT := 150.0
 const TILT_PER_TORQUE := deg_to_rad(2.5)
 const MAX_TILT := deg_to_rad(15.0)
-const BEAM_LEFT := -680.0
+const BEAM_LEFT := -600.0
 const BEAM_RIGHT := 600.0
 ## Cradle floor below a slot's snap point (stone bodies rest their bottom edge there).
 const CRADLE_DROP := 40.0
@@ -29,9 +29,13 @@ const GATE_H := 260.0
 const GATE_LIFT := 150.0
 const UPSTREAM_LEFT := 500.0
 const UPSTREAM_Y := 200.0
+## Open trough through the downstream wall at intake height; water runs in once it reaches it.
+const INTAKE_W := 80.0
+const INTAKE_H := 34.0
 
 const INK := Color(0.15, 0.13, 0.12)
 const WOOD := Color(0.5, 0.36, 0.22)
+const WOOD_LIGHT := Color(0.78, 0.64, 0.45)
 const STONE := Color(0.55, 0.55, 0.53)
 const WATER := Color(0.25, 0.5, 0.85, 0.85)
 const BANK := Color(0.42, 0.38, 0.32)
@@ -112,9 +116,19 @@ func _draw_ground() -> void:
 	draw_colored_polygon(PackedVector2Array([Vector2(0, 0), Vector2(-60, 130), Vector2(60, 130)]), WOOD.darkened(0.35))
 
 
+## The beam is a ruler: alternating one-unit bands out from the pivot on both sides, so the
+## player can count how far each slot and the counterweight sit from the pivot.
 func _draw_beam(tilt: float) -> void:
 	draw_set_transform(Vector2.ZERO, tilt)
 	draw_rect(Rect2(BEAM_LEFT, -10.0, BEAM_RIGHT - BEAM_LEFT, 20.0), WOOD)
+	for k: int in range(-SLOT_DISTANCES.size(), SLOT_DISTANCES.size()):
+		var from := maxf(k * UNIT, BEAM_LEFT)
+		var to := minf((k + 1) * UNIT, BEAM_RIGHT)
+		var outward := k if k >= 0 else -k - 1
+		if to > from and outward % 2 == 1:
+			draw_rect(Rect2(from, -10.0, to - from, 20.0), WOOD_LIGHT)
+		if k != 0:
+			draw_line(Vector2(k * UNIT, -16.0), Vector2(k * UNIT, 16.0), INK, 3.0)
 	draw_rect(Rect2(BEAM_LEFT, -10.0, BEAM_RIGHT - BEAM_LEFT, 20.0), INK, false, 3.0)
 	draw_set_transform(Vector2.ZERO)
 	draw_circle(Vector2.ZERO, 12.0, INK)
@@ -132,8 +146,7 @@ func _draw_slots(tilt: float) -> void:
 			Vector2(x - 58, floor_y - 70), Vector2(x - 58, floor_y),
 			Vector2(x + 58, floor_y), Vector2(x + 58, floor_y - 70)])
 		draw_polyline(cradle, INK, 5.0)
-		_draw_notches(Vector2(x, floor_y + 6.0), SLOT_DISTANCES[i], 22.0)
-		draw_line(Vector2(x, floor_y + 30.0), Vector2(x, _beam_y(x, tilt)), INK, 4.0)
+		draw_line(Vector2(x, floor_y), Vector2(x, _beam_y(x, tilt)), INK, 4.0)
 
 
 func _draw_counterweight(tilt: float) -> void:
@@ -165,6 +178,13 @@ func _draw_channel(open: float) -> void:
 	draw_polyline(PackedVector2Array([
 		Vector2(UPSTREAM_LEFT, UPSTREAM_Y - 40.0), Vector2(UPSTREAM_LEFT, GROUND_Y + 12.0),
 		Vector2(CHANNEL_RIGHT, GROUND_Y + 12.0), Vector2(CHANNEL_RIGHT, BANK_Y)]), BANK, 24.0)
+	# Intake: an open trough leading out over the top of the downstream wall.
+	var trough := Rect2(CHANNEL_RIGHT - 12.0, BANK_Y - INTAKE_H, INTAKE_W + 12.0, INTAKE_H)
+	if open >= 1.0:
+		draw_rect(trough, WATER)
+	draw_polyline(PackedVector2Array([
+		Vector2(trough.position.x, trough.end.y), trough.end,
+		Vector2(trough.end.x, trough.position.y)]), BANK, 12.0)
 	if open > 1.0:
 		# Overflow: water heaped above the bank, pouring over the wall to the ground.
 		var over := minf(open - 1.0, 0.6)
