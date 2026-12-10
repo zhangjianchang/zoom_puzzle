@@ -1,0 +1,137 @@
+extends GutTest
+
+const POINTS := [Vector2(100, 100), Vector2(300, 100), Vector2(500, 100), Vector2(700, 100)]
+
+
+class Spy:
+	extends Node
+	var got: int = 0
+
+	func _unhandled_input(event: InputEvent) -> void:
+		if event is InputEventMouseButton:
+			got += 1
+
+
+func before_each() -> void:
+	GameState.reset()
+
+
+func _make() -> Array[Draggable]:
+	var parent := Node2D.new()
+	add_child_autofree(parent)
+	var out: Array[Draggable] = []
+	for i: int in 3:
+		var d := Draggable.new()
+		d.snap_points = PackedVector2Array(POINTS)
+		d.state_flag = StringName("t.d%d" % i)
+		d.initial_index = i
+		d.group = &"g"
+		parent.add_child(d)
+		out.append(d)
+	return out
+
+
+func _press(pos: Vector2) -> void:
+	var ev := InputEventMouseButton.new()
+	ev.button_index = MOUSE_BUTTON_LEFT
+	ev.pressed = true
+	ev.position = pos
+	get_viewport().push_input(ev, true)  # local coords: skip the window stretch transform
+
+
+func test_ready_places_piece_at_flagged_point() -> void:
+	GameState.set_flag(&"t.d0", 3)
+	var p := _make()
+	assert_eq(p[0].index(), 3)
+	assert_eq(p[0].position, Vector2(700, 100))
+
+
+func test_drop_near_free_point_snaps_and_writes_flag() -> void:
+	var p := _make()
+	assert_true(p[0].begin_drag(Vector2(105, 100)))
+	p[0].drag_to(Vector2(690, 120))
+	p[0].end_drag()
+	assert_eq(p[0].index(), 3)
+	assert_eq(GameState.get_flag(&"t.d0"), 3)
+
+
+func test_drop_on_occupied_point_swaps() -> void:
+	var p := _make()
+	p[0].begin_drag(Vector2(100, 100))
+	p[0].drag_to(Vector2(300, 100))
+	p[0].end_drag()
+	assert_eq(p[0].index(), 1)
+	assert_eq(p[1].index(), 0)
+	assert_eq(p[1].position, Vector2(100, 100))
+	assert_eq(GameState.get_flag(&"t.d1"), 0)
+
+
+func test_swap_emits_snapped_on_both() -> void:
+	var p := _make()
+	watch_signals(p[0])
+	watch_signals(p[1])
+	p[0].begin_drag(Vector2(100, 100))
+	p[0].drag_to(Vector2(300, 100))
+	p[0].end_drag()
+	assert_signal_emit_count(p[0], "snapped", 1)
+	assert_signal_emit_count(p[1], "snapped", 1)
+
+
+func test_drop_far_from_points_returns_home() -> void:
+	var p := _make()
+	p[0].begin_drag(Vector2(100, 100))
+	p[0].drag_to(Vector2(400, 600))
+	p[0].end_drag()
+	assert_eq(p[0].index(), 0)
+	assert_eq(p[0].position, Vector2(100, 100))
+
+
+func test_grab_outside_radius_or_locked_is_refused() -> void:
+	var p := _make()
+	assert_false(p[0].begin_drag(Vector2(200, 100)))
+	p[0].locked = true
+	assert_false(p[0].begin_drag(Vector2(100, 100)))
+
+
+func test_cancel_drag_returns_home_without_flag() -> void:
+	var p := _make()
+	p[0].begin_drag(Vector2(100, 100))
+	p[0].drag_to(Vector2(690, 100))
+	p[0].cancel_drag()
+	assert_eq(p[0].position, Vector2(100, 100))
+	assert_eq(GameState.get_flag(&"t.d0", -1), -1)
+
+
+func test_disabling_parent_mid_drag_cancels() -> void:
+	var p := _make()
+	p[0].begin_drag(Vector2(100, 100))
+	p[0].drag_to(Vector2(690, 100))
+	p[0].get_parent().process_mode = Node.PROCESS_MODE_DISABLED
+	assert_false(p[0].is_dragging())
+	assert_eq(p[0].position, Vector2(100, 100))
+	assert_eq(GameState.get_flag(&"t.d0", -1), -1)
+
+
+func test_mouse_press_is_consumed_and_starts_drag() -> void:
+	var spy := Spy.new()
+	add_child_autofree(spy)  # before the pieces: unhandled input runs in reverse tree order
+	var p := _make()
+	_press(Vector2(100, 100))
+	assert_true(p[0].is_dragging())
+	assert_eq(spy.got, 0)
+
+
+func test_press_off_piece_is_not_consumed() -> void:
+	var spy := Spy.new()
+	add_child_autofree(spy)
+	var p := _make()
+	_press(Vector2(1000, 900))
+	assert_false(p[0].is_dragging())
+	assert_eq(spy.got, 1)
+
+
+func test_press_ignored_when_parent_not_interactive() -> void:
+	var p := _make()
+	p[0].get_parent().process_mode = Node.PROCESS_MODE_DISABLED
+	_press(Vector2(100, 100))
+	assert_false(p[0].is_dragging())

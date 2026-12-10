@@ -1,0 +1,127 @@
+class_name Draggable
+extends Node2D
+
+## A piece the player can drag onto snap points. Pieces under the same parent
+## that share a non-empty `group` swap places when one is dropped on another's
+## point. The snap index lives in a GameState flag.
+
+signal snapped(index: int)
+
+@export var snap_points: PackedVector2Array = PackedVector2Array()
+## Drop within this distance of a snap point to snap to it.
+@export var snap_radius: float = 80.0
+## Press within this distance of the piece to grab it.
+@export var grab_radius: float = 50.0
+## Int flag holding the current snap point index.
+@export var state_flag: StringName
+## Index used when the flag does not exist yet.
+@export var initial_index: int = 0
+@export var group: StringName = &""
+
+var locked: bool = false
+
+var _index: int = 0
+var _dragging: bool = false
+var _grab_offset: Vector2 = Vector2.ZERO
+
+
+func _ready() -> void:
+	var stored: int = int(GameState.get_flag(state_flag, initial_index))
+	_index = stored if stored >= 0 and stored < snap_points.size() else initial_index
+	if _index >= 0 and _index < snap_points.size():
+		position = snap_points[_index]
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_DISABLED:
+		cancel_drag()
+
+
+func index() -> int:
+	return _index
+
+
+func is_dragging() -> bool:
+	return _dragging
+
+
+func begin_drag(parent_pos: Vector2) -> bool:
+	if locked or _dragging or parent_pos.distance_to(position) > grab_radius:
+		return false
+	_dragging = true
+	_grab_offset = position - parent_pos
+	return true
+
+
+func drag_to(parent_pos: Vector2) -> void:
+	if _dragging:
+		position = parent_pos + _grab_offset
+
+
+func end_drag() -> void:
+	if not _dragging:
+		return
+	_dragging = false
+	var target: int = _nearest_point(position)
+	if target < 0:
+		target = _index
+	var other: Draggable = _occupant(target)
+	var old_index: int = _index
+	if other != null:
+		other._place(old_index)
+	_place(target)
+	GameState.set_flag(state_flag, _index)
+	if other != null:
+		GameState.set_flag(other.state_flag, other._index)
+		other.snapped.emit(other._index)
+	snapped.emit(_index)
+
+
+func cancel_drag() -> void:
+	if not _dragging:
+		return
+	_dragging = false
+	position = snap_points[_index]
+
+
+func _place(point_index: int) -> void:
+	_index = point_index
+	position = snap_points[point_index]
+
+
+func _nearest_point(pos: Vector2) -> int:
+	var best: int = -1
+	var best_dist: float = snap_radius
+	for i: int in snap_points.size():
+		var d: float = pos.distance_to(snap_points[i])
+		if d <= best_dist:
+			best = i
+			best_dist = d
+	return best
+
+
+func _occupant(point_index: int) -> Draggable:
+	if group == &"":
+		return null
+	for sibling: Node in get_parent().get_children():
+		var other := sibling as Draggable
+		if other != null and other != self and other.group == group and other._index == point_index:
+			return other
+	return null
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var button := event as InputEventMouseButton
+	if button != null and button.button_index == MOUSE_BUTTON_LEFT:
+		var pos: Vector2 = (get_parent() as CanvasItem).make_input_local(button).position
+		if button.pressed:
+			if begin_drag(pos):
+				get_viewport().set_input_as_handled()
+		elif _dragging:
+			end_drag()
+			get_viewport().set_input_as_handled()
+		return
+	var motion := event as InputEventMouseMotion
+	if motion != null and _dragging:
+		drag_to((get_parent() as CanvasItem).make_input_local(motion).position)
+		get_viewport().set_input_as_handled()
