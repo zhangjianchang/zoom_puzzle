@@ -217,6 +217,11 @@ func _begin(kind: StringName) -> void:
 	_stop_bounce()
 	_transitioning = true
 	_set_cache_paused(true)
+	# Freeze input (cancels held drags); every exit path ends in apply(), which re-enables current.
+	if _win.current != null:
+		_win.current.set_interactive(false)
+	for inst: Frame in _win.inner.values():
+		inst.set_interactive(false)
 	transition_started.emit(kind)
 
 

@@ -123,3 +123,60 @@ func test_mill_channel_water_follows_sluice_flag() -> void:
 	assert_false(water.visible)
 	GameState.set_flag(GameFlags.SAWMILL_SLUICE_SOLVED, true)
 	assert_true(water.visible)
+
+
+# --- input during transitions ---------------------------------------------------------------
+
+func _push_left(stone: Draggable, pressed: bool) -> void:
+	var ev := InputEventMouseButton.new()
+	ev.button_index = MOUSE_BUTTON_LEFT
+	ev.pressed = pressed
+	ev.position = stone.get_global_transform_with_canvas().origin
+	get_viewport().push_input(ev, true)
+
+
+func test_transition_start_cancels_drag_and_blocks_grabs() -> void:
+	var lever := _sluice()
+	var s := _stones(lever)
+	assert_true(s[0].begin_drag(s[0].position))
+	s[0].drag_to(s[0].snap_points[1])
+	assert_true(_nav.zoom_out(false))
+	assert_true(_nav.is_transitioning())
+	assert_false(s[0].is_dragging())
+	assert_eq(s[0].index(), 0)
+	assert_eq(s[0].position, s[0].snap_points[0])
+	assert_eq(GameState.get_flag(&"sawmill.sluice.stone1", -1), -1)
+	_push_left(s[1], true)
+	assert_false(s[1].is_dragging(), "no new grab mid-tween")
+	_push_left(s[1], false)
+	assert_eq(GameState.get_flag(&"sawmill.sluice.stone2", -1), -1)
+	await wait_for_signal(_nav.transition_finished, 3.0)
+	assert_eq(_nav.current_id(), &"f_mill")
+
+
+func test_sluice_shown_live_inside_mill_is_not_interactive() -> void:
+	_nav.start(&"f_a")
+	_walk_to([&"a_to_b", &"town_to_mill"])
+	assert_eq(_nav.current_id(), &"f_mill")
+	var sluice: Frame = null
+	for child: Node in _nav.current_frame().get_portal(&"mill_to_sluice").get_children():
+		if child is Frame:
+			sluice = child as Frame
+	assert_not_null(sluice, "f_sluice is live inside f_mill")
+	var lever := sluice.get_node(^"Interactables/Lever") as SluiceLever
+	var s := _stones(lever)
+	for stone: Draggable in s:
+		assert_false(stone.can_process())
+	_push_left(s[0], true)
+	assert_false(s[0].is_dragging())
+	# Entering the sluice makes it interactive again.
+	assert_true(_nav.zoom_in(&"mill_to_sluice", true))
+	assert_true(s[0].can_process())
+
+
+func test_solved_flag_with_wrong_torque_leaves_stones_unlocked() -> void:
+	GameState.set_flag(GameFlags.SAWMILL_SLUICE_SOLVED, true)
+	var lever := _sluice()
+	assert_ne(lever.current_torque(), SluiceLever.TARGET)
+	for stone: Draggable in _stones(lever):
+		assert_false(stone.locked)

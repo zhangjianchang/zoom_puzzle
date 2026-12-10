@@ -50,8 +50,8 @@ static func torque(slots: PackedInt32Array) -> int:
 
 
 ## How far the gate is open: 1.0 puts the water exactly level with the intake.
-static func gate_open(torque: int) -> float:
-	return float(torque) / TARGET
+static func gate_open(t: int) -> float:
+	return float(t) / TARGET
 
 
 func _ready() -> void:
@@ -61,7 +61,10 @@ func _ready() -> void:
 		_stones.append(stone)
 		stone.snapped.connect(_on_changed.unbind(1))
 	if GameState.get_flag(GameFlags.SAWMILL_SLUICE_SOLVED):
-		_lock()
+		if current_torque() == TARGET:
+			_lock()
+		else:
+			push_warning("SluiceLever: solved flag set but torque %d != %d; leaving stones unlocked" % [current_torque(), TARGET])
 
 
 func current_torque() -> int:

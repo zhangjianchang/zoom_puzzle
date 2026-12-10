@@ -38,7 +38,7 @@ func _run() -> void:
 		else:
 			ids.append(StringName(a))
 	if ids.is_empty():
-		_fail("usage: Godot --path . -s tools/capture_art.gd -- <frame_id>...")
+		_fail("usage: Godot --path . -s tools/capture_art.gd -- <frame_id>... [--secret] [--set=<key>=<true|int>]...")
 		return
 	DisplayServer.window_set_size(WINDOW_SIZE)
 	var main: Node = (load("res://main.tscn") as PackedScene).instantiate()

@@ -135,3 +135,41 @@ func test_press_ignored_when_parent_not_interactive() -> void:
 	p[0].get_parent().process_mode = Node.PROCESS_MODE_DISABLED
 	_press(Vector2(100, 100))
 	assert_false(p[0].is_dragging())
+
+
+func _button(pos: Vector2, pressed: bool) -> void:
+	var ev := InputEventMouseButton.new()
+	ev.button_index = MOUSE_BUTTON_LEFT
+	ev.pressed = pressed
+	ev.position = pos
+	get_viewport().push_input(ev, true)
+
+
+func _motion(pos: Vector2, mask: int) -> void:
+	var ev := InputEventMouseMotion.new()
+	ev.position = pos
+	ev.button_mask = mask
+	get_viewport().push_input(ev, true)
+
+
+func test_release_after_held_motion_is_consumed_and_commits() -> void:
+	var spy := Spy.new()
+	add_child_autofree(spy)
+	var p := _make()
+	_button(Vector2(100, 100), true)
+	_motion(Vector2(700, 100), MOUSE_BUTTON_MASK_LEFT)
+	_button(Vector2(700, 100), false)
+	assert_false(p[0].is_dragging())
+	assert_eq(p[0].index(), 3)
+	assert_eq(GameState.get_flag(&"t.d0"), 3)
+	assert_eq(spy.got, 0, "release consumed")
+
+
+func test_motion_without_left_button_cancels_drag() -> void:
+	var p := _make()
+	_button(Vector2(100, 100), true)
+	assert_true(p[0].is_dragging())
+	_motion(Vector2(700, 100), 0)
+	assert_false(p[0].is_dragging())
+	assert_eq(p[0].index(), 0)
+	assert_eq(p[0].position, Vector2(100, 100))

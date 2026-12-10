@@ -33,6 +33,7 @@ stones = Array[NodePath]([NodePath("Stone1"), NodePath("Stone2"), NodePath("Ston
 [node name="Stone1" type="Node2D" parent="Interactables/Lever"]
 script = ExtResource("6_drag")
 snap_points = PackedVector2Array(-150, -140, -300, -140, -450, -140, -600, -140)
+grab_radius = 70.0
 state_flag = &"sawmill.sluice.stone1"
 initial_index = 0
 group = &"sluice"
@@ -49,6 +50,7 @@ default_color = Color(0.15, 0.13, 0.12, 1)
 [node name="Stone2" type="Node2D" parent="Interactables/Lever"]
 script = ExtResource("6_drag")
 snap_points = PackedVector2Array(-150, -140, -300, -140, -450, -140, -600, -140)
+grab_radius = 70.0
 state_flag = &"sawmill.sluice.stone2"
 initial_index = 1
 group = &"sluice"
@@ -70,6 +72,7 @@ default_color = Color(0.15, 0.13, 0.12, 1)
 [node name="Stone3" type="Node2D" parent="Interactables/Lever"]
 script = ExtResource("6_drag")
 snap_points = PackedVector2Array(-150, -140, -300, -140, -450, -140, -600, -140)
+grab_radius = 70.0
 state_flag = &"sawmill.sluice.stone3"
 initial_index = 2
 group = &"sluice"

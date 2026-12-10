@@ -123,5 +123,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var motion := event as InputEventMouseMotion
 	if motion != null and _dragging:
+		if motion.button_mask & MOUSE_BUTTON_MASK_LEFT == 0:
+			cancel_drag()  # the release happened elsewhere (lost); don't stay glued to the cursor
+			return
 		drag_to((get_parent() as CanvasItem).make_input_local(motion).position)
 		get_viewport().set_input_as_handled()
