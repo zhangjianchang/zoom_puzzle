@@ -98,3 +98,38 @@ func test_rebuilt_frame_keeps_alignment_and_lock() -> void:
 	assert_true(_boat().locked)
 	assert_eq(_near().position.x, 0.0)
 	assert_true((_frame.get_node(^"Art/Reflection") as CanvasItem).visible)
+
+
+func test_drop_within_tolerance_solves_and_centres_boat() -> void:
+	for x: float in [840.0, 880.0]:
+		GameState.reset()
+		GameState.set_flag(GameFlags.SAWMILL_SLUICE_SOLVED, true)
+		_build()
+		_drag_boat_to(x)
+		_boat().end_drag()
+		assert_true(GameState.get_flag(GameFlags.SAWMILL_VIEW_SOLVED), "x=%s" % x)
+		assert_eq(GameState.get_flag(&"sawmill.view.boat"), 28)
+		assert_eq(_boat().index(), 28)
+		assert_true(_boat().locked)
+		assert_eq(_near().position.x, 0.0)
+		assert_eq((_frame.get_node(^"Art/ViewFar") as Node2D).position.x, 0.0)
+		_frame.free()
+
+
+func test_drop_outside_tolerance_does_not_solve() -> void:
+	GameState.set_flag(GameFlags.SAWMILL_SLUICE_SOLVED, true)
+	_build()
+	_drag_boat_to(800.0)
+	_boat().end_drag()
+	assert_eq(_boat().index(), 25)
+	assert_false(GameState.get_flag(GameFlags.SAWMILL_VIEW_SOLVED))
+	assert_false(_boat().locked)
+
+
+func test_stale_solved_flag_moves_boat_to_aligned_point() -> void:
+	GameState.set_flag(GameFlags.SAWMILL_VIEW_SOLVED, true)
+	GameState.set_flag(&"sawmill.view.boat", 5)
+	_build()
+	assert_eq(_boat().index(), 28)
+	assert_true(_boat().locked)
+	assert_eq(_near().position.x, 0.0)

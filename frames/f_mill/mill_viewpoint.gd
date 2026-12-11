@@ -8,6 +8,9 @@ extends Node2D
 
 const ALIGNED_X := 860.0
 const ALIGNED_INDEX := 28
+## The boat counts as aligned within this many pixels of ALIGNED_X (slots 26-30, about 2 %
+## of the canvas): the seam moves too little per slot for the player to tell them apart.
+const ALIGN_TOLERANCE := 40.0
 
 @export var boat: NodePath
 @export var layers: Array[NodePath] = []
@@ -51,7 +54,7 @@ func apply_offsets() -> void:
 
 
 func is_solved_now() -> bool:
-	return _boat.index() == ALIGNED_INDEX and GameState.get_flag(GameFlags.SAWMILL_SLUICE_SOLVED)
+	return absf(_boat.position.x - ALIGNED_X) <= ALIGN_TOLERANCE and GameState.get_flag(GameFlags.SAWMILL_SLUICE_SOLVED)
 
 
 func _on_boat_snapped() -> void:
@@ -68,7 +71,10 @@ func _evaluate() -> void:
 	if is_solved_now():
 		GameState.set_flag(GameFlags.SAWMILL_VIEW_SOLVED, true)
 	if GameState.get_flag(GameFlags.SAWMILL_VIEW_SOLVED):
+		if _boat.index() != ALIGNED_INDEX:
+			_boat.snap_to(ALIGNED_INDEX)  # a solved view always shows the aligned symbol
 		_boat.locked = true
+		apply_offsets()
 		for layer: Node2D in _layers:
 			var symbol := layer as ViewSymbolPart
 			if symbol != null:

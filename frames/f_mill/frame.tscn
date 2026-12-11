@@ -94,6 +94,7 @@ script = ExtResource("10_mark")
 rect = Rect2(300, 760, 1000, 140)
 appears_when = Array[StringName]([&"sawmill.sluice.solved"])
 seen_flag = &"sawmill.channel.seen"
+skip_top = true
 
 [node name="GearsDoorMark" type="Node2D" parent="Interactables"]
 script = ExtResource("10_mark")

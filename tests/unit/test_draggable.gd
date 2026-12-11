@@ -188,3 +188,13 @@ func test_horizontal_only_keeps_y() -> void:
 	assert_eq(d.position, Vector2(290, 500))
 	d.end_drag()
 	assert_eq(d.index(), 1)
+
+
+func test_snap_to_moves_writes_flag_and_emits() -> void:
+	var p := _make()
+	watch_signals(p[0])
+	p[0].snap_to(2)
+	assert_eq(p[0].index(), 2)
+	assert_eq(p[0].position, Vector2(500, 100))
+	assert_eq(GameState.get_flag(&"t.d0"), 2)
+	assert_signal_emitted_with_parameters(p[0], "snapped", [2])

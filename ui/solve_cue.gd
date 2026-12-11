@@ -20,6 +20,7 @@ var _flash: ColorRect
 var _edges: Control
 var _flash_tween: Tween = null
 var _cueing_out := false
+var _cue_frame: StringName = &""
 var _pulse_t := 0.0
 
 
@@ -43,7 +44,7 @@ func _ready() -> void:
 	set_process(false)
 	GameState.flag_changed.connect(_on_flag_changed)
 	if nav != null:
-		nav.transition_started.connect(_on_transition_started)
+		nav.transition_finished.connect(_on_transition_finished)
 
 
 func is_flashing() -> bool:
@@ -77,14 +78,17 @@ func _on_flag_changed(key: StringName, value: Variant) -> void:
 	_flash_tween.tween_property(_flash, "color:a", 0.0, FLASH_SEC * 0.75)
 	if key in out_cue_flags:
 		_cueing_out = true
+		_cue_frame = nav.current_id() if nav != null else &""
 		_pulse_t = 0.0
 		_edges.visible = true
 		_edges.queue_redraw()
 		set_process(true)
 
 
-func _on_transition_started(kind: StringName) -> void:
-	if kind == &"out":
+## A scrub-out that springs back still emits transition_started, so wait until the player
+## has actually ended up in another frame.
+func _on_transition_finished(current: StringName) -> void:
+	if _cueing_out and current != _cue_frame:
 		clear_out_cue()
 
 

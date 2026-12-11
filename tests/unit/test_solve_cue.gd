@@ -47,3 +47,13 @@ func test_overlays_do_not_block_the_mouse() -> void:
 	GameState.set_flag(&"sawmill.sluice.solved", true)
 	for node: Node in cue.find_children("*", "Control", true, false):
 		assert_eq((node as Control).mouse_filter, Control.MOUSE_FILTER_IGNORE)
+
+
+func test_out_cue_clears_only_when_frame_changes() -> void:
+	var cue := _make()
+	GameState.set_flag(&"sawmill.sluice.solved", true)
+	cue._cue_frame = &"f_sluice"
+	cue._on_transition_finished(&"f_sluice")  # scrub sprang back
+	assert_true(cue.is_cueing_out())
+	cue._on_transition_finished(&"f_mill")
+	assert_false(cue.is_cueing_out())

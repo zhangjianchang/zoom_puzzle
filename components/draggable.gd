@@ -83,6 +83,15 @@ func end_drag() -> void:
 	snapped.emit(_index)
 
 
+## Put the piece on snap point `index` without a drag: persists the flag and emits `snapped`.
+func snap_to(point_index: int) -> void:
+	if point_index < 0 or point_index >= snap_points.size():
+		return
+	_place(point_index)
+	GameState.set_flag(state_flag, _index)
+	snapped.emit(_index)
+
+
 func cancel_drag() -> void:
 	if not _dragging:
 		return

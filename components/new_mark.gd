@@ -12,6 +12,8 @@ const COLOR := Color(1.0, 0.93, 0.6)
 @export var rect: Rect2 = Rect2()
 @export var appears_when: Array[StringName] = []
 @export var seen_flag: StringName = &""
+## Leave the top edge undrawn (when something else already runs along it).
+@export var skip_top: bool = false
 
 var _shown_sec := 0.0
 
@@ -55,7 +57,8 @@ func _draw() -> void:
 	var pulse := 0.55 + 0.35 * sin(Time.get_ticks_msec() / 1000.0 * TAU / 1.2)
 	var c := Color(COLOR.r, COLOR.g, COLOR.b, pulse)
 	var o := rect.grow(STROKE)
-	draw_rect(Rect2(o.position, Vector2(o.size.x, STROKE)), c)
+	if not skip_top:
+		draw_rect(Rect2(o.position, Vector2(o.size.x, STROKE)), c)
 	draw_rect(Rect2(Vector2(o.position.x, rect.end.y), Vector2(o.size.x, STROKE)), c)
 	draw_rect(Rect2(Vector2(o.position.x, rect.position.y), Vector2(STROKE, rect.size.y)), c)
 	draw_rect(Rect2(Vector2(rect.end.x, rect.position.y), Vector2(STROKE, rect.size.y)), c)
