@@ -6,7 +6,7 @@ extends Node2D
 
 const WHEEL_CENTER := Vector2(1600, 720)
 const WHEEL_RADIUS := 130.0
-const SAW_BASE := Vector2(1240, 560)
+const SAW_BASE := Vector2(1400, 640)
 const SAW_STROKE := 50.0
 const WHEEL_PERIOD := 4.0
 const SAW_PERIOD := 2.0
@@ -58,7 +58,7 @@ func _draw_wheel() -> void:
 
 func _draw_saw() -> void:
 	var lift := sin(_saw_phase) * SAW_STROKE
-	var frame := Rect2(SAW_BASE.x - 60.0, SAW_BASE.y - 110.0, 120.0, 260.0)
+	var frame := Rect2(SAW_BASE.x - 45.0, SAW_BASE.y - 110.0, 90.0, 260.0)
 	draw_rect(frame, WOOD.darkened(0.2), false, 10.0)
 	var blade := Rect2(SAW_BASE.x - 12.0, SAW_BASE.y - 90.0 + lift, 24.0, 200.0)
 	draw_rect(blade, IRON)

@@ -89,6 +89,9 @@ func _draw() -> void:
 		var on_board := _gears[i].index() >= GearRules.FIRST_HOLE
 		_draw_gear(_gears[i].position, GearRules.GEAR_TEETH[i], _angles[i], IRON, dim and on_board)
 	_draw_crank()
+	_draw_label(GearRules.WHEEL_POS, GearRules.WHEEL_TEETH)
+	for i: int in _gears.size():
+		_draw_label(_gears[i].position, GearRules.GEAR_TEETH[i])
 
 
 func _draw_board() -> void:
@@ -133,8 +136,13 @@ func _draw_gear(center: Vector2, teeth: int, angle: float, color: Color, dimmed:
 	var spoke := Vector2.from_angle(angle)
 	draw_line(center, center + spoke * (r - TOOTH_LEN * 1.5), INK, 5.0)
 	draw_circle(center, 7.0, INK)
-	var font_size := 28 if r >= 48.0 else 20
+
+
+## Tooth count, drawn last so nothing covers it: inside big gears (above the hub), just below small ones.
+func _draw_label(center: Vector2, teeth: int) -> void:
+	var r := GearRules.radius(teeth)
 	var label := str(teeth)
+	var font_size := 28
 	var width := ThemeDB.fallback_font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	var label_pos := center + Vector2(-width * 0.5, r * 0.55 + 12.0)
-	draw_string(ThemeDB.fallback_font, label_pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, INK)
+	var y := -r * 0.3 if r >= 60.0 else r + 30.0
+	draw_string(ThemeDB.fallback_font, center + Vector2(-width * 0.5, y), label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, INK)
