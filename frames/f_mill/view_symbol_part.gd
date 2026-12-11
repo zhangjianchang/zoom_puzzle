@@ -2,8 +2,9 @@ class_name ViewSymbolPart
 extends Node2D
 
 ## One layer of the mill's viewpoint symbol, drawn in graybox strokes in frame coordinates
-## (the node itself sits at the frame origin; only position.x shifts it). Far = waterwheel
-## arc and hills, Mid = saw crank wheel arc and a roof beam, Near = turn arrows and fence
+## (the node itself sits at the frame origin; only position.x shifts it). Far = hills plus the
+## big circle's left and the small circle's right quarter arcs, Mid = a roof beam plus the
+## other two quarters, Near = turn arrows and fence
 ## posts. `mirrored` flips the drawing about the water line, giving the reflection.
 
 enum Part { FAR, MID, NEAR }
@@ -58,10 +59,9 @@ func _width() -> float:
 
 func _draw_far() -> void:
 	var c := _color(FAR_COLOR)
-	draw_arc(BIG_CENTER, BIG_RADIUS, PI, TAU, 48, c, _width())
-	# Spokes of the wheel's upper half.
-	for a: float in [PI * 1.25, PI * 1.5, PI * 1.75]:
-		draw_line(BIG_CENTER, BIG_CENTER + Vector2.from_angle(a) * BIG_RADIUS, c, 3.0)
+	# Upper-left quarter of the big circle, upper-right quarter of the small one.
+	draw_arc(BIG_CENTER, BIG_RADIUS, PI, PI * 1.5, 24, c, _width())
+	draw_arc(SMALL_CENTER, SMALL_RADIUS, PI * 1.5, TAU, 16, c, _width())
 	# Hills behind the wheel (decoration; does not reach the entrance rectangles).
 	draw_polyline(PackedVector2Array([
 		Vector2(420, WATER_Y), Vector2(500, 680), Vector2(560, 720), Vector2(640, 640),
@@ -70,9 +70,9 @@ func _draw_far() -> void:
 
 func _draw_mid() -> void:
 	var c := _color(MID_COLOR)
-	draw_arc(SMALL_CENTER, SMALL_RADIUS, PI, TAU, 32, c, _width())
-	for a: float in [PI * 1.3, PI * 1.7]:
-		draw_line(SMALL_CENTER, SMALL_CENTER + Vector2.from_angle(a) * SMALL_RADIUS, c, 3.0)
+	# Upper-right quarter of the big circle, upper-left quarter of the small one.
+	draw_arc(BIG_CENTER, BIG_RADIUS, PI * 1.5, TAU, 24, c, _width())
+	draw_arc(SMALL_CENTER, SMALL_RADIUS, PI, PI * 1.5, 16, c, _width())
 	# A roof beam with a short post (decoration).
 	draw_line(Vector2(1010, 670), Vector2(1220, 670), c, 8.0)
 	draw_line(Vector2(1180, 670), Vector2(1180, WATER_Y), c, 6.0)
