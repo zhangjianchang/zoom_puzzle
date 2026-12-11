@@ -173,3 +173,18 @@ func test_motion_without_left_button_cancels_drag() -> void:
 	assert_false(p[0].is_dragging())
 	assert_eq(p[0].index(), 0)
 	assert_eq(p[0].position, Vector2(100, 100))
+
+
+func test_horizontal_only_keeps_y() -> void:
+	var parent := Node2D.new()
+	add_child_autofree(parent)
+	var d := Draggable.new()
+	d.snap_points = PackedVector2Array([Vector2(100, 500), Vector2(300, 500)])
+	d.state_flag = &"t.h"
+	d.horizontal_only = true
+	parent.add_child(d)
+	assert_true(d.begin_drag(Vector2(100, 500)))
+	d.drag_to(Vector2(290, 700))
+	assert_eq(d.position, Vector2(290, 500))
+	d.end_drag()
+	assert_eq(d.index(), 1)

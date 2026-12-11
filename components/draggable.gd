@@ -17,12 +17,15 @@ signal snapped(index: int)
 ## Index used when the flag does not exist yet.
 @export var initial_index: int = 0
 @export var group: StringName = &""
+## When true, dragging only moves the piece along x; y stays as it was when the drag began.
+@export var horizontal_only: bool = false
 
 var locked: bool = false
 
 var _index: int = 0
 var _dragging: bool = false
 var _grab_offset: Vector2 = Vector2.ZERO
+var _drag_start_y: float = 0.0
 
 
 func _ready() -> void:
@@ -50,12 +53,15 @@ func begin_drag(parent_pos: Vector2) -> bool:
 		return false
 	_dragging = true
 	_grab_offset = position - parent_pos
+	_drag_start_y = position.y
 	return true
 
 
 func drag_to(parent_pos: Vector2) -> void:
 	if _dragging:
 		position = parent_pos + _grab_offset
+		if horizontal_only:
+			position.y = _drag_start_y
 
 
 func end_drag() -> void:
