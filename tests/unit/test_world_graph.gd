@@ -89,7 +89,7 @@ func test_shipped_graph_valid() -> void:
 
 func test_scene_portals_match_defs() -> void:
 	var g := load("res://data/world_graph.tres") as WorldGraph
-	assert_eq(g.frames.size(), 6)
+	assert_eq(g.frames.size(), 7)
 	for fd: FrameDef in g.frames:
 		assert_not_null(fd.scene, "scene for %s" % fd.id)
 		var frame := fd.scene.instantiate() as Frame
@@ -123,3 +123,12 @@ func test_shipped_graph_routes_study_through_town() -> void:
 	assert_eq(g.get_frame(&"f_b").outer, &"f_town")
 	assert_eq(g.get_portal(&"f_mill", &"mill_to_sluice").target, &"f_sluice")
 	assert_eq(g.get_frame(&"f_sluice").outer, &"f_mill")
+
+
+func test_shipped_graph_has_gears_behind_view() -> void:
+	var g := load("res://data/world_graph.tres") as WorldGraph
+	var portal := g.get_portal(&"f_mill", &"mill_to_gears")
+	assert_not_null(portal)
+	assert_eq(portal.target, &"f_gears")
+	assert_eq(portal.visible_when, [GameFlags.SAWMILL_VIEW_SOLVED] as Array[StringName])
+	assert_eq(g.get_frame(&"f_gears").outer, &"f_mill")

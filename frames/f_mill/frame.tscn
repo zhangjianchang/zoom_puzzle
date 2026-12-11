@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://components/draggable.gd" id="6_drag"]
 [ext_resource type="Script" path="res://frames/f_mill/view_symbol_part.gd" id="7_part"]
 [ext_resource type="Script" path="res://frames/f_mill/mill_viewpoint.gd" id="8_view"]
+[ext_resource type="Script" path="res://frames/f_mill/mill_machinery.gd" id="9_mach"]
 
 [node name="Frame" type="Node2D"]
 script = ExtResource("1_frame")
@@ -23,7 +24,7 @@ label = "F_MILL"
 [node name="Front" type="Node2D" parent="Art"]
 z_index = 1
 script = ExtResource("3_front")
-rects = Array[Rect2]([Rect2(80, 120, 480, 300)])
+rects = Array[Rect2]([Rect2(80, 120, 480, 300), Rect2(1360, 140, 480, 300)])
 
 [node name="ChannelWater" type="Node2D" parent="Art"]
 script = ExtResource("5_flag_visible")
@@ -63,6 +64,9 @@ script = ExtResource("7_part")
 part = 1
 mirrored = true
 
+[node name="Machinery" type="Node2D" parent="Art"]
+script = ExtResource("9_mach")
+
 [node name="Interactables" type="Node2D" parent="."]
 
 [node name="Boat" type="Node2D" parent="Interactables"]
@@ -90,3 +94,8 @@ factors = PackedFloat32Array(0.04, 0.12, 0.25, 0.04, 0.12)
 script = ExtResource("4_portal")
 portal_id = &"mill_to_sluice"
 rect = Rect2(80, 120, 480, 300)
+
+[node name="mill_to_gears" type="Node2D" parent="Portals"]
+script = ExtResource("4_portal")
+portal_id = &"mill_to_gears"
+rect = Rect2(1360, 140, 480, 300)

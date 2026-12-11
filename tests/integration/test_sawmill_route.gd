@@ -180,3 +180,95 @@ func test_solved_flag_with_wrong_torque_leaves_stones_unlocked() -> void:
 	assert_ne(lever.current_torque(), SluiceLever.TARGET)
 	for stone: Draggable in _stones(lever):
 		assert_false(stone.locked)
+
+
+# --- gearbox --------------------------------------------------------------------------------
+
+func _gears() -> GearTrain:
+	_nav.start(&"f_a")
+	_walk_to([&"a_to_b", &"town_to_mill"])
+	GameState.set_flag(GameFlags.SAWMILL_VIEW_SOLVED, true)
+	_walk_to([&"mill_to_gears"])
+	assert_eq(_nav.current_id(), &"f_gears")
+	return _nav.current_frame().get_node(^"Interactables/Train") as GearTrain
+
+
+func _gear(train: GearTrain, teeth: int) -> Draggable:
+	return train.get_node(train.gears[GearRules.GEAR_TEETH.find(teeth)]) as Draggable
+
+
+func _all_gears(train: GearTrain) -> Array[Draggable]:
+	var out: Array[Draggable] = []
+	for t: int in GearRules.GEAR_TEETH:
+		out.append(_gear(train, t))
+	return out
+
+
+func _solve_gears(train: GearTrain) -> void:
+	_drag(_gear(train, 16), 5)
+	_drag(_gear(train, 12), 9)
+
+
+func test_gears_portal_hidden_until_view_solved() -> void:
+	_nav.start(&"f_a")
+	_walk_to([&"a_to_b", &"town_to_mill"])
+	assert_false(_nav.zoom_in(&"mill_to_gears", true))
+	GameState.set_flag(GameFlags.SAWMILL_VIEW_SOLVED, true)
+	assert_true(_nav.zoom_in(&"mill_to_gears", true))
+	assert_eq(_nav.current_id(), &"f_gears")
+
+
+func test_solving_gears_sets_flag_locks_and_runs_mill() -> void:
+	var train := _gears()
+	assert_false(GameState.get_flag(GameFlags.SAWMILL_GEARS_SOLVED))
+	_solve_gears(train)
+	assert_true(GameState.get_flag(GameFlags.SAWMILL_GEARS_SOLVED))
+	for gear: Draggable in _all_gears(train):
+		assert_true(gear.locked)
+	assert_true(_nav.zoom_out(true))
+	assert_eq(_nav.current_id(), &"f_mill")
+	var machinery := _nav.current_frame().get_node(^"Art/Machinery") as MillMachinery
+	assert_true(machinery.is_running())
+
+
+func test_wrong_direction_does_not_solve() -> void:
+	var train := _gears()
+	_drag(_gear(train, 36), 6)
+	_drag(_gear(train, 8), 7)
+	_drag(_gear(train, 12), 9)
+	assert_false(GameState.get_flag(GameFlags.SAWMILL_GEARS_SOLVED))
+	var state := train.current_state()
+	assert_eq(state["saw_ratio"], 2.0)
+	assert_false(state["saw_same_direction"])
+	for gear: Draggable in _all_gears(train):
+		assert_false(gear.locked)
+
+
+func test_rebuilt_gears_restore_and_stay_locked() -> void:
+	var old := _gears()
+	_solve_gears(old)
+	for expected: StringName in [&"f_mill", &"f_town", &"f_a"]:
+		assert_true(_nav.zoom_out(true))
+		assert_eq(_nav.current_id(), expected)
+	await wait_process_frames(1)
+	assert_false(is_instance_valid(old), "f_gears left the live window and was freed")
+	var train := _gears()
+	assert_eq(_gear(train, 16).index(), 5)
+	assert_eq(_gear(train, 12).index(), 9)
+	for gear: Draggable in _all_gears(train):
+		assert_true(gear.locked)
+
+
+func test_mill_machinery_runs_when_mill_is_live_inner() -> void:
+	GameState.set_flag(GameFlags.SAWMILL_GEARS_SOLVED, true)
+	_nav.start(&"f_a")
+	_walk_to([&"a_to_b"])
+	assert_eq(_nav.current_id(), &"f_town")
+	var mill: Frame = null
+	for child: Node in _nav.current_frame().get_portal(&"town_to_mill").get_children():
+		if child is Frame:
+			mill = child as Frame
+	assert_not_null(mill, "f_mill is live inside f_town")
+	var machinery := mill.get_node(^"Art/Machinery") as MillMachinery
+	assert_true(machinery.can_process())
+	assert_true(machinery.is_running())

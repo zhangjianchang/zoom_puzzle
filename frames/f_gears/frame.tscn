@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://zoom/frame.gd" id="1_frame"]
+[ext_resource type="Script" path="res://zoom/graybox_art.gd" id="2_back"]
+[ext_resource type="Script" path="res://zoom/graybox_frame_ring.gd" id="3_front"]
+[ext_resource type="Script" path="res://frames/f_gears/gear_train.gd" id="5_train"]
+[ext_resource type="Script" path="res://components/draggable.gd" id="6_drag"]
+
+[node name="Frame" type="Node2D"]
+script = ExtResource("1_frame")
+frame_id = &"f_gears"
+
+[node name="Art" type="Node2D" parent="."]
+
+[node name="Back" type="Node2D" parent="Art"]
+script = ExtResource("2_back")
+base_color = Color(0.788235, 0.725490, 0.639216, 1)
+label = "F_GEARS"
+
+[node name="Front" type="Node2D" parent="Art"]
+z_index = 1
+script = ExtResource("3_front")
+rects = Array[Rect2]([])
+
+[node name="Interactables" type="Node2D" parent="."]
+
+[node name="Train" type="Node2D" parent="Interactables"]
+script = ExtResource("5_train")
+gears = Array[NodePath]([NodePath("Gear8"), NodePath("Gear12"), NodePath("Gear16"), NodePath("Gear18"), NodePath("Gear36")])
+
+[node name="Gear8" type="Node2D" parent="Interactables/Train"]
+script = ExtResource("6_drag")
+snap_points = PackedVector2Array(1300, 250, 1640, 250, 1300, 560, 1640, 560, 1300, 870, 640, 565, 699, 463, 629, 624, 598, 680, 700, 660)
+snap_radius = 60.0
+grab_radius = 40.0
+state_flag = &"sawmill.gears.g8"
+initial_index = 4
+group = &"gears"
+
+[node name="Gear12" type="Node2D" parent="Interactables/Train"]
+script = ExtResource("6_drag")
+snap_points = PackedVector2Array(1300, 250, 1640, 250, 1300, 560, 1640, 560, 1300, 870, 640, 565, 699, 463, 629, 624, 598, 680, 700, 660)
+snap_radius = 60.0
+grab_radius = 43.2
+state_flag = &"sawmill.gears.g12"
+initial_index = 3
+group = &"gears"
+
+[node name="Gear16" type="Node2D" parent="Interactables/Train"]
+script = ExtResource("6_drag")
+snap_points = PackedVector2Array(1300, 250, 1640, 250, 1300, 560, 1640, 560, 1300, 870, 640, 565, 699, 463, 629, 624, 598, 680, 700, 660)
+snap_radius = 60.0
+grab_radius = 57.6
+state_flag = &"sawmill.gears.g16"
+initial_index = 2
+group = &"gears"
+
+[node name="Gear18" type="Node2D" parent="Interactables/Train"]
+script = ExtResource("6_drag")
+snap_points = PackedVector2Array(1300, 250, 1640, 250, 1300, 560, 1640, 560, 1300, 870, 640, 565, 699, 463, 629, 624, 598, 680, 700, 660)
+snap_radius = 60.0
+grab_radius = 64.8
+state_flag = &"sawmill.gears.g18"
+initial_index = 1
+group = &"gears"
+
+[node name="Gear36" type="Node2D" parent="Interactables/Train"]
+script = ExtResource("6_drag")
+snap_points = PackedVector2Array(1300, 250, 1640, 250, 1300, 560, 1640, 560, 1300, 870, 640, 565, 699, 463, 629, 624, 598, 680, 700, 660)
+snap_radius = 60.0
+grab_radius = 129.6
+state_flag = &"sawmill.gears.g36"
+initial_index = 0
+group = &"gears"
+
+[node name="Portals" type="Node2D" parent="."]

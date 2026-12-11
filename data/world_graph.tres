@@ -7,9 +7,10 @@
 [ext_resource type="Resource" path="res://data/frames/f_town.tres" id="6_town"]
 [ext_resource type="Resource" path="res://data/frames/f_mill.tres" id="7_mill"]
 [ext_resource type="Resource" path="res://data/frames/f_sluice.tres" id="8_sluice"]
+[ext_resource type="Resource" path="res://data/frames/f_gears.tres" id="9_gears"]
 [ext_resource type="Script" path="res://zoom/world_graph.gd" id="5_uk4op"]
 
 [resource]
 script = ExtResource("5_uk4op")
 start = &"f_a"
-frames = Array[ExtResource("1_7om4a")]([ExtResource("2_y6485"), ExtResource("3_fkqy3"), ExtResource("4_eokv1"), ExtResource("6_town"), ExtResource("7_mill"), ExtResource("8_sluice")])
+frames = Array[ExtResource("1_7om4a")]([ExtResource("2_y6485"), ExtResource("3_fkqy3"), ExtResource("4_eokv1"), ExtResource("6_town"), ExtResource("7_mill"), ExtResource("8_sluice"), ExtResource("9_gears")])
