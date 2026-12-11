@@ -5,6 +5,9 @@
 [ext_resource type="Script" path="res://zoom/graybox_frame_ring.gd" id="3_front"]
 [ext_resource type="Script" path="res://zoom/zoom_portal.gd" id="4_portal"]
 [ext_resource type="Script" path="res://components/flag_visible.gd" id="5_flag_visible"]
+[ext_resource type="Script" path="res://components/draggable.gd" id="6_drag"]
+[ext_resource type="Script" path="res://frames/f_mill/view_symbol_part.gd" id="7_part"]
+[ext_resource type="Script" path="res://frames/f_mill/mill_viewpoint.gd" id="8_view"]
 
 [node name="Frame" type="Node2D"]
 script = ExtResource("1_frame")
@@ -22,15 +25,64 @@ z_index = 1
 script = ExtResource("3_front")
 rects = Array[Rect2]([Rect2(80, 120, 480, 300)])
 
-[node name="Interactables" type="Node2D" parent="."]
-
-[node name="ChannelWater" type="Node2D" parent="Interactables"]
+[node name="ChannelWater" type="Node2D" parent="Art"]
 script = ExtResource("5_flag_visible")
 visible_when = Array[StringName]([&"sawmill.sluice.solved"])
 
-[node name="Surface" type="Polygon2D" parent="Interactables/ChannelWater"]
+[node name="Surface" type="Polygon2D" parent="Art/ChannelWater"]
 color = Color(0.25, 0.5, 0.85, 0.9)
-polygon = PackedVector2Array(660, 520, 1420, 760, 1420, 850, 660, 610)
+polygon = PackedVector2Array(300, 760, 1300, 760, 1300, 900, 300, 900)
+
+[node name="River" type="Polygon2D" parent="Art"]
+color = Color(0.82, 0.9, 0.93, 1)
+polygon = PackedVector2Array(200, 990, 1400, 990, 1400, 1110, 200, 1110)
+
+[node name="ViewFar" type="Node2D" parent="Art"]
+script = ExtResource("7_part")
+part = 0
+
+[node name="ViewMid" type="Node2D" parent="Art"]
+script = ExtResource("7_part")
+part = 1
+
+[node name="ViewNear" type="Node2D" parent="Art"]
+script = ExtResource("7_part")
+part = 2
+
+[node name="Reflection" type="Node2D" parent="Art"]
+script = ExtResource("5_flag_visible")
+visible_when = Array[StringName]([&"sawmill.sluice.solved"])
+
+[node name="ReflectFar" type="Node2D" parent="Art/Reflection"]
+script = ExtResource("7_part")
+part = 0
+mirrored = true
+
+[node name="ReflectMid" type="Node2D" parent="Art/Reflection"]
+script = ExtResource("7_part")
+part = 1
+mirrored = true
+
+[node name="Interactables" type="Node2D" parent="."]
+
+[node name="Boat" type="Node2D" parent="Interactables"]
+script = ExtResource("6_drag")
+snap_points = PackedVector2Array(300, 1040, 320, 1040, 340, 1040, 360, 1040, 380, 1040, 400, 1040, 420, 1040, 440, 1040, 460, 1040, 480, 1040, 500, 1040, 520, 1040, 540, 1040, 560, 1040, 580, 1040, 600, 1040, 620, 1040, 640, 1040, 660, 1040, 680, 1040, 700, 1040, 720, 1040, 740, 1040, 760, 1040, 780, 1040, 800, 1040, 820, 1040, 840, 1040, 860, 1040, 880, 1040, 900, 1040, 920, 1040, 940, 1040, 960, 1040, 980, 1040, 1000, 1040, 1020, 1040, 1040, 1040, 1060, 1040, 1080, 1040, 1100, 1040, 1120, 1040, 1140, 1040, 1160, 1040, 1180, 1040, 1200, 1040, 1220, 1040, 1240, 1040, 1260, 1040, 1280, 1040, 1300, 1040)
+snap_radius = 20.0
+grab_radius = 70.0
+state_flag = &"sawmill.view.boat"
+initial_index = 0
+horizontal_only = true
+
+[node name="Hull" type="Polygon2D" parent="Interactables/Boat"]
+color = Color(0.55, 0.38, 0.22, 1)
+polygon = PackedVector2Array(-70, -25, 70, -25, 45, 25, -45, 25)
+
+[node name="Viewpoint" type="Node2D" parent="Interactables"]
+script = ExtResource("8_view")
+boat = NodePath("../Boat")
+layers = Array[NodePath]([NodePath("../../Art/ViewFar"), NodePath("../../Art/ViewMid"), NodePath("../../Art/ViewNear"), NodePath("../../Art/Reflection/ReflectFar"), NodePath("../../Art/Reflection/ReflectMid")])
+factors = PackedFloat32Array(0.04, 0.12, 0.25, 0.04, 0.12)
 
 [node name="Portals" type="Node2D" parent="."]
 

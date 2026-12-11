@@ -118,7 +118,7 @@ func test_mill_channel_water_follows_sluice_flag() -> void:
 	_nav.start(&"f_a")
 	_walk_to([&"a_to_b", &"town_to_mill"])
 	assert_eq(_nav.current_id(), &"f_mill")
-	var water := _nav.current_frame().get_node(^"Interactables/ChannelWater") as FlagVisible
+	var water := _nav.current_frame().get_node(^"Art/ChannelWater") as FlagVisible
 	assert_not_null(water)
 	assert_false(water.visible)
 	GameState.set_flag(GameFlags.SAWMILL_SLUICE_SOLVED, true)

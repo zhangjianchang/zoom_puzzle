@@ -4,3 +4,4 @@ extends RefCounted
 
 const ENDING_REACHED := &"game.ending.reached"
 const SAWMILL_SLUICE_SOLVED := &"sawmill.sluice.solved"
+const SAWMILL_VIEW_SOLVED := &"sawmill.view.solved"
