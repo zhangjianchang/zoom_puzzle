@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://frames/f_mill/view_symbol_part.gd" id="7_part"]
 [ext_resource type="Script" path="res://frames/f_mill/mill_viewpoint.gd" id="8_view"]
 [ext_resource type="Script" path="res://frames/f_mill/mill_machinery.gd" id="9_mach"]
+[ext_resource type="Script" path="res://components/new_mark.gd" id="10_mark"]
 
 [node name="Frame" type="Node2D"]
 script = ExtResource("1_frame")
@@ -87,6 +88,24 @@ script = ExtResource("8_view")
 boat = NodePath("../Boat")
 layers = Array[NodePath]([NodePath("../../Art/ViewFar"), NodePath("../../Art/ViewMid"), NodePath("../../Art/ViewNear"), NodePath("../../Art/Reflection/ReflectFar"), NodePath("../../Art/Reflection/ReflectMid")])
 factors = PackedFloat32Array(0.04, 0.12, 0.25, 0.04, 0.12)
+
+[node name="ChannelMark" type="Node2D" parent="Interactables"]
+script = ExtResource("10_mark")
+rect = Rect2(300, 760, 1000, 140)
+appears_when = Array[StringName]([&"sawmill.sluice.solved"])
+seen_flag = &"sawmill.channel.seen"
+
+[node name="GearsDoorMark" type="Node2D" parent="Interactables"]
+script = ExtResource("10_mark")
+rect = Rect2(1320, 100, 560, 380)
+appears_when = Array[StringName]([&"sawmill.view.solved"])
+seen_flag = &"sawmill.gears_door.seen"
+
+[node name="MachineryMark" type="Node2D" parent="Interactables"]
+script = ExtResource("10_mark")
+rect = Rect2(1340, 520, 400, 340)
+appears_when = Array[StringName]([&"sawmill.gears.solved"])
+seen_flag = &"sawmill.machinery.seen"
 
 [node name="Portals" type="Node2D" parent="."]
 

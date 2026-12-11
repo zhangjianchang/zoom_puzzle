@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://debug/auto_tour.gd" id="6_tour"]
 [ext_resource type="Script" path="res://zoom/snapshot_cache.gd" id="4_snap"]
 [ext_resource type="PackedScene" path="res://fx/screen_grain.tscn" id="7_grain"]
+[ext_resource type="Script" path="res://ui/solve_cue.gd" id="8_cue"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_main")
@@ -24,6 +25,12 @@ snapshots = NodePath("../SnapshotCache")
 one_shot = true
 
 [node name="ScreenGrain" parent="." instance=ExtResource("7_grain")]
+
+[node name="SolveCue" type="CanvasLayer" parent="." node_paths=PackedStringArray("nav")]
+layer = 5
+script = ExtResource("8_cue")
+nav = NodePath("../ZoomNavigator")
+out_cue_flags = Array[StringName]([&"sawmill.sluice.solved", &"sawmill.gears.solved"])
 
 [node name="PerfHud" parent="." node_paths=PackedStringArray("nav", "snapshots") instance=ExtResource("5_hud")]
 nav = NodePath("../ZoomNavigator")

@@ -272,3 +272,29 @@ func test_mill_machinery_runs_when_mill_is_live_inner() -> void:
 	var machinery := mill.get_node(^"Art/Machinery") as MillMachinery
 	assert_true(machinery.can_process())
 	assert_true(machinery.is_running())
+
+
+# --- solve feedback -------------------------------------------------------------------------
+
+func test_sluice_solve_cues_out_and_marks_channel() -> void:
+	var cue := SolveCue.new()
+	cue.nav = _nav
+	cue.out_cue_flags = [&"sawmill.sluice.solved", &"sawmill.gears.solved"]
+	add_child_autofree(cue)
+	var lever := _sluice()
+	_solve(lever)
+	assert_true(cue.is_cueing_out())
+	assert_true(_nav.zoom_out(true))
+	assert_false(cue.is_cueing_out())
+	assert_eq(_nav.current_id(), &"f_mill")
+	var mark := _nav.current_frame().get_node(^"Interactables/ChannelMark") as NewMark
+	assert_true(mark.is_showing())
+
+
+func test_main_scene_wires_solve_cue() -> void:
+	var main := (load("res://main.tscn") as PackedScene).instantiate()
+	add_child_autofree(main)
+	var cue := main.get_node(^"SolveCue") as SolveCue
+	assert_not_null(cue)
+	assert_eq(cue.nav, main.get_node(^"ZoomNavigator"))
+	assert_eq(cue.out_cue_flags, [&"sawmill.sluice.solved", &"sawmill.gears.solved"] as Array[StringName])
