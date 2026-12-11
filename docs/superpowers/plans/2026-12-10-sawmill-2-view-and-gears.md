@@ -13,6 +13,7 @@
 **这份计划相对规格的取舍**（作者审计划时请确认）：
 - **齿轮一直在预览**：规格写“按住水车预览”。灰盒里改为只要齿轮链没卡死，咬上的齿轮就一直按各自的转速转，锯子曲柄接上了就看得到它往哪边、转多快。效果相同，少一种操作；因为齿轮箱要等视点对齐后才打开，不会因为预览方便就被逐个试出来。
 - **视点对齐解开后船锁住**：规格说“之后再拖船也行”，又说“解开后在任何地方看都是对齐后的样子”。两者冲突时按后者：解开后船锁在对齐点，符号一直完整。
+- **加了一个灰盒的解开反馈（Task 5）**：规格里靠上色晕开和提示系统引导玩家，灰盒里都还没有；试玩时解开水闸后不知道该往外走，所以先加一个闪光、一个“往外”提示和外景里新变化处的描边。
 - **木盖弹开、水车吱吱响**：灰盒不做动画，齿轮箱入口出现前用框架默认的灰色遮盖块。
 
 ## Global Constraints
@@ -35,6 +36,7 @@
 2. 齿轮放到一个会和别的齿轮压在一起的孔上：整条链卡死，什么都不转，不会判定解开；放到被占的孔上两个齿轮互换。
 3. 画面被释放重建，或作为快照、作为外层入口里的实时内层显示时：船和齿轮回到标记记着的位置，三层景物在**第一次绘制前**就已经平移到位（不是等到下一帧 `_process`），已解开的船和齿轮保持锁住。
 4. 拖船拖到一半转场开始：船回到上次的吸附点，三层景物也跟着回去，不停在半路。
+6. 解开反馈：解开水闸时出现“往外”提示，缩回去就消失；视点对齐解开时只闪一下、不提示往外；`NewMark` 只在它所在画面是当前画面时计时，所以在外层入口里被看到不算“看过”。
 5. 齿轮箱解开后，外景的水车和锯子在外景是当前画面时、以及外景作为全景入口里的实时内层时都在转（它们不能挂在 `Interactables` 下）。
 
 ---
@@ -222,3 +224,42 @@ func test_every_solution_is_h1_16_and_saw_12() -> void:
   - 这几组 `--set` 和其余齿轮的初始托盘位（36→0、18→1、16→2、12→3、8→4）不冲突。
   - 删掉 `*_mid.png`。用 Read 看：齿数数得清；诱饵截图里锯子曲柄转向和水车相反；解开截图里两者同向。
 - [ ] **Step 6: 提交** `feat(sawmill): gearbox puzzle behind the viewpoint; mill wheel and saw run once solved`
+
+### Task 5: 解开反馈（灰盒）
+
+试玩里发现：水闸解开后画面上没有任何信号，玩家不知道该缩回外景看。正式的上色晕开在第 5 份计划、提示系统在第 4 份计划；这里只做两样很轻的东西，美术阶段可以换皮但保留逻辑。
+
+**Files:**
+- Create: `ui/solve_cue.gd`（`class_name SolveCue extends CanvasLayer`）
+- Create: `components/new_mark.gd`（`class_name NewMark extends Node2D`）
+- Modify: `main.tscn`（加 `SolveCue` 节点，`layer = 5`，`nav` 指向 `ZoomNavigator`）
+- Modify: `frames/f_mill/frame.tscn`（加三个 `NewMark`）
+- Test: `tests/unit/test_solve_cue.gd`、`tests/unit/test_new_mark.gd`、`tests/integration/test_sawmill_route.gd`
+
+**Interfaces:**
+- `SolveCue`：
+  - `@export var nav: ZoomNavigator`（可为空，测试里不接）
+  - `@export var out_cue_flags: Array[StringName]` —— 场景里设为 `[&"sawmill.sluice.solved", &"sawmill.gears.solved"]`（解开后下一步在外层的谜；视点对齐解开后下一步就在本画面，不提示往外）
+  - `static func is_solve_flag(key: StringName, value: Variant) -> bool` —— `key` 以 `.solved` 结尾且 `value == true`
+  - `func is_flashing() -> bool`、`func is_cueing_out() -> bool`
+  - 行为：收到 `GameState.flag_changed` 且 `is_solve_flag` → 全屏白色 `ColorRect`（`mouse_filter = IGNORE`）透明度 0 → 0.22 → 0，共 0.7 秒；键在 `out_cue_flags` 里时再开始“往外”提示：屏幕四边各一条约 80 像素宽、往里渐隐的亮带，透明度在 0.05–0.2 之间以 1.6 秒为周期起伏，直到 `nav.transition_started` 发出 `&"out"`（或调用 `clear_out_cue()`）。都不拦鼠标。
+- `NewMark`（放在画面的 `Interactables` 下，所以只有画面是当前画面时才计时；作为快照或实时内层时仍然画出来，这正是玩家缩回外层时看到的提示）：
+  - `@export var rect: Rect2`、`@export var appears_when: Array[StringName]`、`@export var seen_flag: StringName`
+  - `const SEEN_SEC := 2.5`
+  - `func is_showing() -> bool` —— `appears_when` 全部为真且 `seen_flag` 为假
+  - 行为：显示时在 `rect` 外围画一圈约 12 像素宽的暖黄色（`Color(1.0, 0.93, 0.6)`，不用线索红）描边，透明度起伏；`_process` 里累计显示时长，到 `SEEN_SEC` 设 `seen_flag`、隐藏。监听 `flag_changed` 刷新显示。
+- `f_mill` 里三个 `NewMark`（新状态标记 `sawmill.channel.seen`、`sawmill.gears_door.seen`、`sawmill.machinery.seen`）：
+  - `Interactables/ChannelMark`：`rect = Rect2(300, 760, 1000, 140)`，`appears_when = [sawmill.sluice.solved]`
+  - `Interactables/GearsDoorMark`：`rect = Rect2(1360, 140, 480, 300)` 再往外扩 40（套在入口框外面），`appears_when = [sawmill.view.solved]`
+  - `Interactables/MachineryMark`：套住水车和锯子，`appears_when = [sawmill.gears.solved]`
+  - 三者都不能盖到入口矩形里面（描边画在入口框外圈之外）。
+
+- [ ] **Step 1: 写测试**
+  - `test_solve_cue.gd`：`is_solve_flag(&"sawmill.sluice.solved", true)` 为真，`(&"sawmill.sluice.stone1", 2)`、`(&"sawmill.sluice.solved", false)`、`(&"game.ending.reached", true)` 为假；设 `sawmill.view.solved` 后 `is_flashing()` 为真、`is_cueing_out()` 为假；设 `sawmill.sluice.solved` 后 `is_cueing_out()` 为真，`clear_out_cue()` 后为假；等 1 秒后 `is_flashing()` 为假。
+  - `test_new_mark.gd`：条件没满足时不显示；满足后显示；在树里处理 `SEEN_SEC + 0.5` 秒（用 `await wait_seconds`）后 `seen_flag` 为真、不再显示；父节点 `PROCESS_MODE_DISABLED` 时等同样久，`seen_flag` 仍为假、仍显示。
+  - `test_sawmill_route.gd` → `test_sluice_solve_cues_out_and_marks_channel`：用 `main.tscn` 走到 `f_sluice`，把三块石头拖到解（同计划 1 的测试做法）；`SolveCue.is_cueing_out()` 为真；`zoom_out(true)` 后为假；`f_mill` 的 `Interactables/ChannelMark.is_showing()` 为真。
+- [ ] **Step 2: 跑，确认失败**
+- [ ] **Step 3: 实现，跑 `--import`**
+- [ ] **Step 4: 跑三个测试文件和完整测试，全过**
+- [ ] **Step 5: 真窗口截图**：`... -- f_mill --set=sawmill.sluice.solved=true` → `mill_new_channel.png`；用 Read 看：水渠外围有一圈暖黄描边，没有压进入口框。删掉 `*_mid.png`。
+- [ ] **Step 6: 提交** `feat(ui): solve flash, zoom-out cue and new-change marks in graybox`
