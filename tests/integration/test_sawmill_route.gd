@@ -676,9 +676,19 @@ func test_water_stone_reads_as_the_ring_run() -> void:
 	assert_almost_eq(stone.bar_alpha(0), 0.3, 0.001)
 	assert_almost_eq(stone.bar_alpha(stone.bar_count() - 1), 1.0, 0.001)
 	assert_eq(stone.saw_bar(), 2)
+	assert_lt(WaterStone.SAW_TEETH * WaterStone.SAW_TOOTH.x, WaterStone.BAR_SPACING / 2.0 - WaterStone.BAR_WIDTH / 2.0,
+			"the saw sign cannot reach toward a neighbouring groove")
+	assert_eq(WaterStone.SAW_TEETH % 2, 1, "the middle tooth tip sits on the groove's axis")
 	# Clear of the portal rings and the viewpoint layers.
 	var body := Rect2(stone.position + WaterStone.BODY.position, WaterStone.BODY.size)
 	assert_true(Rect2(640, 60, 640, 420).encloses(body), "stone body %s" % body)
+
+
+func test_knot_dial_dead_radius_matches_hub() -> void:
+	var knot_frame := (load("res://frames/f_knot/frame.tscn") as PackedScene).instantiate() as Frame
+	add_child_autofree(knot_frame)
+	var dial := knot_frame.get_node(^"Interactables/Lock/Dial") as Rotatable
+	assert_eq(dial.dead_radius, KnotLock.HUB_RADIUS, "rim and hub are exclusive only while these agree")
 
 
 func test_spoons_follow_knot_flag() -> void:

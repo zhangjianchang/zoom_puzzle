@@ -10,10 +10,11 @@ extends Node2D
 const WOOD := Color(0.9, 0.79, 0.6)
 const RING := Color(0.58, 0.42, 0.26)
 const INK := Color(0.15, 0.13, 0.12)
-## Stroke widths in bench units (4 and 12 px in f_logend): a magnified view draws them thicker by
+## Pixels per bench unit in f_logend. Stroke widths in bench units (4 and 12 px in f_logend): a magnified view draws them thicker by
 ## the same factor, so its rings match the log end's where it shows inside a portal.
-const RING_WIDTH := 4.0 / 2.4
-const BARK_WIDTH := 12.0 / 2.4
+const BASE_SCALE := 2.4
+const RING_WIDTH := 4.0 / BASE_SCALE
+const BARK_WIDTH := 12.0 / BASE_SCALE
 ## Points per full circle: never fewer than ARC_POINTS (all of f_logend), and enough to keep each
 ## chord within ARC_CHORD px so the magnified rings stay round.
 const ARC_POINTS := 128
@@ -22,7 +23,7 @@ const ARC_CHORD := 30.0
 ## The bench point drawn at this node's origin.
 @export var view_origin: Vector2 = Vector2(560, 350)
 ## Pixels per bench unit.
-@export var view_scale: float = 2.4
+@export var view_scale: float = BASE_SCALE
 
 
 func _ready() -> void:

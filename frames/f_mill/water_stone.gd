@@ -23,10 +23,12 @@ const EDGE_WIDTH := 6.0
 const MOSS_OFFSETS: PackedVector2Array = [Vector2(-16, -12), Vector2(15, -36), Vector2(-13, -62)]
 const MOSS_RADII: PackedFloat32Array = [11.0, 8.0, 7.0]
 const MOSSY_BARS := 2
-## Saw sign: a blade with teeth pointing down, this far above the marked groove's top.
-const SAW_GAP := 14.0
-const SAW_TEETH := 4
-const SAW_TOOTH := Vector2(9, 9)
+## Saw sign: a blade with teeth pointing down, this far above the marked groove's top. An odd tooth
+## count puts the middle tip on the groove's axis, and the sign stays narrower than the clear gap
+## between grooves so it cannot be read as a neighbour's.
+const SAW_GAP := 6.0
+const SAW_TEETH := 3
+const SAW_TOOTH := Vector2(6, 8)
 const SAW_BACK := 8.0
 
 const STONE := Color(0.62, 0.62, 0.6)
