@@ -283,16 +283,26 @@ func _finish_in(def: PortalDef, instant: bool, undo: bool = false) -> void:
 		child = _win.take(pool, def.target)
 	if child == null:
 		child = _win.instantiate(def.target)
-	var holder := old.get_portal(def.id)
-	_win.world.add_child(old)
-	old.transform = ZoomMath.outer_transform_for(holder.rect)
-	holder.attach_live(child)
 	if undo:
 		_stack.restore(_popped)
 	else:
 		_stack.push(old_id, def.id, def.target)
-	_win.outer = old
-	_win.set_outer([old_id, def.id])
+	var top := _stack.peek()
+	if top == [old_id, def.id]:
+		var holder := old.get_portal(def.id)
+		_win.world.add_child(old)
+		old.transform = ZoomMath.outer_transform_for(holder.rect)
+		holder.attach_live(child)
+		_win.outer = old
+		_win.set_outer(top)
+	else:
+		# Entering a frame already on the path truncated the stack: the outer is the
+		# path's previous frame (or the default outer), not the frame we just left.
+		LiveWindow.detach(child)
+		_win.world.add_child(child)
+		child.transform = Transform2D.IDENTITY
+		pool.append(old)
+		_win.set_outer(top if not top.is_empty() else _default_outer(def.target))
 	_win.current = child
 	_win.current_id = def.target
 	_win.apply(pool)

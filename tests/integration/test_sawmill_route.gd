@@ -443,3 +443,42 @@ func test_main_scene_wires_solve_cue() -> void:
 	assert_not_null(cue)
 	assert_eq(cue.nav, main.get_node(^"ZoomNavigator"))
 	assert_eq(cue.out_cue_flags, [&"sawmill.sluice.solved", &"sawmill.gears.solved"] as Array[StringName])
+
+
+# --- log end grain and the small loop -------------------------------------------------------
+
+func test_pith_follows_flip() -> void:
+	var frame := (load("res://frames/f_logend/frame.tscn") as PackedScene).instantiate() as Frame
+	add_child_autofree(frame)
+	var art := frame.get_node(^"Art/LogEnd") as LogEndArt
+	var door := (load("res://data/frames/f_logend.tres") as FrameDef).portals[0].rect
+	assert_eq(art.pith(), Vector2(1032, 552))
+	assert_true(door.has_point(art.pith()))
+	GameState.set_flag(GameFlags.SAWMILL_BENCH_FLIPPED, true)
+	assert_true(art.is_flipped())
+	assert_eq(art.pith(), Vector2(888, 648))
+	assert_true(door.has_point(art.pith()))
+
+
+func test_small_loop_returns_to_mill() -> void:
+	watch_signals(_nav)
+	_solve_bench(_bench(), false)
+	assert_true(_nav.zoom_in(&"bench_to_logend", true))
+	assert_true(_nav.zoom_in(&"logend_to_mill", true))
+	assert_eq(_nav.current_id(), &"f_mill")
+	assert_eq(_nav.nav_depth(), 2)
+	assert_eq(_nav.outer_id(), &"f_town")
+	assert_signal_not_emitted(_nav, "loop_closed")
+	assert_false(GameState.get_flag(GameFlags.ENDING_REACHED))
+	assert_true(_nav.zoom_out(true))
+	assert_eq(_nav.current_id(), &"f_town")
+
+
+func test_loop_then_back_into_bench() -> void:
+	_solve_bench(_bench(), false)
+	assert_true(_nav.zoom_in(&"bench_to_logend", true))
+	assert_true(_nav.zoom_in(&"logend_to_mill", true))
+	assert_true(_nav.zoom_in(&"mill_to_bench", true))
+	assert_true(_nav.zoom_in(&"bench_to_logend", true))
+	assert_eq(_nav.current_id(), &"f_logend")
+	assert_lte(_nav.nav_depth(), 4)
