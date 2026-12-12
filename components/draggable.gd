@@ -42,6 +42,8 @@ var _drag_start_y: float = 0.0
 var _turn: int = 0
 var _press_pos: Vector2 = Vector2.ZERO
 var _moved_past_slop: bool = false
+## z_index the piece had before a drag raised it above its siblings.
+var _rest_z: int = 0
 
 
 func _ready() -> void:
@@ -51,7 +53,8 @@ func _ready() -> void:
 		position = snap_points[_index]
 	var stored_turn: int = int(GameState.get_flag(turn_flag, initial_turn))
 	_turn = stored_turn if stored_turn >= 0 and stored_turn < turn_steps else initial_turn
-	rotation = _turn_angle()
+	if turn_steps > 1:
+		rotation = _turn_angle()  # a piece that cannot turn keeps its authored rotation
 
 
 func _notification(what: int) -> void:
@@ -77,14 +80,17 @@ func turn() -> void:
 		return
 	_turn = (_turn + 1) % turn_steps
 	rotation = _turn_angle()
-	GameState.set_flag(turn_flag, _turn)
+	if turn_flag != &"":
+		GameState.set_flag(turn_flag, _turn)
 	turned.emit(_turn)
 
 
-## The pointer let go at `parent_pos`: a click on a turnable piece turns it, anything else commits the drag.
+## The pointer let go at `parent_pos` (which counts as a last drag_to): a click on a turnable
+## piece turns it, anything else commits the drag.
 func release(parent_pos: Vector2) -> void:
 	if not _dragging:
 		return
+	drag_to(parent_pos)
 	if turn_steps > 1 and not _moved_past_slop:
 		cancel_drag()
 		turn()
@@ -100,6 +106,7 @@ func begin_drag(parent_pos: Vector2) -> bool:
 	_moved_past_slop = false
 	_grab_offset = position - parent_pos
 	_drag_start_y = position.y
+	_raise()
 	return true
 
 
@@ -116,6 +123,7 @@ func end_drag() -> void:
 	if not _dragging:
 		return
 	_dragging = false
+	_lower()
 	var target: int = _nearest_point(position)
 	if target < 0:
 		target = _index
@@ -144,7 +152,20 @@ func cancel_drag() -> void:
 	if not _dragging:
 		return
 	_dragging = false
+	_lower()
 	position = snap_points[_index]
+
+
+## The held piece draws above its siblings. A z lift, not a reorder: tree order is the input
+## priority between siblings (e.g. small gears over big ones), and cancel_drag() runs while the
+## parent is propagating its process mode, when the tree refuses move_child().
+func _raise() -> void:
+	_rest_z = z_index
+	z_index = _rest_z + 1
+
+
+func _lower() -> void:
+	z_index = _rest_z
 
 
 func _turn_angle() -> float:

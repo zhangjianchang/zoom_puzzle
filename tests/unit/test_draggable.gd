@@ -109,6 +109,7 @@ func test_disabling_parent_mid_drag_cancels() -> void:
 	p[0].get_parent().process_mode = Node.PROCESS_MODE_DISABLED
 	assert_false(p[0].is_dragging())
 	assert_eq(p[0].position, Vector2(100, 100))
+	assert_eq(p[0].z_index, 0, "no longer drawn as held")
 	assert_eq(GameState.get_flag(&"t.d0", -1), -1)
 
 
@@ -290,20 +291,87 @@ func test_swap_keeps_each_turn() -> void:
 
 func test_grab_size_rect() -> void:
 	var p := _make_turnable()
-	p[0].grab_size = Vector2(96, 400)
-	p[0].grab_radius = 10.0
+	for d: Draggable in p:
+		d.grab_size = Vector2(96, 400)
+		d.grab_radius = 10.0
 	assert_true(p[0].begin_drag(p[0].position + Vector2(0, 180)))
 	p[0].cancel_drag()
-	assert_false(p[1].begin_drag(p[1].position + Vector2(60, 0)))
+	assert_false(p[1].begin_drag(p[1].position + Vector2(60, 0)), "60 px out in x is past the rect's half width 48")
+	assert_false(p[1].begin_drag(p[1].position + Vector2(0, 210)), "210 px out in y is past the rect's half height 200")
 
 
 func test_non_turnable_click_behaves_as_before() -> void:
 	var p := _make()
+	p[0].turn_flag = &"t.turn0"
+	p[0].rotation = 0.3
 	watch_signals(p[0])
 	p[0].begin_drag(p[0].position)
 	p[0].release(p[0].position)
 	assert_signal_emitted(p[0], "snapped")
-	assert_eq(GameState.get_flag(p[0].turn_flag, -1), -1)
+	assert_signal_not_emitted(p[0], "turned")
+	assert_eq(p[0].index(), 0)
+	assert_almost_eq(p[0].rotation, 0.3, 0.001)
+	assert_eq(GameState.get_flag(&"t.turn0", -1), -1)
+
+
+func test_release_point_counts_toward_the_drag() -> void:
+	var p := _make_turnable()
+	p[0].begin_drag(p[0].position)
+	# No motion reported between the press and the release: the release point alone moved far.
+	p[0].release(Vector2(POINTS[3]))
+	assert_eq(p[0].turn_index(), 0, "not a click")
+	assert_eq(p[0].index(), 3)
+	assert_eq(GameState.get_flag(&"t.d0"), 3)
+
+
+func test_non_turnable_keeps_authored_rotation() -> void:
+	var parent := Node2D.new()
+	add_child_autofree(parent)
+	var d := Draggable.new()
+	d.snap_points = PackedVector2Array(POINTS)
+	d.state_flag = &"t.r"
+	d.rotation = 0.5
+	parent.add_child(d)
+	assert_almost_eq(d.rotation, 0.5, 0.001)
+
+
+func test_turn_without_flag_name_writes_no_flag() -> void:
+	var parent := Node2D.new()
+	add_child_autofree(parent)
+	var d := Draggable.new()
+	d.snap_points = PackedVector2Array(POINTS)
+	d.state_flag = &"t.e"
+	d.turn_steps = 2
+	parent.add_child(d)
+	watch_signals(d)
+	d.turn()
+	assert_eq(d.turn_index(), 1)
+	assert_almost_eq(d.rotation, PI, 0.001)
+	assert_signal_emitted_with_parameters(d, "turned", [1])
+	assert_eq(GameState.get_flag(&"", -1), -1, "no flag under an empty name")
+
+
+## True when sibling `a` is drawn after (on top of) sibling `b`: a higher z_index, or the same
+## z_index and later in the tree.
+func _draws_above(a: CanvasItem, b: CanvasItem) -> bool:
+	if a.z_index != b.z_index:
+		return a.z_index > b.z_index
+	return a.get_index() > b.get_index()
+
+
+func test_held_piece_draws_above_later_siblings() -> void:
+	var p := _make()
+	assert_true(p[0].begin_drag(p[0].position))
+	p[0].drag_to(p[1].position)  # held over an occupied point
+	assert_true(_draws_above(p[0], p[1]), "above the occupant it is held over")
+	assert_true(_draws_above(p[0], p[2]))
+	p[0].end_drag()
+	assert_false(_draws_above(p[0], p[1]), "back in authored order after the drop")
+	assert_false(_draws_above(p[0], p[2]))
+	assert_true(p[0].begin_drag(p[0].position))
+	assert_true(_draws_above(p[0], p[2]))
+	p[0].cancel_drag()
+	assert_false(_draws_above(p[0], p[2]), "back in authored order after a cancel")
 
 
 func test_input_click_without_motion_turns_in_place() -> void:
