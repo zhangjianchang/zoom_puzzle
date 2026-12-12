@@ -199,6 +199,61 @@ func test_stress_200_cycles() -> void:
 	assert_true(ok, "all 1200 zooms accepted; per-cycle invariants held")
 
 
+# --- entering a frame already on the nav path --------------------------------------------------
+
+## The live outer instance: the Frame whose portal holds the current frame, or null.
+func _outer_frame() -> Frame:
+	var holder := _nav.current_frame().get_parent() as ZoomPortal
+	if holder == null:
+		return null
+	return holder.get_parent().get_parent() as Frame
+
+
+## f_b -> f_c -> f_a -> (a_secret) f_c: entering f_c again truncates the stack to
+## [f_b, b_to_c], so the outer is the path's f_b, not the f_a just left.
+func _assert_in_f_c_under_f_b() -> void:
+	assert_eq(_nav.current_id(), &"f_c")
+	assert_eq(_nav.outer_id(), &"f_b")
+	assert_eq(_nav.nav_depth(), 1)
+	assert_lt(_transform_error(_nav.current_frame().global_transform), EPS)
+	var outer := _outer_frame()
+	assert_not_null(outer, "the current frame sits in a live outer")
+	if outer != null:
+		assert_eq(outer.frame_id, &"f_b")
+		assert_eq((_nav.current_frame().get_parent() as ZoomPortal).portal_id, &"b_to_c")
+	assert_eq(_count_frames(_nav), _nav.live_frame_count(), "no stray frames in the world")
+
+
+func test_entering_frame_on_path_takes_outer_from_path() -> void:
+	watch_signals(_nav)
+	_nav.start(&"f_b")
+	for pid: StringName in [&"b_to_c", &"c_to_a", &"a_secret"]:
+		assert_true(_nav.zoom_in(pid, true))
+	assert_signal_emit_count(_nav, "loop_closed", 1, "only reaching f_a (the start) closes the loop")
+	await wait_process_frames(1)  # let replaced frames finish queue_free
+	_assert_in_f_c_under_f_b()
+	assert_true(_nav.zoom_out(true))
+	assert_eq(_nav.current_id(), &"f_b")
+	assert_eq(_nav.nav_depth(), 0)
+	assert_lt(_transform_error(_nav.current_frame().global_transform), EPS)
+	await wait_process_frames(1)
+	assert_eq(_count_frames(_nav), _nav.live_frame_count())
+
+
+func test_entering_frame_on_path_animated() -> void:
+	_nav.start(&"f_b")
+	assert_true(_nav.zoom_in(&"b_to_c", true))
+	assert_true(_nav.zoom_in(&"c_to_a", true))
+	assert_true(_nav.zoom_in(&"a_secret"))
+	await wait_for_signal(_nav.transition_finished, 3.0)
+	await wait_process_frames(3)  # deferred instantiation fills the rest of the live window
+	_assert_in_f_c_under_f_b()
+	assert_true(_nav.zoom_out())
+	await wait_for_signal(_nav.transition_finished, 3.0)
+	assert_eq(_nav.current_id(), &"f_b")
+	assert_lt(_transform_error(_nav.current_frame().global_transform), EPS)
+
+
 func test_zoom_in_rejects_hidden_portal() -> void:
 	GameState.set_flag(GameFlags.ENDING_REACHED, false)  # a_secret is hidden until the ending
 	_nav.start(&"f_a")

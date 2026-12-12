@@ -296,8 +296,10 @@ func _finish_in(def: PortalDef, instant: bool, undo: bool = false) -> void:
 		_win.outer = old
 		_win.set_outer(top)
 	else:
-		# Entering a frame already on the path truncated the stack: the outer is the
-		# path's previous frame (or the default outer), not the frame we just left.
+		# The top entry is not [old_id, def.id] in two cases: (a) entering a frame already on
+		# the path truncated the stack, so the outer is the path's previous frame, not the
+		# frame we just left; (b) a scrub-out spring-back from an empty stack (undo with
+		# nothing popped). An empty stack falls back to the default outer.
 		LiveWindow.detach(child)
 		_win.world.add_child(child)
 		child.transform = Transform2D.IDENTITY
