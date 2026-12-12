@@ -1,6 +1,8 @@
 extends GutTest
 
 const GRAPH_PATH := "res://data/world_graph.tres"
+const KNOT_DIAL := &"sawmill.knot.dial"
+const BACK_TO_KNOT: Array[StringName] = [&"a_to_b", &"town_to_mill", &"mill_to_bench", &"bench_to_logend", &"logend_to_knot"]
 
 var _nav: ZoomNavigator
 
@@ -482,3 +484,168 @@ func test_loop_then_back_into_bench() -> void:
 	assert_true(_nav.zoom_in(&"bench_to_logend", true))
 	assert_eq(_nav.current_id(), &"f_logend")
 	assert_lte(_nav.nav_depth(), 4)
+
+
+# --- knot dial ------------------------------------------------------------------------------
+
+## Solves the bench (upright, or as the whole log turned 180 degrees) and walks through the log
+## end into the knot.
+func _knot(flipped: bool = false) -> KnotLock:
+	_solve_bench(_bench(), flipped)
+	_walk_to([&"bench_to_logend", &"logend_to_knot"])
+	return _nav.current_frame().get_node(^"Interactables/Lock") as KnotLock
+
+
+func _dial(lock: KnotLock) -> Rotatable:
+	return lock.get_node(^"Dial") as Rotatable
+
+
+func _turn(dial: Rotatable, times: int) -> void:
+	for i: int in times:
+		dial.turn()
+
+
+## A left press and release at `offset` in `node`'s own space, the way a pointer would.
+func _click(node: Node2D, offset: Vector2) -> void:
+	for pressed: bool in [true, false]:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_LEFT
+		ev.pressed = pressed
+		ev.position = node.get_global_transform_with_canvas() * offset
+		get_viewport().push_input(ev, true)
+
+
+## Zooms out from the knot to the study, checks the old knot was freed, and walks back in.
+func _leave_and_return(old: KnotLock) -> KnotLock:
+	for expected: StringName in [&"f_logend", &"f_bench", &"f_mill", &"f_town", &"f_a"]:
+		assert_true(_nav.zoom_out(true))
+		assert_eq(_nav.current_id(), expected)
+	await wait_process_frames(1)
+	assert_false(is_instance_valid(old), "f_knot left the live window and was freed")
+	_walk_to(BACK_TO_KNOT)
+	assert_eq(_nav.current_id(), &"f_knot")
+	return _nav.current_frame().get_node(^"Interactables/Lock") as KnotLock
+
+
+func test_knot_portal_always_open() -> void:
+	_knot()
+	assert_eq(_nav.current_id(), &"f_knot")
+
+
+func test_shortcut_count_springs_back() -> void:
+	var lock := _knot()
+	var dial := _dial(lock)
+	_turn(dial, 7)  # the saw mark counted from the stone's right end, not from the bark
+	lock.press()
+	assert_false(lock.is_solved())
+	assert_false(GameState.get_flag(GameFlags.SAWMILL_KNOT_SOLVED))
+	assert_eq(dial.step_index(), 0)
+	assert_eq(GameState.get_flag(KNOT_DIAL), 0)
+	assert_false(dial.locked)
+
+
+func test_counting_from_bark_solves() -> void:
+	var lock := _knot()
+	var dial := _dial(lock)
+	_turn(dial, 9)
+	lock.press()
+	assert_true(GameState.get_flag(GameFlags.SAWMILL_KNOT_SOLVED))
+	assert_true(lock.is_solved())
+	assert_true(dial.locked)
+	dial.turn()
+	lock.press()
+	assert_eq(dial.step_index(), 9)
+	assert_eq(GameState.get_flag(KNOT_DIAL), 9)
+
+
+func test_dial_and_hub_via_input() -> void:
+	var lock := _knot()
+	var dial := _dial(lock)
+	_click(dial, Vector2(0, -120))
+	assert_eq(dial.step_index(), 1, "a click on the rim turns one step")
+	_click(lock, Vector2.ZERO)
+	assert_eq(dial.step_index(), 0, "a click on the hub tries the lock: wrong, so it springs back")
+	assert_false(lock.is_solved())
+	# Turn-then-try on one click would land on 9 and open the lock: neither click does both.
+	_turn(dial, 8)
+	_click(lock, Vector2.ZERO)
+	assert_eq(dial.step_index(), 0, "the hub only tries")
+	assert_false(lock.is_solved())
+	_turn(dial, 8)
+	_click(dial, Vector2(0, -120))
+	assert_eq(dial.step_index(), 9)
+	assert_false(lock.is_solved(), "the rim only turns")
+	_click(lock, Vector2.ZERO)
+	assert_true(lock.is_solved())
+	assert_eq(dial.step_index(), 9)
+
+
+func test_dial_count_survives_leaving() -> void:
+	var old := _knot()
+	_turn(_dial(old), 4)
+	var lock: KnotLock = await _leave_and_return(old)
+	assert_eq(_dial(lock).step_index(), 4)
+	assert_false(_dial(lock).locked)
+
+
+func test_rebuilt_knot_stays_solved() -> void:
+	var old := _knot()
+	_turn(_dial(old), 9)
+	old.press()
+	assert_true(old.is_solved())
+	var lock: KnotLock = await _leave_and_return(old)
+	var dial := _dial(lock)
+	assert_eq(dial.step_index(), 9)
+	assert_true(dial.locked)
+	dial.turn()
+	lock.press()
+	assert_eq(dial.step_index(), 9)
+
+
+func test_live_knot_in_logend_is_not_interactive() -> void:
+	_solve_bench(_bench(), false)
+	_walk_to([&"bench_to_logend"])
+	assert_eq(_nav.current_id(), &"f_logend")
+	var knot: Frame = null
+	for child: Node in _nav.current_frame().get_portal(&"logend_to_knot").get_children():
+		if child is Frame:
+			knot = child as Frame
+	assert_not_null(knot, "f_knot is live inside f_logend")
+	var lock := knot.get_node(^"Interactables/Lock") as KnotLock
+	var dial := _dial(lock)
+	assert_false(lock.can_process())
+	assert_false(dial.can_process())
+	_click(dial, Vector2(0, -120))
+	assert_eq(dial.step_index(), 0)
+	# Entering the knot makes it interactive again.
+	assert_true(_nav.zoom_in(&"logend_to_knot", true))
+	assert_true(lock.can_process())
+	assert_true(dial.can_process())
+
+
+func test_flipped_log_still_opens_the_knot() -> void:
+	var lock := _knot(true)
+	assert_true(GameState.get_flag(GameFlags.SAWMILL_BENCH_FLIPPED))
+	assert_eq(_nav.current_id(), &"f_knot")
+	var dial := _dial(lock)
+	_turn(dial, 9)
+	lock.press()
+	assert_true(lock.is_solved())
+	assert_true(dial.locked)
+
+
+func test_knot_rings_continue_the_log_end() -> void:
+	var log_frame := (load("res://frames/f_logend/frame.tscn") as PackedScene).instantiate() as Frame
+	var knot_frame := (load("res://frames/f_knot/frame.tscn") as PackedScene).instantiate() as Frame
+	add_child_autofree(log_frame)
+	add_child_autofree(knot_frame)
+	var log_end := log_frame.get_node(^"Art/LogEnd") as LogEndArt
+	var rings := knot_frame.get_node(^"Art/Rings") as LogEndArt
+	var door := (load(GRAPH_PATH) as WorldGraph).get_portal(&"f_logend", &"logend_to_knot").rect
+	var zoom := ZoomConst.FRAME_SIZE.x / door.size.x
+	for flipped: bool in [false, true]:
+		GameState.set_flag(GameFlags.SAWMILL_BENCH_FLIPPED, flipped)
+		for k: int in [10, 20]:
+			var at := "flipped=%s k=%d" % [flipped, k]
+			assert_almost_eq(rings.ring_center_view(k), (log_end.ring_center_view(k) - door.position) * zoom, Vector2(0.01, 0.01), at)
+			assert_almost_eq(rings.ring_radius_view(k), log_end.ring_radius_view(k) * zoom, 0.01, at)

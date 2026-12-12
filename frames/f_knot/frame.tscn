@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://zoom/frame.gd" id="1_frame"]
+[ext_resource type="Script" path="res://zoom/graybox_art.gd" id="2_back"]
+[ext_resource type="Script" path="res://zoom/graybox_frame_ring.gd" id="3_front"]
+[ext_resource type="Script" path="res://frames/f_logend/log_end_art.gd" id="4_rings"]
+[ext_resource type="Script" path="res://frames/f_knot/knot_lock.gd" id="5_lock"]
+[ext_resource type="Script" path="res://components/rotatable.gd" id="6_dial"]
+[ext_resource type="Script" path="res://frames/f_knot/dial_face.gd" id="7_face"]
+
+[node name="Frame" type="Node2D"]
+script = ExtResource("1_frame")
+frame_id = &"f_knot"
+
+[node name="Art" type="Node2D" parent="."]
+
+[node name="Back" type="Node2D" parent="Art"]
+script = ExtResource("2_back")
+base_color = Color(0.85098, 0.756863, 0.6, 1)
+label = "F_KNOT"
+
+[node name="Rings" type="Node2D" parent="Art"]
+script = ExtResource("4_rings")
+view_origin = Vector2(860, 700)
+view_scale = 9.6
+
+[node name="Front" type="Node2D" parent="Art"]
+z_index = 1
+script = ExtResource("3_front")
+rects = Array[Rect2]([])
+
+[node name="Interactables" type="Node2D" parent="."]
+
+[node name="Lock" type="Node2D" parent="Interactables"]
+position = Vector2(960, 600)
+script = ExtResource("5_lock")
+dial = NodePath("Dial")
+
+[node name="Dial" type="Node2D" parent="Interactables/Lock"]
+script = ExtResource("6_dial")
+steps = 16
+state_flag = &"sawmill.knot.dial"
+grab_radius = 180.0
+dead_radius = 60.0
+
+[node name="Face" type="Node2D" parent="Interactables/Lock/Dial"]
+script = ExtResource("7_face")
+
+[node name="Portals" type="Node2D" parent="."]

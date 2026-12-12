@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="FrameDef" format=3]
+
+[ext_resource type="PackedScene" path="res://frames/f_knot/frame.tscn" id="1_scene"]
+[ext_resource type="Script" path="res://zoom/frame_def.gd" id="2_fd"]
+
+[resource]
+script = ExtResource("2_fd")
+id = &"f_knot"
+scene = ExtResource("1_scene")
+outer = &"f_logend"
+name_key = "frame.f_knot"

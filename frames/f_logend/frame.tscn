@@ -23,7 +23,7 @@ script = ExtResource("4_logend")
 [node name="Front" type="Node2D" parent="Art"]
 z_index = 1
 script = ExtResource("3_front")
-rects = Array[Rect2]([Rect2(720, 450, 480, 300)])
+rects = Array[Rect2]([Rect2(720, 450, 480, 300), Rect2(720, 840, 480, 300)])
 
 [node name="Interactables" type="Node2D" parent="."]
 
@@ -33,3 +33,8 @@ rects = Array[Rect2]([Rect2(720, 450, 480, 300)])
 script = ExtResource("5_portal")
 portal_id = &"logend_to_mill"
 rect = Rect2(720, 450, 480, 300)
+
+[node name="logend_to_knot" type="Node2D" parent="Portals"]
+script = ExtResource("5_portal")
+portal_id = &"logend_to_knot"
+rect = Rect2(720, 840, 480, 300)

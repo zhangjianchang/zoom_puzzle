@@ -9,3 +9,4 @@ const SAWMILL_GEARS_SOLVED := &"sawmill.gears.solved"
 const SAWMILL_BENCH_SOLVED := &"sawmill.bench.solved"
 ## Set with SAWMILL_BENCH_SOLVED: true when the boards went back as the whole log turned 180 degrees.
 const SAWMILL_BENCH_FLIPPED := &"sawmill.bench.flipped"
+const SAWMILL_KNOT_SOLVED := &"sawmill.knot.solved"

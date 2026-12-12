@@ -8,14 +8,17 @@ extends SceneTree
 ## For each frame id: start there, let snapshots settle, save docs/art/captures/<id>.png (zoom 1,
 ## hidden portals show their cover); then for each visible portal scrub halfway in and save
 ## <id>_to_<target short>_mid.png (f_a -> f_b gives f_a_to_b_mid.png), and scrub back out.
-## ScreenGrain stays on. Project classes and GameState are used untyped: a -s script compiles
-## before autoloads exist.
+## ScreenGrain stays on; the SolveCue flash that a --set solve flag starts is waited out before
+## each grab. Project classes and GameState are used untyped: a -s script compiles before
+## autoloads exist.
 
 const OUT_DIR := "res://docs/art/captures"
 const WINDOW_SIZE := Vector2i(1920, 1080)
 const SETTLE_TIMEOUT_FRAMES := 600
 const MID := 0.5
 const TRANSITION_TIMEOUT_FRAMES := 600
+
+var _cue: Node = null
 
 
 func _initialize() -> void:
@@ -47,6 +50,7 @@ func _run() -> void:
 	var nav: Node = main.get_node(^"ZoomNavigator")
 	var cache: Node = main.get_node(^"SnapshotCache")
 	var game_state: Node = root.get_node(^"GameState")
+	_cue = main.get_node_or_null(^"SolveCue")
 	await process_frame
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
 	var graph: Resource = nav.get(&"graph")
@@ -87,6 +91,10 @@ func _run() -> void:
 
 
 func _grab(file: String) -> Image:
+	var waited := 0
+	while _cue != null and _cue.call(&"is_flashing") and waited < SETTLE_TIMEOUT_FRAMES:
+		await process_frame
+		waited += 1
 	for i: int in range(3):
 		await RenderingServer.frame_post_draw
 	var img := root.get_texture().get_image()
