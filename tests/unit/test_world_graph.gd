@@ -89,7 +89,7 @@ func test_shipped_graph_valid() -> void:
 
 func test_scene_portals_match_defs() -> void:
 	var g := load("res://data/world_graph.tres") as WorldGraph
-	assert_eq(g.frames.size(), 7)
+	assert_eq(g.frames.size(), 9)
 	for fd: FrameDef in g.frames:
 		assert_not_null(fd.scene, "scene for %s" % fd.id)
 		var frame := fd.scene.instantiate() as Frame

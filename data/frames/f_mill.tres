@@ -17,10 +17,17 @@ rect = Rect2(1360, 140, 480, 300)
 target = &"f_gears"
 visible_when = Array[StringName]([&"sawmill.view.solved"])
 
+[sub_resource type="Resource" id="Resource_p2"]
+script = ExtResource("1_pd")
+id = &"mill_to_bench"
+rect = Rect2(1360, 800, 480, 300)
+target = &"f_bench"
+visible_when = Array[StringName]([&"sawmill.gears.solved"])
+
 [resource]
 script = ExtResource("3_fd")
 id = &"f_mill"
 scene = ExtResource("2_scene")
 outer = &"f_town"
-portals = Array[ExtResource("1_pd")]([SubResource("Resource_p0"), SubResource("Resource_p1")])
+portals = Array[ExtResource("1_pd")]([SubResource("Resource_p0"), SubResource("Resource_p1"), SubResource("Resource_p2")])
 name_key = "frame.f_mill"

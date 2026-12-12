@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FrameDef" format=3]
+
+[ext_resource type="Script" path="res://zoom/portal_def.gd" id="1_pd"]
+[ext_resource type="PackedScene" path="res://frames/f_bench/frame.tscn" id="2_scene"]
+[ext_resource type="Script" path="res://zoom/frame_def.gd" id="3_fd"]
+
+[sub_resource type="Resource" id="Resource_p0"]
+script = ExtResource("1_pd")
+id = &"bench_to_logend"
+rect = Rect2(560, 350, 800, 500)
+target = &"f_logend"
+visible_when = Array[StringName]([&"sawmill.bench.solved"])
+bare_when_hidden = true
+
+[resource]
+script = ExtResource("3_fd")
+id = &"f_bench"
+scene = ExtResource("2_scene")
+outer = &"f_mill"
+portals = Array[ExtResource("1_pd")]([SubResource("Resource_p0")])
+name_key = "frame.f_bench"

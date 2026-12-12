@@ -4,9 +4,9 @@ extends Node2D
 ## solved. Lives under Art (not Interactables) so it keeps running while the mill is a
 ## live inner frame. Graybox drawing.
 
-const WHEEL_CENTER := Vector2(1600, 720)
+const WHEEL_CENTER := Vector2(1600, 620)
 const WHEEL_RADIUS := 130.0
-const SAW_BASE := Vector2(1400, 640)
+const SAW_BASE := Vector2(1400, 610)
 const SAW_STROKE := 50.0
 const WHEEL_PERIOD := 4.0
 const SAW_PERIOD := 2.0

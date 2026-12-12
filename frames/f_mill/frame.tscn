@@ -25,7 +25,7 @@ label = "F_MILL"
 [node name="Front" type="Node2D" parent="Art"]
 z_index = 1
 script = ExtResource("3_front")
-rects = Array[Rect2]([Rect2(80, 120, 480, 300), Rect2(1360, 140, 480, 300)])
+rects = Array[Rect2]([Rect2(80, 120, 480, 300), Rect2(1360, 140, 480, 300), Rect2(1360, 800, 480, 300)])
 
 [node name="ChannelWater" type="Node2D" parent="Art"]
 script = ExtResource("5_flag_visible")
@@ -37,7 +37,7 @@ polygon = PackedVector2Array(300, 760, 1300, 760, 1300, 900, 300, 900)
 
 [node name="River" type="Polygon2D" parent="Art"]
 color = Color(0.82, 0.9, 0.93, 1)
-polygon = PackedVector2Array(200, 990, 1400, 990, 1400, 1110, 200, 1110)
+polygon = PackedVector2Array(200, 990, 1300, 990, 1300, 1110, 200, 1110)
 
 [node name="ViewFar" type="Node2D" parent="Art"]
 script = ExtResource("7_part")
@@ -104,9 +104,15 @@ seen_flag = &"sawmill.gears_door.seen"
 
 [node name="MachineryMark" type="Node2D" parent="Interactables"]
 script = ExtResource("10_mark")
-rect = Rect2(1340, 520, 400, 340)
+rect = Rect2(1340, 490, 400, 260)
 appears_when = Array[StringName]([&"sawmill.gears.solved"])
 seen_flag = &"sawmill.machinery.seen"
+
+[node name="BenchDoorMark" type="Node2D" parent="Interactables"]
+script = ExtResource("10_mark")
+rect = Rect2(1320, 760, 560, 380)
+appears_when = Array[StringName]([&"sawmill.gears.solved"])
+seen_flag = &"sawmill.bench_door.seen"
 
 [node name="Portals" type="Node2D" parent="."]
 
@@ -119,3 +125,8 @@ rect = Rect2(80, 120, 480, 300)
 script = ExtResource("4_portal")
 portal_id = &"mill_to_gears"
 rect = Rect2(1360, 140, 480, 300)
+
+[node name="mill_to_bench" type="Node2D" parent="Portals"]
+script = ExtResource("4_portal")
+portal_id = &"mill_to_bench"
+rect = Rect2(1360, 800, 480, 300)

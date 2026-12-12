@@ -1,0 +1,113 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://zoom/frame.gd" id="1_frame"]
+[ext_resource type="Script" path="res://zoom/graybox_art.gd" id="2_back"]
+[ext_resource type="Script" path="res://zoom/graybox_frame_ring.gd" id="3_front"]
+[ext_resource type="Script" path="res://zoom/zoom_portal.gd" id="4_portal"]
+[ext_resource type="Script" path="res://frames/f_bench/bench_puzzle.gd" id="5_bench"]
+[ext_resource type="Script" path="res://components/draggable.gd" id="6_drag"]
+[ext_resource type="Script" path="res://frames/f_bench/board_face.gd" id="7_face"]
+
+[node name="Frame" type="Node2D"]
+script = ExtResource("1_frame")
+frame_id = &"f_bench"
+
+[node name="Art" type="Node2D" parent="."]
+
+[node name="Back" type="Node2D" parent="Art"]
+script = ExtResource("2_back")
+base_color = Color(0.639216, 0.513725, 0.380392, 1)
+label = "F_BENCH"
+
+[node name="Front" type="Node2D" parent="Art"]
+z_index = 1
+script = ExtResource("3_front")
+rects = Array[Rect2]([])
+
+[node name="Interactables" type="Node2D" parent="."]
+
+[node name="Bench" type="Node2D" parent="Interactables"]
+script = ExtResource("5_bench")
+boards = Array[NodePath]([NodePath("Board0"), NodePath("Board1"), NodePath("Board2"), NodePath("Board3"), NodePath("Board4")])
+
+[node name="Board0" type="Node2D" parent="Interactables/Bench"]
+script = ExtResource("6_drag")
+snap_points = PackedVector2Array(180, 600, 320, 600, 460, 600, 1480, 600, 1620, 600, 768, 600, 864, 600, 960, 600, 1056, 600, 1152, 600)
+state_flag = &"sawmill.bench.b0"
+initial_index = 2
+group = &"bench.boards"
+turn_steps = 2
+turn_flag = &"sawmill.bench.t0"
+initial_turn = 1
+grab_size = Vector2(96, 384)
+
+[node name="Face" type="Node2D" parent="Interactables/Bench/Board0"]
+script = ExtResource("7_face")
+board = 0
+
+[node name="Board1" type="Node2D" parent="Interactables/Bench"]
+script = ExtResource("6_drag")
+snap_points = PackedVector2Array(180, 600, 320, 600, 460, 600, 1480, 600, 1620, 600, 768, 600, 864, 600, 960, 600, 1056, 600, 1152, 600)
+state_flag = &"sawmill.bench.b1"
+initial_index = 4
+group = &"bench.boards"
+turn_steps = 2
+turn_flag = &"sawmill.bench.t1"
+initial_turn = 0
+grab_size = Vector2(96, 470)
+
+[node name="Face" type="Node2D" parent="Interactables/Bench/Board1"]
+script = ExtResource("7_face")
+board = 1
+
+[node name="Board2" type="Node2D" parent="Interactables/Bench"]
+script = ExtResource("6_drag")
+snap_points = PackedVector2Array(180, 600, 320, 600, 460, 600, 1480, 600, 1620, 600, 768, 600, 864, 600, 960, 600, 1056, 600, 1152, 600)
+state_flag = &"sawmill.bench.b2"
+initial_index = 0
+group = &"bench.boards"
+turn_steps = 2
+turn_flag = &"sawmill.bench.t2"
+initial_turn = 1
+grab_size = Vector2(96, 480)
+
+[node name="Face" type="Node2D" parent="Interactables/Bench/Board2"]
+script = ExtResource("7_face")
+board = 2
+
+[node name="Board3" type="Node2D" parent="Interactables/Bench"]
+script = ExtResource("6_drag")
+snap_points = PackedVector2Array(180, 600, 320, 600, 460, 600, 1480, 600, 1620, 600, 768, 600, 864, 600, 960, 600, 1056, 600, 1152, 600)
+state_flag = &"sawmill.bench.b3"
+initial_index = 3
+group = &"bench.boards"
+turn_steps = 2
+turn_flag = &"sawmill.bench.t3"
+initial_turn = 1
+grab_size = Vector2(96, 470)
+
+[node name="Face" type="Node2D" parent="Interactables/Bench/Board3"]
+script = ExtResource("7_face")
+board = 3
+
+[node name="Board4" type="Node2D" parent="Interactables/Bench"]
+script = ExtResource("6_drag")
+snap_points = PackedVector2Array(180, 600, 320, 600, 460, 600, 1480, 600, 1620, 600, 768, 600, 864, 600, 960, 600, 1056, 600, 1152, 600)
+state_flag = &"sawmill.bench.b4"
+initial_index = 1
+group = &"bench.boards"
+turn_steps = 2
+turn_flag = &"sawmill.bench.t4"
+initial_turn = 0
+grab_size = Vector2(96, 384)
+
+[node name="Face" type="Node2D" parent="Interactables/Bench/Board4"]
+script = ExtResource("7_face")
+board = 4
+
+[node name="Portals" type="Node2D" parent="."]
+
+[node name="bench_to_logend" type="Node2D" parent="Portals"]
+script = ExtResource("4_portal")
+portal_id = &"bench_to_logend"
+rect = Rect2(560, 350, 800, 500)

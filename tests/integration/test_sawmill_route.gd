@@ -274,6 +274,151 @@ func test_mill_machinery_runs_when_mill_is_live_inner() -> void:
 	assert_true(machinery.is_running())
 
 
+# --- bench ----------------------------------------------------------------------------------
+
+func _bench() -> BenchPuzzle:
+	GameState.set_flag(GameFlags.SAWMILL_GEARS_SOLVED, true)
+	_nav.start(&"f_a")
+	_walk_to([&"a_to_b", &"town_to_mill", &"mill_to_bench"])
+	assert_eq(_nav.current_id(), &"f_bench")
+	return _nav.current_frame().get_node(^"Interactables/Bench") as BenchPuzzle
+
+
+func _boards(bench: BenchPuzzle) -> Array[Draggable]:
+	var out: Array[Draggable] = []
+	for path: NodePath in bench.boards:
+		out.append(bench.get_node(path) as Draggable)
+	return out
+
+
+## Puts `board` into bench slot `slot` (0-4) at turn step `turn`, the way a pointer would. A
+## board already in that slot is not dragged: a press there that does not move is a click,
+## which would turn it.
+func _place(board: Draggable, slot: int, turn: int) -> void:
+	if board.index() != BenchRules.FIRST_SLOT + slot:
+		var to := BenchRules.slot_point(slot)
+		assert_true(board.begin_drag(board.position))
+		board.drag_to(to)
+		board.release(to)
+	assert_eq(board.index(), BenchRules.FIRST_SLOT + slot)
+	if board.turn_index() != turn:
+		board.turn()
+
+
+## Upright: board k in slot k. Flipped: the whole log turned 180 degrees, board k turned in
+## slot 4 - k.
+func _solve_bench(bench: BenchPuzzle, flipped: bool) -> void:
+	var b := _boards(bench)
+	for k: int in BenchRules.BOARD_COUNT:
+		if flipped:
+			_place(b[k], BenchRules.BOARD_COUNT - 1 - k, 1)
+		else:
+			_place(b[k], k, 0)
+
+
+func test_world_graph_is_valid() -> void:
+	assert_eq((load(GRAPH_PATH) as WorldGraph).validate(), PackedStringArray())
+
+
+func test_board_snap_points_match_rules() -> void:
+	var boards := _boards(_bench())
+	assert_eq(boards.size(), BenchRules.BOARD_COUNT)
+	for board: Draggable in boards:
+		assert_eq(board.snap_points, BenchRules.snap_points())
+
+
+func test_bench_portal_hidden_until_gears_solved() -> void:
+	_nav.start(&"f_a")
+	_walk_to([&"a_to_b", &"town_to_mill"])
+	assert_false(_nav.zoom_in(&"mill_to_bench", true))
+	GameState.set_flag(GameFlags.SAWMILL_GEARS_SOLVED, true)
+	assert_true(_nav.zoom_in(&"mill_to_bench", true))
+	assert_eq(_nav.current_id(), &"f_bench")
+
+
+func test_logend_portal_is_bare_before_solved() -> void:
+	_bench()
+	assert_eq(_nav.current_frame().get_portal(&"bench_to_logend").content_kind(), &"empty")
+	assert_true(_nav.zoom_out(true))
+	assert_eq(_nav.current_id(), &"f_mill")
+	var bench: Frame = null
+	for child: Node in _nav.current_frame().get_portal(&"mill_to_bench").get_children():
+		if child is Frame:
+			bench = child as Frame
+	assert_not_null(bench, "f_bench is live inside f_mill")
+	assert_eq(bench.get_portal(&"bench_to_logend").content_kind(), &"empty")
+
+
+func test_solving_bench_upright() -> void:
+	var bench := _bench()
+	_solve_bench(bench, false)
+	assert_true(GameState.get_flag(GameFlags.SAWMILL_BENCH_SOLVED))
+	assert_false(GameState.get_flag(GameFlags.SAWMILL_BENCH_FLIPPED))
+	for board: Draggable in _boards(bench):
+		assert_true(board.locked)
+	assert_true(_nav.zoom_in(&"bench_to_logend", true))
+	assert_eq(_nav.current_id(), &"f_logend")
+
+
+func test_solving_bench_flipped() -> void:
+	var bench := _bench()
+	_solve_bench(bench, true)
+	assert_true(GameState.get_flag(GameFlags.SAWMILL_BENCH_SOLVED))
+	assert_true(GameState.get_flag(GameFlags.SAWMILL_BENCH_FLIPPED))
+	for board: Draggable in _boards(bench):
+		assert_true(board.locked)
+
+
+func test_wrong_board_order_does_not_solve() -> void:
+	var bench := _bench()
+	var b := _boards(bench)
+	_place(b[0], 0, 0)
+	_place(b[1], 3, 1)
+	_place(b[2], 2, 0)
+	_place(b[3], 1, 1)
+	_place(b[4], 4, 0)
+	assert_false(GameState.get_flag(GameFlags.SAWMILL_BENCH_SOLVED))
+	for board: Draggable in b:
+		assert_false(board.locked)
+	assert_false(_nav.zoom_in(&"bench_to_logend", true))
+
+
+func test_click_turns_board_via_input() -> void:
+	var bench := _bench()
+	var board := _boards(bench)[2]
+	_place(board, 2, 1)
+	# The slot lies inside the logend portal's rect, which is hidden: the click still reaches the board.
+	assert_true(_nav.current_frame().get_portal(&"bench_to_logend").rect.has_point(board.position))
+	var at := board.position
+	_push_left(board, true)
+	assert_true(board.is_dragging(), "press grabs the board")
+	_push_left(board, false)
+	assert_false(board.is_dragging())
+	assert_eq(board.turn_index(), 0)
+	assert_eq(board.index(), BenchRules.FIRST_SLOT + 2)
+	assert_eq(board.position, at)
+
+
+func test_rebuilt_bench_restores_and_stays_locked() -> void:
+	var old := _bench()
+	_solve_bench(old, true)
+	var slots := old.slots()
+	var turns := old.turns()
+	for expected: StringName in [&"f_mill", &"f_town", &"f_a"]:
+		assert_true(_nav.zoom_out(true))
+		assert_eq(_nav.current_id(), expected)
+	await wait_process_frames(1)
+	assert_false(is_instance_valid(old), "f_bench left the live window and was freed")
+	var bench := _bench()
+	assert_eq(bench.slots(), slots)
+	assert_eq(bench.turns(), turns)
+	var boards := _boards(bench)
+	for board: Draggable in boards:
+		assert_true(board.locked)
+	boards[0].turn()
+	assert_eq(boards[0].turn_index(), turns[0])
+
+
 # --- solve feedback -------------------------------------------------------------------------
 
 func test_sluice_solve_cues_out_and_marks_channel() -> void:
