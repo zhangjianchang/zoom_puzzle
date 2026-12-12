@@ -6,7 +6,15 @@ extends Node2D
 
 const WHEEL_CENTER := Vector2(1600, 620)
 const WHEEL_RADIUS := 130.0
-const SAW_BASE := Vector2(1400, 610)
+## Centre of the saw frame and of the blade's travel. The frame (outline included) spans
+## y 490-750 and the blade travels within 503.5-736.5: clear of the gears portal ring above
+## (bottom edge 480) and the bench portal ring below (top edge 760).
+const SAW_BASE := Vector2(1400, 620)
+const SAW_FRAME_SIZE := Vector2(90, 250)
+const SAW_FRAME_WIDTH := 10.0
+const SAW_BLADE_SIZE := Vector2(24, 130)
+const SAW_TOOTH_PITCH := 18.0
+## The blade moves this far up and down from centre.
 const SAW_STROKE := 50.0
 const WHEEL_PERIOD := 4.0
 const SAW_PERIOD := 2.0
@@ -58,11 +66,12 @@ func _draw_wheel() -> void:
 
 func _draw_saw() -> void:
 	var lift := sin(_saw_phase) * SAW_STROKE
-	var frame := Rect2(SAW_BASE.x - 45.0, SAW_BASE.y - 110.0, 90.0, 260.0)
-	draw_rect(frame, WOOD.darkened(0.2), false, 10.0)
-	var blade := Rect2(SAW_BASE.x - 12.0, SAW_BASE.y - 90.0 + lift, 24.0, 200.0)
+	var frame := Rect2(SAW_BASE - SAW_FRAME_SIZE * 0.5, SAW_FRAME_SIZE)
+	draw_rect(frame, WOOD.darkened(0.2), false, SAW_FRAME_WIDTH)
+	var blade := Rect2(SAW_BASE - SAW_BLADE_SIZE * 0.5 + Vector2(0.0, lift), SAW_BLADE_SIZE)
 	draw_rect(blade, IRON)
 	draw_rect(blade, INK, false, 3.0)
-	for k: int in 10:
-		var y := blade.position.y + 14.0 + k * 18.0
+	var teeth := int(SAW_BLADE_SIZE.y / SAW_TOOTH_PITCH) - 1
+	for k: int in teeth:
+		var y := blade.position.y + 14.0 + k * SAW_TOOTH_PITCH
 		draw_line(Vector2(blade.position.x, y), Vector2(blade.position.x - 12.0, y + 9.0), INK, 4.0)
