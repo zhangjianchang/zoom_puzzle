@@ -43,6 +43,14 @@ func show_cover(tex: Texture2D) -> void:
 	_kind = &"cover"
 
 
+## What a hidden portal `p` shows: its cover, or nothing when it is bare while hidden.
+func show_hidden(p: PortalDef) -> void:
+	if p.bare_when_hidden:
+		clear()
+	else:
+		show_cover(p.cover)
+
+
 ## Drops the current content (freeing it unless it was moved elsewhere); kind becomes empty.
 func clear() -> void:
 	_clear()

@@ -46,6 +46,24 @@ func test_request_returns_texture() -> void:
 	assert_eq(_cache.entry_count(), 1)
 
 
+func test_snapshot_render_leaves_bare_hidden_portal_empty() -> void:
+	GameState.set_flag(GameFlags.ENDING_REACHED, false)  # a_secret is hidden until the ending
+	var g := (load(GRAPH_PATH) as WorldGraph).duplicate(true) as WorldGraph
+	g.get_portal(&"f_a", &"a_secret").bare_when_hidden = true
+	_cache.graph = g
+	_cache.request(&"f_a")
+	var frames := 0
+	while frames < MAX_DRAIN_FRAMES and not (is_instance_valid(_cache.get(&"_job_inst")) and _cache.get(&"_job_id") == &"f_a"):
+		await wait_process_frames(1)
+		frames += 1
+	var inst := _cache.get(&"_job_inst") as Frame
+	assert_not_null(inst, "a render job for f_a started")
+	if inst != null:
+		assert_eq(inst.get_portal(&"a_secret").content_kind(), &"empty")
+		assert_eq(inst.get_portal(&"a_secret").get_child_count(), 0)
+		assert_ne(inst.get_portal(&"a_to_b").content_kind(), &"empty")
+
+
 func test_request_unknown_frame_returns_null() -> void:
 	assert_null(_cache.request(&"no_such_frame"))
 	assert_eq(_cache.entry_count(), 0)

@@ -161,7 +161,7 @@ func _start_next_job(frame: int) -> void:
 		if LiveWindow.is_visible(p):
 			node.attach_snapshot(request(p.target))
 		else:
-			node.show_cover(p.cover)
+			node.show_hidden(p)
 	back.render_target_update_mode = SubViewport.UPDATE_ONCE
 	_job_id = frame_id
 	_job_inst = inst
