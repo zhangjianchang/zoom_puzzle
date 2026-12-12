@@ -222,7 +222,7 @@ func _fill_current(only_target: StringName) -> void:
 			continue
 		if _plan.hidden.has(p.id):
 			if only_target == &"":
-				node.show_cover(p.cover)
+				_show_hidden(node, p)
 		elif only_target == &"" or p.target == only_target:
 			node.attach_snapshot(_snapshot(p.target))
 
@@ -243,7 +243,15 @@ func _fill_frame(frame: Frame, skip: StringName, only_target: StringName = &"") 
 		if is_visible(p):
 			node.attach_snapshot(_snapshot(p.target))
 		else:
-			node.show_cover(p.cover)
+			_show_hidden(node, p)
+
+
+## What a hidden portal shows: its cover, or nothing when it is bare while hidden.
+func _show_hidden(node: ZoomPortal, p: PortalDef) -> void:
+	if p.bare_when_hidden:
+		node.clear()
+	else:
+		node.show_cover(p.cover)
 
 
 func _snapshot(frame_id: StringName) -> Texture2D:

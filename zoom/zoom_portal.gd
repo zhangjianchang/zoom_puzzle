@@ -43,6 +43,11 @@ func show_cover(tex: Texture2D) -> void:
 	_kind = &"cover"
 
 
+## Drops the current content (freeing it unless it was moved elsewhere); kind becomes empty.
+func clear() -> void:
+	_clear()
+
+
 ## Removes the current content from the tree without freeing it.
 func detach_content() -> Node:
 	var c := _content

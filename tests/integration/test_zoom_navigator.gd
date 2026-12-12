@@ -117,6 +117,22 @@ func test_portal_visibility_reacts_to_flag() -> void:
 	assert_eq(secret.content_kind(), &"snapshot")
 
 
+func test_bare_hidden_portal_shows_nothing() -> void:
+	GameState.set_flag(GameFlags.ENDING_REACHED, false)  # a_secret is hidden until the ending
+	var g := (load(GRAPH_PATH) as WorldGraph).duplicate(true) as WorldGraph
+	g.get_portal(&"f_a", &"a_secret").bare_when_hidden = true
+	var nav := _make_nav(g)
+	nav.start(&"f_a")
+	var secret: ZoomPortal = nav.current_frame().get_portal(&"a_secret")
+	assert_eq(secret.content_kind(), &"empty")
+	assert_eq(secret.get_child_count(), 0)
+	assert_true(nav.zoom_in(&"a_to_b", true))
+	assert_true(nav.zoom_out(true))
+	secret = nav.current_frame().get_portal(&"a_secret")
+	assert_eq(secret.content_kind(), &"empty")
+	assert_eq(secret.get_child_count(), 0)
+
+
 func test_portal_at_screen() -> void:
 	GameState.set_flag(GameFlags.ENDING_REACHED, false)  # a_secret is hidden until the ending
 	_nav.start(&"f_a")

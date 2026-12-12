@@ -8,3 +8,6 @@ extends Resource
 @export var visible_when: Array[StringName] = []
 @export var enabled_when: Array[StringName] = []
 @export var cover: Texture2D
+## While hidden, show nothing at all (no cover, no placeholder): the frame's own art and
+## interactables underneath stay visible.
+@export var bare_when_hidden: bool = false
