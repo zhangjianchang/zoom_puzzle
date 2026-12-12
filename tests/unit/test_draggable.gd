@@ -198,3 +198,109 @@ func test_snap_to_moves_writes_flag_and_emits() -> void:
 	assert_eq(p[0].position, Vector2(500, 100))
 	assert_eq(GameState.get_flag(&"t.d0"), 2)
 	assert_signal_emitted_with_parameters(p[0], "snapped", [2])
+
+
+func _make_turnable() -> Array[Draggable]:
+	var parent := Node2D.new()
+	add_child_autofree(parent)
+	var out: Array[Draggable] = []
+	for i: int in 2:
+		var d := Draggable.new()
+		d.snap_points = PackedVector2Array(POINTS)
+		d.state_flag = StringName("t.d%d" % i)
+		d.initial_index = i
+		d.group = &"g"
+		d.turn_steps = 2
+		d.turn_flag = StringName("t.turn%d" % i)
+		parent.add_child(d)
+		out.append(d)
+	return out
+
+
+func test_turn_cycles_and_persists() -> void:
+	var p := _make_turnable()
+	p[0].turn()
+	assert_eq(p[0].turn_index(), 1)
+	assert_almost_eq(p[0].rotation, PI, 0.001)
+	assert_eq(GameState.get_flag(&"t.turn0"), 1)
+	p[0].turn()
+	assert_eq(p[0].turn_index(), 0)
+	assert_eq(GameState.get_flag(&"t.turn0"), 0)
+
+
+func test_turn_restored_from_flag() -> void:
+	GameState.set_flag(&"t.turn0", 1)
+	var p := _make_turnable()
+	assert_eq(p[0].turn_index(), 1)
+	assert_almost_eq(p[0].rotation, PI, 0.001)
+
+
+func test_click_turns_in_place() -> void:
+	var p := _make_turnable()
+	var at: Vector2 = p[0].position
+	p[0].begin_drag(at)
+	p[0].drag_to(at + Vector2(5, 0))
+	p[0].release(at + Vector2(5, 0))
+	assert_eq(p[0].turn_index(), 1)
+	assert_eq(p[0].index(), 0)
+	assert_eq(p[0].position, Vector2(POINTS[0]))
+	assert_false(p[0].is_dragging())
+
+
+func test_drag_away_and_back_does_not_turn() -> void:
+	var p := _make_turnable()
+	var at: Vector2 = p[0].position
+	p[0].begin_drag(at)
+	p[0].drag_to(at + Vector2(40, 0))
+	p[0].drag_to(at)
+	p[0].release(at)
+	assert_eq(p[0].turn_index(), 0)
+
+
+func test_release_after_real_drag_snaps() -> void:
+	var p := _make_turnable()
+	p[0].begin_drag(p[0].position)
+	p[0].drag_to(Vector2(POINTS[3]))
+	p[0].release(Vector2(POINTS[3]))
+	assert_eq(p[0].index(), 3)
+	assert_eq(p[0].turn_index(), 0)
+
+
+func test_locked_piece_does_not_turn() -> void:
+	var p := _make_turnable()
+	watch_signals(p[0])
+	p[0].locked = true
+	p[0].turn()
+	assert_eq(p[0].turn_index(), 0)
+	assert_signal_not_emitted(p[0], "turned")
+	assert_eq(GameState.get_flag(&"t.turn0", -1), -1)
+
+
+func test_swap_keeps_each_turn() -> void:
+	var p := _make_turnable()
+	p[0].turn()
+	p[0].begin_drag(p[0].position)
+	p[0].drag_to(Vector2(POINTS[1]))
+	p[0].release(Vector2(POINTS[1]))
+	assert_eq(p[0].index(), 1)
+	assert_eq(p[1].index(), 0)
+	assert_eq(p[0].turn_index(), 1)
+	assert_eq(p[1].turn_index(), 0)
+
+
+func test_grab_size_rect() -> void:
+	var p := _make_turnable()
+	p[0].grab_size = Vector2(96, 400)
+	p[0].grab_radius = 10.0
+	assert_true(p[0].begin_drag(p[0].position + Vector2(0, 180)))
+	p[0].cancel_drag()
+	assert_false(p[1].begin_drag(p[1].position + Vector2(60, 0)))
+
+
+func test_non_turnable_click_behaves_as_before() -> void:
+	var p := _make()
+	watch_signals(p[0])
+	p[0].begin_drag(p[0].position)
+	p[0].release(p[0].position)
+	assert_signal_emitted(p[0], "snapped")
+	assert_eq(GameState.get_flag(p[0].turn_flag, -1), -1)
