@@ -192,7 +192,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if begin_drag(pos):
 				get_viewport().set_input_as_handled()
 		elif _dragging:
-			end_drag()
+			release(pos)
 			get_viewport().set_input_as_handled()
 		return
 	var motion := event as InputEventMouseMotion

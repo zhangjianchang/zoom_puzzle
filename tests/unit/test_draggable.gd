@@ -304,3 +304,17 @@ func test_non_turnable_click_behaves_as_before() -> void:
 	p[0].release(p[0].position)
 	assert_signal_emitted(p[0], "snapped")
 	assert_eq(GameState.get_flag(p[0].turn_flag, -1), -1)
+
+
+func test_input_click_without_motion_turns_in_place() -> void:
+	var p := _make_turnable()
+	var at: Vector2 = p[0].position
+	for pressed: bool in [true, false]:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_LEFT
+		ev.pressed = pressed
+		ev.position = at
+		p[0]._unhandled_input(ev)
+	assert_eq(p[0].turn_index(), 1)
+	assert_eq(p[0].index(), 0)
+	assert_false(p[0].is_dragging())
