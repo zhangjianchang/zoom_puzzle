@@ -7,11 +7,11 @@
 1. 拉代码：`git fetch && git checkout game/sketchbook-framework && git lfs pull`（截图和美术资源走 Git LFS）。
 2. Godot **4.7.2**（gl_compatibility 渲染器）。原机器上的路径是 `../_tools/Godot.app/Contents/MacOS/Godot`（仓库外，不随仓库走）；新机器需自己装 4.7.2，下面命令里的 `$GODOT` 换成本机路径。Linux 可参考 `tools/ci/install_godot.sh`。
 3. 第一次打开先导入：`"$GODOT" --headless --path . --import`。
-4. 跑完整测试，基线是 **257 个全过**：
+4. 跑完整测试，基线是 **263 个全过**：
    `GODOT=<godot 路径> bash tools/ci/run_tests.sh`
    单个文件：`"$GODOT" --headless -s addons/gut/gut_cmdln.gd -gtest=res://tests/<path>.gd -gexit`
 5. 运行游戏：`"$GODOT" --path .`（左键点入口放大进入，右键缩回；F1 性能面板，F2 切换滚轮模式，F3 切换结局标记，F4 自动巡游）。
-6. 截图工具（需要真窗口，不能 headless）：`"$GODOT" --path . -s tools/capture_art.gd -- <frame_id> [--set=<key>=<true|int>]...`，输出到 `docs/art/captures/<frame_id>.png`，会顺带生成 `*_mid.png`，不需要的删掉。设 `sawmill.sluice.solved=true` 时同时设 `stone1=3 stone2=0 stone3=1`，否则会打印无害的力矩警告。
+6. 截图工具（需要真窗口，不能 headless）：`"$GODOT" --path . -s tools/capture_art.gd -- <frame_id> [--set=<key>=<true|int>]...`，输出到 `docs/art/captures/<frame_id>.png`，会顺带生成 `*_mid.png`，不需要的删掉。设 `sawmill.sluice.solved=true` 时同时设 `stone1=3 stone2=0 stone3=1`，否则会打印无害的力矩警告。截解开的锯台（`sawmill.bench.solved=true`）时，除了 `sawmill.bench.b0`–`b4`（正着拼是 5–9），还要设 `sawmill.bench.t0`–`t4=0`：有几块木板的初始档位是 1，不设的话截出来年轮接不上、木板也不会锁住（不打印警告）。
 
 ## 2. 和作者协作的约定（必须遵守）
 
@@ -50,12 +50,12 @@
   - 外景的水车和锯子：`frames/f_mill/mill_machinery.gd`（挂在 `Art` 下，作为实时内层时也会转）。
   - 解开反馈：`ui/solve_cue.gd`（任一 `.solved` 闪一下；水闸、齿轮箱解开后屏幕边缘提示“往外走”，直到真正换了画面）、`components/new_mark.gd`（外景里新变化处的暖黄描边，画面是当前画面时累计 2.5 秒后算“看过”）。
 - **锯木坊 3a（灰盒）**：
-  - `Draggable` 加了转动（单击转 180°，按住期间移动超过 8 像素不算单击）和矩形抓取。
-  - `ZoomPortal.bare_when_hidden`：隐藏的入口什么都不画。“隐藏时画不画”的判断集中在 `ZoomPortal.show_hidden(p)`，实时内层、内外层填充（LiveWindow 两条填充路径）和快照（SnapshotCache）都用它，所以实时、内层/外层、快照三种视图里 `bare_when_hidden` 的入口都不画东西。
+  - `Draggable` 加了转动（单击转 180°，按住期间移动超过 8 像素不算单击，松开点也算在内）和矩形抓取。拖着的那块 `z_index` 临时加 1，画在同级的上面，松开或取消后恢复；不改节点顺序，因为节点顺序就是同级之间的输入优先级（齿轮箱靠它让小齿轮先被抓到）。不能转的块保留场景里设的 `rotation`。
+  - `PortalDef.bare_when_hidden`：隐藏的入口什么都不画。“隐藏时画不画”的判断集中在 `ZoomPortal.show_hidden(p)`，实时内层、内外层填充（LiveWindow 两条填充路径）和快照（SnapshotCache）都用它，所以实时、内层/外层、快照三种视图里 `bare_when_hidden` 的入口都不画东西。
   - `frames/f_bench/bench_rules.gd`（`BenchRules`）：原木圆心 (960,600)、半径 240，切 5 块、每块宽 96，髓心偏移 (30,-20)，年轮宽窄序列 `RING_WIDTHS`（24 圈），吸附点（0–4 木料堆，5–9 锯台槽），`solved_turn`（正着拼 = 0，整根转 180° = 1）。
   - `f_bench`：木板拼合，入口 `bench_to_logend`（(560,350,800,500)，`sawmill.bench.solved` 后出现，隐藏时 `bare_when_hidden`）。标记 `sawmill.bench.b0`–`b4`、`t0`–`t4`、`solved`、`flipped`。外景里的灰盒锯子缩小过，卡在齿轮箱和锯台入口框之间：`SAW_BASE` (1400,620)，框 90×250，锯片 24×130，行程 ±50。
-  - `f_logend`：`frames/f_logend/log_end_art.gd`（`LogEndArt`）把锯台入口矩形放大 2.4 倍画原木截面，年轮按 `flipped` 镜像；髓心 (1032,552)，转 180° 时 (888,648)。髓心处入口 `logend_to_mill`（(720,450,480,300)）回外景。
-  - 小闭环：f_mill → f_bench → f_logend → f_mill 不是结局（`loop_closed` 只在回到图起点时发）。进入导航栈上已有的画面会截断栈，此时外层改为栈顶（外景的外层是 f_town），不再是刚离开的 f_logend（`ZoomNavigator._finish_in`）。
+  - `f_logend`：`frames/f_logend/log_end_art.gd`（`LogEndArt`）把锯台入口矩形放大 2.4 倍画原木截面，`flipped` 时整幅年轮绕截面圆心转 180°（点对称，不是镜像）；髓心 (1032,552)，转 180° 时 (888,648)。髓心处入口 `logend_to_mill`（(720,450,480,300)）回外景。
+  - 小闭环：f_mill → f_bench → f_logend → f_mill 不是结局（`loop_closed` 只在回到图起点时发）。进入导航栈上已有的画面会截断栈。改之前，截断后的实时外层还是刚离开的 f_logend（已经过时），缩小时才临时建出 f_town，所以缩小照样到 f_town，但缩小之前外层一直是错的；现在 `ZoomNavigator._finish_in` 截断后直接用栈顶当外层，回到外景时外层马上就是 f_town（规格第 9 节：“外层仍然是 `f_town`”），栈截空时用默认外层。这条规则由 `tests/integration/test_zoom_navigator.gd` 里的环形测试图固定（`test_entering_frame_on_path_*`）。
 
 ## 5. 作者的决定（2026-12-13）
 
@@ -67,7 +67,7 @@
 
 | 编号 | 内容 |
 |---|---|
-| 锯木坊 3b | 节疤（深层谜：年轮对水位石刻线，年份有偏移，拨盘），`Rotatable`。年轮宽窄序列沿用 3a 的 `BenchRules.RING_WIDTHS` |
+| 锯木坊 3b | 节疤（深层谜：年轮对水位石刻线，年份有偏移，拨盘），`Rotatable`。年轮宽窄序列沿用 3a 的 `BenchRules.RING_WIDTHS`。注意：节疤画在原木截面上，会随 `flipped` 转 180°，而它的入口矩形是固定的 |
 | 锯木坊 4 | 三级提示系统 |
 | 锯木坊 5 | 锯木坊正式美术（SVG、上色、遮罩），替换灰盒 |
 | 锯木坊 6 | Demo 边界 |
@@ -80,3 +80,8 @@
 - `SolveCue` 的“往外”提示在任何画面切换时都会清除，包括往里放大。
 - 部分测试只检查标记，不检查画面（例如 `is_running()`、`is_showing()`）。
 - `GearRules.evaluate` 没有对序号 > 9 做保护（目前调用方只会传 0–9）。
+- 外景的水车上沿离齿轮箱入口外框只有约 3 像素，并且比 `MachineryMark` 的框多出约 7 像素。只是灰盒画面问题，锯木坊 5 会重画。
+- 结局闭环第一次在 f_a 合上时，默认外层 f_c 会被释放、下一帧再重新实例化：栈截空后 `_finish_in` 用 `_default_outer` 算外层，这发生在发 `loop_closed` 之前，`main.gd` 还没设 `ENDING_REACHED`，而 f_a 的默认外层要这个标记，所以算出来为空，刚离开的 f_c 被释放；标记设好后 `_sync_default_outer` 才把 f_c 设回外层，下一帧重新实例化。标记设好之前 `outer_id()` 为空；没有人监听 `loop_closed`（例如不带 `main.gd` 的测试）时就一直为空。代价是每局多实例化一次，F4 巡游第一圈的数字可能因此偏高一点。
+- `BenchRules.arcs_in_strip` 的单边分支（竖条左边或右边超出圆、结束角大于 TAU）没有直接的单元测试。如果 3b 的节疤复用它，先补上。
+- `BoardFace._ARC_STEP`（3°）和 `BenchRules._MAX_ARC_STEP`（4°）是两个各自独立的常量。
+- 锯木坊路线测试里，`assert_false(ENDING_REACHED)` 在不带 `main.gd` 时不可能失败，真正起保护作用的是“没发 `loop_closed`”；`test_loop_then_back_into_bench` 只检查了当前画面和栈深度，没检查外层。
