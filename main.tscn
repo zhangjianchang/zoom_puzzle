@@ -30,7 +30,7 @@ one_shot = true
 layer = 5
 script = ExtResource("8_cue")
 nav = NodePath("../ZoomNavigator")
-out_cue_flags = Array[StringName]([&"sawmill.sluice.solved", &"sawmill.gears.solved"])
+out_cue_flags = Array[StringName]([&"sawmill.sluice.solved", &"sawmill.gears.solved", &"sawmill.knot.solved"])
 
 [node name="PerfHud" parent="." node_paths=PackedStringArray("nav", "snapshots") instance=ExtResource("5_hud")]
 nav = NodePath("../ZoomNavigator")

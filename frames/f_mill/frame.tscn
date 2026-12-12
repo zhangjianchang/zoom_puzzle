@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://frames/f_mill/mill_viewpoint.gd" id="8_view"]
 [ext_resource type="Script" path="res://frames/f_mill/mill_machinery.gd" id="9_mach"]
 [ext_resource type="Script" path="res://components/new_mark.gd" id="10_mark"]
+[ext_resource type="Script" path="res://frames/f_mill/water_stone.gd" id="11_stone"]
 
 [node name="Frame" type="Node2D"]
 script = ExtResource("1_frame")
@@ -38,6 +39,38 @@ polygon = PackedVector2Array(300, 760, 1300, 760, 1300, 900, 300, 900)
 [node name="River" type="Polygon2D" parent="Art"]
 color = Color(0.82, 0.9, 0.93, 1)
 polygon = PackedVector2Array(200, 990, 1300, 990, 1300, 1110, 200, 1110)
+
+[node name="WaterStone" type="Node2D" parent="Art"]
+position = Vector2(960, 280)
+script = ExtResource("11_stone")
+
+[node name="Spoons" type="Node2D" parent="Art"]
+script = ExtResource("5_flag_visible")
+visible_when = Array[StringName]([&"sawmill.knot.solved"])
+
+[node name="Rod" type="Polygon2D" parent="Art/Spoons"]
+color = Color(0.42, 0.3, 0.2, 1)
+polygon = PackedVector2Array(60, 515, 270, 515, 270, 525, 60, 525)
+
+[node name="Spoon0" type="Polygon2D" parent="Art/Spoons"]
+position = Vector2(90, 520)
+color = Color(0.72, 0.53, 0.32, 1)
+polygon = PackedVector2Array(-4, -6, 4, -6, 4, 94.8, 10.2, 99.9, 14.1, 108.6, 14.9, 119, 12.3, 128.7, 6.9, 135.5, 0, 138, -6.9, 135.5, -12.3, 128.7, -14.9, 119, -14.1, 108.6, -10.2, 99.9, -4, 94.8)
+
+[node name="Spoon1" type="Polygon2D" parent="Art/Spoons"]
+position = Vector2(140, 520)
+color = Color(0.72, 0.53, 0.32, 1)
+polygon = PackedVector2Array(-4, -6, 4, -6, 4, 94.8, 10.2, 99.9, 14.1, 108.6, 14.9, 119, 12.3, 128.7, 6.9, 135.5, 0, 138, -6.9, 135.5, -12.3, 128.7, -14.9, 119, -14.1, 108.6, -10.2, 99.9, -4, 94.8)
+
+[node name="Spoon2" type="Polygon2D" parent="Art/Spoons"]
+position = Vector2(190, 520)
+color = Color(0.72, 0.53, 0.32, 1)
+polygon = PackedVector2Array(-4, -6, 4, -6, 4, 94.8, 10.2, 99.9, 14.1, 108.6, 14.9, 119, 12.3, 128.7, 6.9, 135.5, 0, 138, -6.9, 135.5, -12.3, 128.7, -14.9, 119, -14.1, 108.6, -10.2, 99.9, -4, 94.8)
+
+[node name="Spoon3" type="Polygon2D" parent="Art/Spoons"]
+position = Vector2(240, 520)
+color = Color(0.72, 0.53, 0.32, 1)
+polygon = PackedVector2Array(-4, -6, 4, -6, 4, 94.8, 10.2, 99.9, 14.1, 108.6, 14.9, 119, 12.3, 128.7, 6.9, 135.5, 0, 138, -6.9, 135.5, -12.3, 128.7, -14.9, 119, -14.1, 108.6, -10.2, 99.9, -4, 94.8)
 
 [node name="ViewFar" type="Node2D" parent="Art"]
 script = ExtResource("7_part")
@@ -113,6 +146,12 @@ script = ExtResource("10_mark")
 rect = Rect2(1320, 760, 560, 380)
 appears_when = Array[StringName]([&"sawmill.gears.solved"])
 seen_flag = &"sawmill.bench_door.seen"
+
+[node name="SpoonsMark" type="Node2D" parent="Interactables"]
+script = ExtResource("10_mark")
+rect = Rect2(40, 490, 250, 190)
+appears_when = Array[StringName]([&"sawmill.knot.solved"])
+seen_flag = &"sawmill.spoons.seen"
 
 [node name="Portals" type="Node2D" parent="."]
 

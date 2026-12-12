@@ -444,7 +444,7 @@ func test_main_scene_wires_solve_cue() -> void:
 	var cue := main.get_node(^"SolveCue") as SolveCue
 	assert_not_null(cue)
 	assert_eq(cue.nav, main.get_node(^"ZoomNavigator"))
-	assert_eq(cue.out_cue_flags, [&"sawmill.sluice.solved", &"sawmill.gears.solved"] as Array[StringName])
+	assert_eq(cue.out_cue_flags, [&"sawmill.sluice.solved", &"sawmill.gears.solved", &"sawmill.knot.solved"] as Array[StringName])
 
 
 # --- log end grain and the small loop -------------------------------------------------------
@@ -649,3 +649,80 @@ func test_knot_rings_continue_the_log_end() -> void:
 			var at := "flipped=%s k=%d" % [flipped, k]
 			assert_almost_eq(rings.ring_center_view(k), (log_end.ring_center_view(k) - door.position) * zoom, Vector2(0.01, 0.01), at)
 			assert_almost_eq(rings.ring_radius_view(k), log_end.ring_radius_view(k) * zoom, 0.01, at)
+
+
+# --- water-level stone and spoons -----------------------------------------------------------
+
+func _mill() -> Frame:
+	_nav.start(&"f_a")
+	_walk_to([&"a_to_b", &"town_to_mill"])
+	assert_eq(_nav.current_id(), &"f_mill")
+	return _nav.current_frame()
+
+
+func test_water_stone_reads_as_the_ring_run() -> void:
+	var stone := _mill().get_node(^"Art/WaterStone") as WaterStone
+	assert_not_null(stone)
+	var marks := KnotRules.stone_marks()
+	assert_eq(stone.bar_count(), 9)
+	for i: int in stone.bar_count():
+		var top := stone.bar_top(i)
+		var level := WaterStone.HIGH if marks[i] == 2 else WaterStone.LOW
+		assert_eq(top.y, WaterStone.BASELINE - level, "bar %d: high water = wide ring" % i)
+		assert_true(WaterStone.BODY.has_point(top), "bar %d is cut into the stone" % i)
+		if i > 0:
+			assert_gt(top.x, stone.bar_top(i - 1).x, "bar %d: earliest on the left" % i)
+			assert_gt(stone.bar_alpha(i), stone.bar_alpha(i - 1), "bar %d: later marks are clearer" % i)
+	assert_almost_eq(stone.bar_alpha(0), 0.3, 0.001)
+	assert_almost_eq(stone.bar_alpha(stone.bar_count() - 1), 1.0, 0.001)
+	assert_eq(stone.saw_bar(), 2)
+	# Clear of the portal rings and the viewpoint layers.
+	var body := Rect2(stone.position + WaterStone.BODY.position, WaterStone.BODY.size)
+	assert_true(Rect2(640, 60, 640, 420).encloses(body), "stone body %s" % body)
+
+
+func test_spoons_follow_knot_flag() -> void:
+	var mill := _mill()
+	var spoons := mill.get_node(^"Art/Spoons") as FlagVisible
+	var mark := mill.get_node(^"Interactables/SpoonsMark") as NewMark
+	assert_not_null(spoons)
+	assert_not_null(mark)
+	assert_false(spoons.visible)
+	assert_false(mark.is_showing())
+	GameState.set_flag(GameFlags.SAWMILL_KNOT_SOLVED, true)
+	assert_true(spoons.visible)
+	assert_true(mark.is_showing())
+	# The rod and the four spoons hang inside the mark's outline, no lower than y 660.
+	var shapes := spoons.get_children()
+	assert_eq(shapes.size(), 5)
+	var rod := shapes[0] as Polygon2D
+	var bounds := Rect2(rod.transform * rod.polygon[0], Vector2.ZERO)
+	for shape: Node in shapes:
+		var poly := shape as Polygon2D
+		for p: Vector2 in poly.polygon:
+			bounds = bounds.expand(poly.transform * p)
+	assert_true(mark.rect.encloses(bounds), "spoons %s" % bounds)
+	assert_lte(bounds.end.y, 660.0)
+
+
+func test_solving_knot_cues_out_and_spoons_wait_in_mill() -> void:
+	watch_signals(_nav)
+	var cue := SolveCue.new()
+	cue.nav = _nav
+	cue.out_cue_flags = [&"sawmill.sluice.solved", &"sawmill.gears.solved", &"sawmill.knot.solved"]
+	add_child_autofree(cue)
+	var lock := _knot()
+	assert_false(cue.is_cueing_out(), "the gears cue was cleared on the way in")
+	_turn(_dial(lock), 9)
+	lock.press()
+	assert_true(lock.is_solved())
+	assert_true(cue.is_cueing_out())
+	assert_signal_not_emitted(_nav, "loop_closed")
+	assert_false(GameState.get_flag(GameFlags.ENDING_REACHED))
+	for expected: StringName in [&"f_logend", &"f_bench", &"f_mill"]:
+		assert_true(_nav.zoom_out(true))
+		assert_eq(_nav.current_id(), expected)
+	assert_false(cue.is_cueing_out())
+	assert_true((_nav.current_frame().get_node(^"Art/Spoons") as FlagVisible).visible)
+	var mark := _nav.current_frame().get_node(^"Interactables/SpoonsMark") as NewMark
+	assert_true(mark.is_showing())
