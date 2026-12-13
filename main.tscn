@@ -8,6 +8,14 @@
 [ext_resource type="Script" path="res://zoom/snapshot_cache.gd" id="4_snap"]
 [ext_resource type="PackedScene" path="res://fx/screen_grain.tscn" id="7_grain"]
 [ext_resource type="Script" path="res://ui/solve_cue.gd" id="8_cue"]
+[ext_resource type="Script" path="res://core/hint_service.gd" id="9_hints"]
+[ext_resource type="Script" path="res://core/puzzle_def.gd" id="10_pdef"]
+[ext_resource type="Resource" path="res://data/puzzles/sluice.tres" id="11_sluice"]
+[ext_resource type="Resource" path="res://data/puzzles/view.tres" id="12_view"]
+[ext_resource type="Resource" path="res://data/puzzles/gears.tres" id="13_gears"]
+[ext_resource type="Resource" path="res://data/puzzles/bench.tres" id="14_bench"]
+[ext_resource type="Resource" path="res://data/puzzles/knot.tres" id="15_knot"]
+[ext_resource type="Script" path="res://ui/hint_panel.gd" id="16_panel"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_main")
@@ -31,6 +39,18 @@ layer = 5
 script = ExtResource("8_cue")
 nav = NodePath("../ZoomNavigator")
 out_cue_flags = Array[StringName]([&"sawmill.sluice.solved", &"sawmill.gears.solved", &"sawmill.knot.solved"])
+
+[node name="HintService" type="Node" parent="." node_paths=PackedStringArray("nav")]
+script = ExtResource("9_hints")
+graph = ExtResource("3_graph")
+nav = NodePath("../ZoomNavigator")
+puzzles = Array[ExtResource("10_pdef")]([ExtResource("11_sluice"), ExtResource("12_view"), ExtResource("13_gears"), ExtResource("14_bench"), ExtResource("15_knot")])
+
+[node name="HintPanel" type="CanvasLayer" parent="." node_paths=PackedStringArray("service", "nav")]
+layer = 6
+script = ExtResource("16_panel")
+service = NodePath("../HintService")
+nav = NodePath("../ZoomNavigator")
 
 [node name="PerfHud" parent="." node_paths=PackedStringArray("nav", "snapshots") instance=ExtResource("5_hud")]
 nav = NodePath("../ZoomNavigator")

@@ -447,6 +447,25 @@ func test_main_scene_wires_solve_cue() -> void:
 	assert_eq(cue.out_cue_flags, [&"sawmill.sluice.solved", &"sawmill.gears.solved", &"sawmill.knot.solved"] as Array[StringName])
 
 
+func test_main_scene_wires_hints() -> void:
+	var main := (load("res://main.tscn") as PackedScene).instantiate()
+	add_child_autofree(main)
+	var nav := main.get_node(^"ZoomNavigator") as ZoomNavigator
+	var service := main.get_node(^"HintService") as HintService
+	var panel := main.get_node(^"HintPanel") as HintPanel
+	assert_not_null(service)
+	assert_not_null(panel)
+	var ids: Array[StringName] = []
+	for p: PuzzleDef in service.puzzles:
+		ids.append(p.id)
+	assert_eq(ids, [&"sluice", &"view", &"gears", &"bench", &"knot"] as Array[StringName])
+	assert_eq(service.graph, load(GRAPH_PATH))
+	assert_eq(service.nav, nav)
+	assert_eq(panel.layer, 6)
+	assert_eq(panel.service, service)
+	assert_eq(panel.nav, nav)
+
+
 # --- log end grain and the small loop -------------------------------------------------------
 
 func test_pith_follows_flip() -> void:

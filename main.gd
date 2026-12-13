@@ -13,6 +13,7 @@ const WHEEL_IDLE_SEC := 0.15
 
 
 func _ready() -> void:
+	TextTable.install()
 	_nav.loop_closed.connect(_on_loop_closed)
 	_nav.transition_started.connect(_on_transition_started)
 	_nav.transition_finished.connect(_on_transition_finished)
