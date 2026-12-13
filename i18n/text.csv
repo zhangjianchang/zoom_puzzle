@@ -1,0 +1,24 @@
+keys,zh_CN,en,ja
+ui.hint.button,提示,Hint,ヒント
+ui.hint.more,再提示一点,A little more,もう少しヒント
+ui.hint.none,现在没有要解的谜了。到处看看吧。,There are no puzzles to solve right now. Have a look around.,今解くなぞはありません。あちこち見てみましょう。
+hint.sluice.where,锯木坊上游的水闸，好像能动一动。,The sluice gate upstream of the sawmill looks like it could move.,材木所の上流にある水門が、動かせそうです。
+hint.sluice.1,看看闸门那一侧挂的石头：它有多重，挂得多远？,"Look at the stones hanging on the gate's side: how heavy are they, and how far out do they hang?",水門の脇に吊るされた石を見てみましょう。どのくらい重くて、どのくらい遠くに吊るされているでしょうか。
+hint.sluice.2,石头的刻痕是重量，槽的刻痕是距离。两边“重量 × 距离”相等，闸门就停在刚好的高度。,"The marks on the stones are weight; the marks on the slots are distance. When ""weight × distance"" is equal on both sides, the gate rests at just the right height.",石の刻みは重さ、溝の刻みは距離です。両側の「重さ × 距離」が等しくなると、水門はちょうどよい高さで止まります。
+hint.sluice.3,1 道的放最远的槽，2 道的放最近的槽，3 道的放第二个槽。,"Put the 1-mark stone in the farthest slot, the 2-mark stone in the nearest slot, and the 3-mark stone in the second slot.",1本線の石は一番遠い溝、2本線の石は一番近い溝、3本線の石は2番目の溝に掛けましょう。
+hint.view.where,水流进水渠了。去锯木坊外面的河岸看看。,Water is flowing into the channel. Go look at the riverbank outside the sawmill.,水が水路に流れ込みました。材木所の外の川岸へ行ってみましょう。
+hint.view.1,水渠里的倒影好像少了什么。拖动岸边的小船，看看景物怎么动。,Something seems to be missing from the reflection in the channel. Drag the boat on the bank and watch how the scenery moves.,水路に映る影に、何か足りないようです。岸の小舟をドラッグして、景色がどう動くか見てみましょう。
+hint.view.2,远近不同的东西移动的幅度不一样。找一个位置，让岸上的几段线条在水里连成一个完整的图形。,Things at different distances move by different amounts. Find a spot where the lines on the bank join up into one whole shape in the water.,遠いものと近いものでは、動く幅が違います。岸の線がいくつか、水面でひとつの形につながる場所を探しましょう。
+hint.view.3,把船拖到水渠中间稍微偏右的地方。,"Drag the boat to a spot in the middle of the channel, a little to the right.",小舟を、水路の真ん中より少し右へドラッグしましょう。
+hint.gears.where,锯木坊墙上的齿轮箱打开了。,The gear box on the sawmill wall has opened.,材木所の壁の歯車の箱が開きました。
+hint.gears.1,回到河岸，看看水渠里那个符号：水车和锯子各转几圈？往哪边转？,"Go back to the riverbank and look at the symbol in the channel: how many turns for the waterwheel and the saw, and which way do they turn?",川岸に戻って、水路にある印を見てみましょう。水車とのこぎりは、それぞれ何回転して、どちら向きに回るでしょうか。
+hint.gears.2,锯子转多快，只看锯子上的齿轮和水车上的齿轮差几倍；中间的齿轮只决定方向，每多一个，方向就反一次。,"How fast the saw turns depends only on how many times bigger one gear is than the other, the saw's and the waterwheel's. Gears in between only decide the direction: each one flips it once.",のこぎりの回る速さは、のこぎりの歯車と水車の歯車が何倍違うかだけで決まります。間の歯車は向きを決めるだけで、1つ増えるごとに向きが一度反対になります。
+hint.gears.3,锯子上装 12 齿的齿轮，水车右边紧挨着的那个孔装 16 齿的。,"Put the 12-tooth gear on the saw, and the 16-tooth gear in the hole right next to the waterwheel on its right.",のこぎりに12枚歯の歯車を付けて、水車のすぐ右隣の穴に16枚歯の歯車を付けましょう。
+hint.bench.where,锯子把原木锯开了。去锯台看看。,The saw has cut the log open. Go look at the sawbench.,のこぎりが丸太を切り分けました。作業台を見に行きましょう。
+hint.bench.1,木板的端面上有年轮。拼回去的时候，年轮应该是一圈圈连着的。,"The ends of the boards show growth rings. When you put them back together, the rings should line up as continuous circles.",板の端には年輪があります。元に組み直すとき、年輪は輪になってつながるはずです。
+hint.bench.2,先找带树皮的两块，它们在最外面；中间那块的年轮最小、最圆。,"First find the two boards with bark; they go on the outside. The middle board has the smallest, roundest rings.",まず樹皮のついた2枚を探しましょう。それが一番外側です。真ん中の板は、年輪が一番小さくて丸いです。
+hint.bench.3,能看到年轮圆心的那块放正中间，另外两块平边的放在它两边，两块半月形的放最外面、弧边朝外。哪块的年轮接不上，就把它转半圈。,"Put the board where you can see the center of the rings in the middle, the two flat-edged ones on either side of it, and the two half-moon ones on the outside with the curved edge facing out. If a board's rings don't connect, turn it half a turn.",年輪の中心が見える板を真ん中に、平らな縁の2枚をその両側に、半月形の2枚を一番外側に、丸い縁を外に向けて置きましょう。年輪がつながらない板は、半回転させます。
+hint.knot.where,原木端面下方有个节疤，好像能放大进去。,"There is a knot below the end of the log, and it looks like you can zoom into it.",丸太の端の下に節があります。拡大して入れそうです。
+hint.knot.1,原木上的年轮有宽有窄。河岸上有没有什么东西，也记着哪年水多、哪年水少？,The rings on the log are wide and narrow. Is there anything on the riverbank that also records which years had a lot of water and which had little?,丸太の年輪には、広いものと狭いものがあります。川岸に、水の多い年と少ない年を記録しているものはないでしょうか。
+hint.knot.2,石头上水位线的高低，和年轮的宽窄是同一串。对上以后，带记号的那一年是原木的第几圈？,"The heights of the water lines on the stone are the same sequence as the widths of the rings. Once they match up, which ring of the log is the marked year?",石の水位線の高低は、年輪の広い狭いと同じ並びです。重ね合わせたとき、印のついた年は丸太の何番目の輪でしょうか。
+hint.knot.3,拨盘转 9 格，再按中心的节疤芯。,"Turn the dial 9 notches, then press the knot core in the center.",ダイヤルを9目盛り回して、中央の節の芯を押しましょう。
