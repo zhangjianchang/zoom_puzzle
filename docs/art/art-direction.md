@@ -196,7 +196,7 @@ frames/<id>/art/<id>_wash_mask.png     区域遮罩，16:10，建议 480×300
 
 ### 晕开的边缘
 
-着色器默认 `feather = 0.08`、`jitter = 0.06`（`zoom/wash/wash.gdshader`），已在真实窗口里看过（`debug/wash_demo`，截图在 `docs/art/captures/wash_demo_*.png`）：扩散的前沿是带毛刺的不规则水痕，不是机器圆弧，不用改（这只描述移动中的前沿，满色后的区域边界见上面“硬边”一条）。扩散的终点是区域自己的包围盒：`WashController` 扫一遍遮罩，取起点到包围盒最远角的距离当半径（传给着色器的 `radii`），所以不论区域大小，都在 `spread_sec` 内从起点铺满。
+着色器默认 `feather = 0.08`、`jitter = 0.06`（`zoom/wash/wash.gdshader`），已在真实窗口里看过（`debug/wash_demo`，截图在 `docs/art/captures/wash_demo_*.png`）：扩散的前沿是带毛刺的不规则水痕，不是机器圆弧，不用改（这只描述移动中的前沿，满色后的区域边界见上面“硬边”一条）。扩散的终点是区域自己的包围盒：`WashController` 扫一遍遮罩，取起点到包围盒最远角的距离当半径（传给着色器的 `radii`），所以不论区域大小，都在 `spread_sec` 内从起点铺满。改过着色器要跑一遍 `debug/wash_demo` 的 `-- --check`：它在真实窗口里把一块纯色淡彩叠在纯色纸上，量出来不是“纸色 × 淡彩”就以退出码 1 结束（2026-12-14 它查出淡彩被乘了两遍，画面暗了约两成，已修）。
 
 ## 11. AI 分层出图（锯木坊起）
 

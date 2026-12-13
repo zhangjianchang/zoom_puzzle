@@ -22,7 +22,9 @@ float vnoise(vec2 p) {
 }
 
 void fragment() {
-	vec4 c = texture(TEXTURE, UV) * COLOR;
+	// In Godot 4 COLOR already holds the texture sample times modulate; sampling
+	// TEXTURE again would multiply the wash in twice (debug/wash_demo -- --check).
+	vec4 c = COLOR;
 	int idx = int(round(texture(region_mask, UV).r * 255.0 / 32.0));
 	float reveal = 1.0;
 	if (idx > 0 && idx < 8) {
