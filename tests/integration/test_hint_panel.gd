@@ -289,6 +289,10 @@ func test_layout() -> void:
 	for label: Label in labels:
 		assert_eq(label.mouse_filter, Control.MOUSE_FILTER_IGNORE)
 		assert_ne(label.autowrap_mode, TextServer.AUTOWRAP_OFF)
+	var font := TextTable.font_for("zh_CN")
+	if font != null:  # else the theme font, and Godot's own fallback, as before
+		for c: Control in [button, labels[0], _panel.more_button()] as Array[Control]:
+			assert_same(c.get_theme_font(&"font"), font, "%s uses the CJK system font" % c.name)
 	_panel.close()
 	assert_false(box.visible)
 	assert_true(button.visible)
@@ -381,11 +385,31 @@ func test_guidance_stops_when_another_puzzle_takes_over() -> void:
 	_walk_to([&"a_to_b"])
 	_panel.open()
 	assert_eq(_panel.guiding(), &"sluice")
+	_panel.close()  # an open panel would switch to the new puzzle instead
 	_balance_sluice_stones()
 	GameState.set_flag(GameFlags.SAWMILL_SLUICE_SOLVED, true)  # e.g. a debug key; view is next
 	_walk_to([&"town_to_mill"])
 	assert_eq(_panel.guiding(), &"")
 	assert_eq(_glowing(), NO_PORTALS)
+
+
+func test_solving_while_open_guides_to_the_next_puzzle() -> void:
+	await _start()
+	_walk_to(TO_MILL)
+	_panel.open()
+	var door := _door(&"mill_to_sluice")
+	assert_true(door.has_hint_glow())
+	_walk_to([&"mill_to_sluice"])
+	assert_eq(_panel.guiding(), &"", "arrived at the sluice")
+	_balance_sluice_stones()
+	GameState.set_flag(GameFlags.SAWMILL_SLUICE_SOLVED, true)
+	assert_eq(_panel.shown_lines(), _lines(["hint.view.where"]))
+	assert_eq(_panel.guiding(), &"view")
+	assert_true(_cue().is_cueing_out(), "from f_sluice the way to f_mill is out")
+	assert_false(is_instance_valid(door) and door.has_hint_glow(), "the sluice door stays dark")
+	assert_eq(_glowing(), NO_PORTALS)
+	assert_true(_nav.zoom_out(true))
+	assert_eq(_panel.guiding(), &"", "arrived at the river bank")
 
 
 func test_guidance_follows_the_real_outer() -> void:

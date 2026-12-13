@@ -5,11 +5,11 @@ extends CanvasLayer
 ## hints only writes `hint.<id>.level`. Button and panel swallow their clicks so nothing
 ## underneath (a portal, a draggable) gets them. Graybox look; art pass may reskin.
 ##
-## Opening the panel away from the puzzle also starts guidance: the portal to click next in the
-## current frame glows (or SolveCue lights the "zoom out" edges), step by step, until the
-## player reaches the puzzle's frame or another puzzle takes over. Closing the panel does not
-## stop it. When the same puzzle stays unsolved for STUCK_SEC with the panel shut, the button
-## pulses until the panel is opened.
+## Whenever the open panel names where to go, it also guides there: the portal to click next in
+## the current frame glows (or SolveCue lights the "zoom out" edges), step by step, until the
+## player reaches the puzzle's frame or another puzzle takes over (with the panel open, guidance
+## then moves on to that one). Closing the panel does not stop it. When the same puzzle stays
+## unsolved for STUCK_SEC with the panel shut, the button pulses until the panel is opened.
 
 const MARGIN := 24.0
 const BUTTON_SIZE := Vector2(160, 64)
@@ -96,6 +96,13 @@ func _ready() -> void:
 	_more.pressed.connect(more)
 	column.add_child(_more)
 
+	var font := TextTable.font_for(TranslationServer.get_locale())
+	if font != null:
+		var theme := Theme.new()
+		theme.default_font = font
+		_button.theme = theme
+		_panel.theme = theme
+
 	GameState.flag_changed.connect(_on_flag_changed)
 	nav.transition_started.connect(_on_transition_started)
 	nav.transition_finished.connect(_on_transition_finished)
@@ -119,13 +126,8 @@ func open() -> void:
 	_panel.visible = true
 	_stuck_sec = 0.0
 	_set_pulsing(false)
+	_stop_guiding()  # _refresh starts it afresh
 	_refresh()
-	var p := service.current()
-	if _is_away_from(p):
-		_guide = p
-		_light_step()
-	else:
-		_stop_guiding()
 
 
 func close() -> void:
@@ -193,7 +195,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Rebuilds the lines for the current puzzle: the where-line when the player is elsewhere,
 ## then every revealed level. Standing in the puzzle's frame with nothing revealed yet
-## reveals the first level.
+## reveals the first level. Called while the panel is open, so a puzzle other than the guided
+## one restarts guidance, as open() does: to it when the where-line is shown, else none.
 func _refresh() -> void:
 	var keys: PackedStringArray = []
 	var p := service.current()
@@ -211,6 +214,12 @@ func _refresh() -> void:
 		child.queue_free()
 	for key: String in keys:
 		_lines.add_child(_line(tr(key)))
+	if p != _guide:
+		if _is_away_from(p):
+			_guide = p
+			_light_step()
+		else:
+			_stop_guiding()
 
 
 ## True when `p` is a puzzle outside the current frame (the panel shows its where-line).
@@ -286,12 +295,12 @@ func _on_transition_started(_kind: StringName) -> void:
 	_unlight()
 
 
+## Guidance first: an open panel's refresh may then start it toward another puzzle.
 func _on_transition_finished(_current: StringName) -> void:
+	if _guide != null:
+		if nav.current_id() == _guide.frame or service.current() != _guide:
+			_stop_guiding()
+		else:
+			_light_step()
 	if is_open():
 		_refresh()
-	if _guide == null:
-		return
-	if nav.current_id() == _guide.frame or service.current() != _guide:
-		_stop_guiding()
-	else:
-		_light_step()

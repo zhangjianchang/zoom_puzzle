@@ -82,3 +82,42 @@ func test_csv_exported_as_is() -> void:
 		if f.ends_with(".translation"):
 			stray.append(f)
 	assert_eq(stray.size(), 0, "no .translation files: %s" % str(stray))
+
+
+## True when `font_name` (e.g. "Hiragino Sans GB W3") is one of `families` rather than another
+## face of the same collection or the theme font that SystemFont falls back to.
+func _is_listed(font_name: String, families: Array) -> bool:
+	for family: String in families:
+		if font_name == family or font_name.begins_with(family + " "):
+			return true
+	return false
+
+
+func test_cjk_font_covers_every_line() -> void:
+	# has_char only looks at the face itself: the built-in theme font has no Han glyphs.
+	assert_false(ThemeDB.fallback_font.has_char("远".unicode_at(0)))
+	var table := TextTable.read()
+	for locale: String in ["zh_CN", "ja"]:
+		var font := TextTable.font_for(locale)
+		if font == null:
+			pending("no CJK system font for %s" % locale)
+			continue
+		var font_name := font.get_font_name()
+		assert_true(_is_listed(font_name, TextTable.CJK_FAMILIES[locale]), "%s resolved to %s" % [locale, font_name])
+		var missing := PackedStringArray()
+		var rows: Dictionary = table[locale]
+		for key: String in rows:
+			var text: String = rows[key]
+			for i: int in text.length():
+				if not font.has_char(text.unicode_at(i)):
+					missing.append("%s in %s" % [text[i], key])
+		assert_eq(missing, PackedStringArray(), "%s lacks glyphs" % font_name)
+
+
+func test_font_for_matches_locales_like_translations() -> void:
+	assert_same(TextTable.font_for("zh_Hans_JP"), TextTable.font_for("zh_CN"))
+	assert_same(TextTable.font_for("zh"), TextTable.font_for("zh_CN"))
+	assert_same(TextTable.font_for("ja_JP"), TextTable.font_for("ja"))
+	assert_null(TextTable.font_for("en"))
+	assert_null(TextTable.font_for("en_US"))
+	assert_null(TextTable.font_for("fr_FR"))

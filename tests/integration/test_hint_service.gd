@@ -2,6 +2,10 @@ extends GutTest
 
 const GRAPH_PATH := "res://data/world_graph.tres"
 const IDS: Array[StringName] = [&"sluice", &"view", &"gears", &"bench", &"knot"]
+## Stone slots that balance the lever; a preset sluice solve without them makes SluiceLever warn.
+const SLUICE_STONES: Dictionary[StringName, int] = {
+	&"sawmill.sluice.stone1": 3, &"sawmill.sluice.stone2": 0, &"sawmill.sluice.stone3": 1,
+}
 
 var _nav: ZoomNavigator
 var _svc: HintService
@@ -68,6 +72,8 @@ func test_current_prefers_puzzle_here() -> void:
 
 
 func test_step_toward_after_the_small_loop() -> void:
+	for key: StringName in SLUICE_STONES:
+		GameState.set_flag(key, SLUICE_STONES[key])
 	for p: PuzzleDef in _puzzles.slice(0, 4):
 		GameState.set_flag(p.solved_flag)
 	var knot := _puzzles[4]

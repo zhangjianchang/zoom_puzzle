@@ -6,7 +6,9 @@ extends SceneTree
 ## --set=<key>=<value> (repeatable): write a GameState flag before starting at the frame;
 ## <value> is `true` or an integer (e.g. --set=sawmill.sluice.stone1=3; hint levels read so far
 ## are --set=hint.<puzzle id>.level=<0..3>).
-## --open-hint: once the frame has settled, open the main scene's HintPanel before the grabs.
+## --open-hint: once the frame has settled and a --set solve's flash is over, clear the
+## "zoom out" edge cue those solves lit (it would read as guidance), then open the main scene's
+## HintPanel before the grabs; its guidance lights the edges again if the next step is out.
 ## For each frame id: start there, let snapshots settle, save docs/art/captures/<id>.png (zoom 1,
 ## hidden portals show their cover); then for each visible portal scrub halfway in and save
 ## <id>_to_<target short>_mid.png (f_a -> f_b gives f_a_to_b_mid.png), and scrub back out.
@@ -72,6 +74,9 @@ func _run() -> void:
 		nav.start(id)
 		await _settle(cache)
 		if open_hint:
+			await _wait_out_flash()
+			if _cue != null:
+				_cue.call(&"clear_out_cue")
 			hint_panel.call(&"open")
 		if secret:
 			await _grab("%s_secret_open.png" % id)
@@ -99,10 +104,7 @@ func _run() -> void:
 
 
 func _grab(file: String) -> Image:
-	var waited := 0
-	while _cue != null and _cue.call(&"is_flashing") and waited < SETTLE_TIMEOUT_FRAMES:
-		await process_frame
-		waited += 1
+	await _wait_out_flash()
 	for i: int in range(3):
 		await RenderingServer.frame_post_draw
 	var img := root.get_texture().get_image()
@@ -111,6 +113,13 @@ func _grab(file: String) -> Image:
 	img.save_png(OUT_DIR + "/" + file)
 	print("capture_art: wrote %s/%s %s" % [OUT_DIR, file, img.get_size()])
 	return img
+
+
+func _wait_out_flash() -> void:
+	var waited := 0
+	while _cue != null and _cue.call(&"is_flashing") and waited < SETTLE_TIMEOUT_FRAMES:
+		await process_frame
+		waited += 1
 
 
 func _settle(cache: Node) -> int:
