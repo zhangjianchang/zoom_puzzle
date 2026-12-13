@@ -2,8 +2,8 @@ class_name ViewSymbolPart
 extends Node2D
 ## One scenery layer of the mill exterior's viewpoint puzzle, an ink sketch in frame coordinates (the
 ## node sits at the frame origin; only position.x shifts it). The layer's share of the symbol
-## (ViewSymbol.strokes) is a stretch of one of its scenery outlines, and every such outline runs on
-## past both ends of it, so away from the aligned point the arcs are just a hill, a drying rack or a
+## (ViewSymbol.strokes) is a stretch of one of its scenery outlines. Every outline runs on past both
+## ends of its piece, except an arrow's head, where the leaf ends the branch; so away from the aligned point the arcs are just a hill, a drying rack or a
 ## branch:
 ## - Far: a wooded hill, then a round hill whose shoulder is the big circle's upper-left quarter, a
 ##   ridge up to a summit; a low mound whose right flank is the small circle's upper-right quarter,

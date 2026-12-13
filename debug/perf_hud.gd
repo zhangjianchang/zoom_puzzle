@@ -66,4 +66,15 @@ func _build_text() -> String:
 		"Current: %s  outer: %s" % [nav.current_id(), nav.outer_id()],
 		"Input: %s (F2)" % mode,
 		"Viewport: %dx%d" % [size.x, size.y],
+		_sketch_line(),
 	])
+
+
+## The three 5a sketch toggles (F5 / F6 / F7), so the author can see which are on.
+static func _sketch_line() -> String:
+	return "sketch: belt %s · dry_hint %s · wide %s" % [
+		_on_off(GameFlags.SKETCH_BELT), _on_off(GameFlags.SKETCH_DRY_HINT), _on_off(GameFlags.SKETCH_WIDE)]
+
+
+static func _on_off(flag: StringName) -> String:
+	return "on" if bool(GameState.get_flag(flag)) else "off"

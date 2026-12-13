@@ -7,7 +7,7 @@
 1. 拉代码：`git fetch && git checkout game/sketchbook-framework && git lfs pull`（截图和美术资源走 Git LFS）。
 2. Godot **4.7.2**（gl_compatibility 渲染器）。原机器上的路径是 `../_tools/Godot.app/Contents/MacOS/Godot`（仓库外，不随仓库走）；新机器需自己装 4.7.2，下面命令里的 `$GODOT` 换成本机路径。Linux 可参考 `tools/ci/install_godot.sh`。
 3. 第一次打开先导入：`"$GODOT" --headless --path . --import`。
-4. 跑完整测试，基线是 **371 个全过**（输出里只有两处已知的提示：`SluiceLever` 故意设的力矩警告，以及 `AutoTour` 测试自己断言的几行警告和报错）：
+4. 跑完整测试，基线是 **373 个全过**（输出里只有两处已知的提示：`SluiceLever` 故意设的力矩警告，以及 `AutoTour` 测试自己断言的几行警告和报错）：
    `GODOT=<godot 路径> bash tools/ci/run_tests.sh`
    单个文件：`"$GODOT" --headless -s addons/gut/gut_cmdln.gd -gtest=res://tests/<path>.gd -gexit`
 5. 运行游戏：`"$GODOT" --path .`（左键点入口放大进入，右键缩回；F1 性能面板，F2 切换滚轮模式，F3 切换结局标记，F4 自动巡游）。
@@ -15,10 +15,11 @@
    - **F5** `debug.sketch.belt`：外景符号和齿轮箱木盖上的符号在“箭头”（默认，规格原文）和“大轮、小轮加一条不交叉的皮带”之间切换。
    - **F6** `debug.sketch.dry_hint`：水闸没解开、船停在对齐容差内时，干水渠里画一道淡淡的虚线倒影（默认关）。
    - **F7** `debug.sketch.wide`：外景三层的偏移系数在默认的远 0.04 / 中 0.12 / 近 0.25 和加宽的远 0.02 / 中 0.20 / 近 0.32 之间切换（倒影跟远、中两层走）。对齐点、容差、解开条件两种都一样；加宽版离开对齐点时两个圆拆得更开。
-   这三个开关作者试玩后各定一种，5b 删掉落选的那一种（连同开关）。
+   这三个开关作者试玩后各定一种，5b 删掉落选的那一种（连同开关）。F1 性能面板最后一行会显示三个开关现在开还是关（`sketch: belt off · dry_hint off · wide off`）。
+   试玩时注意各开关什么时候看得出效果：F5 任何时候都有效；F6 只在水闸没解开（水渠是干的）、船又在对齐容差内（大约 26–30 格）时才画，所以要在解水闸之前比；F7 只在视点谜题没解开、船离对齐点时才看得出，解开后船锁在 28 格，两套系数下所有偏移都是 0，所以要在对齐之前比。目前没有存档服务（`GameState` 不落盘），重开游戏一切从头开始，开关也一并归零；想直接看某个状态，用截图工具的 `--set=` 预设。
 6. 截图工具（需要真窗口，不能 headless）：`"$GODOT" --path . -s tools/capture_art.gd -- <frame_id> [--open-hint] [--set=<key>=<true|int>]...`，输出到 `docs/art/captures/<frame_id>.png`，会顺带生成 `*_mid.png`，不需要的删掉。`--open-hint`：画面稳定、`--set` 解开标记带来的白闪结束后，先清掉这些解开亮起的“往外走”屏幕边缘（不然看起来像引路），再打开提示面板（下一步是往外时引路会重新亮边缘）；看过几级提示用 `--set=hint.<谜题 id>.level=N`（0–3）预设。输出名不变，要自己改名（截 `f_a` 会覆盖已提交的 `f_a.png`，改名后 `git checkout -- docs/art/captures/f_a.png` 恢复）。设 `sawmill.sluice.solved=true` 时同时设 `stone1=3 stone2=0 stone3=1`，否则会打印无害的力矩警告。截解开的锯台（`sawmill.bench.solved=true`）时，除了 `sawmill.bench.b0`–`b4`（正着拼是 5–9），还要设 `sawmill.bench.t0`–`t4=0`：有几块木板的初始档位是 1，不设的话截出来年轮接不上、木板也不会锁住（不打印警告）。截解开的节疤（`sawmill.knot.solved=true`）时要同时设 `sawmill.knot.dial=9`，否则节疤芯画成打开的，拨盘却停在第 0 格（不打印警告）。草图开关也能预设：`--set=debug.sketch.belt=true`、`--set=debug.sketch.dry_hint=true`、`--set=debug.sketch.wide=true`。5a 的截图命令，例如：
    - 齿轮箱装好：`-- f_gears --set=sawmill.view.solved=true --set=sawmill.gears.g16=5 --set=sawmill.gears.g12=9 --set=sawmill.gears.solved=true`（加 `--set=debug.sketch.belt=true` 是皮带版）；方向错的诱饵：`-- f_gears --set=sawmill.view.solved=true --set=sawmill.gears.g36=6 --set=sawmill.gears.g8=7 --set=sawmill.gears.g12=9`。
-   - 外景对齐、有水：`-- f_mill --set=sawmill.sluice.solved=true --set=sawmill.sluice.stone1=3 --set=sawmill.sluice.stone2=0 --set=sawmill.sluice.stone3=1 --set=sawmill.view.boat=28`（再加 `--set=sawmill.gears.solved=true` 水车和锯子就转起来）；`sawmill.view.boat` 换成别的格子号看没对齐的样子。
+   - 外景对齐、有水：`-- f_mill --set=sawmill.sluice.solved=true --set=sawmill.sluice.stone1=3 --set=sawmill.sluice.stone2=0 --set=sawmill.sluice.stone3=1 --set=sawmill.view.boat=28`（再加 `--set=sawmill.gears.solved=true --set=sawmill.gears.g16=5 --set=sawmill.gears.g12=9` 水车和锯子就转起来；只设 `solved` 不设齿轮位置，齿轮还在托盘上）；`sawmill.view.boat` 换成别的格子号看没对齐的样子。
 
 ## 2. 和作者协作的约定（必须遵守）
 
@@ -92,9 +93,9 @@
 - **锯木坊 5a（可读性草图）**：作者 2026-12-13 选定“能玩的草图，用代码画”，用来回答规格第 8.6 节留下的可读性问题（视点对齐的弧藏进真实景物以后看不看得懂，齿轮箱里转向和快慢能不能一眼看出）。计划开头的取舍作者已确认，规格第 8.6 节末尾有补记。谜题规则一律没动：对齐点 x 860（序号 28）、容差 ±40、默认偏移系数 远 0.04 / 中 0.12 / 近 0.25（倒影同远、中）、船的吸附点、`GearRules` 全部常量。
   - 符号几何：`frames/f_mill/view_symbol.gd`（`ViewSymbol`，纯静态），外景各层和齿轮箱木盖共用。大圆 (700,760) 半径 120、小圆 (930,760) 半径 60，圆心都在水面 y 760；三道顺时针箭头（大圆外 1 道、小圆外 2 道），每道是一段弧加一片尖叶做箭头头（18×5.5，和景物里的装饰叶子一样大）；皮带是两圆的上外公切线。`strokes(part, belt)` 是每层的那几段，`full(belt)` 是整个符号（三层加远、中两层的倒影，箭头版 11 笔，皮带版 10 笔）。
   - 外景：`Art/Back` 换成 `MillSketchBack`（纸色 `#efe6d2`、墨色 `#2e2b27` 的底图，河岸、水渠、磨坊房子、左边的棚子）。`ViewSymbolPart` 每层先画自己的景物，符号弧就是景物轮廓的一截，离开对齐点时跟着景物走：远层是有树的山坡和圆山的山肩（大圆）、一座小丘的右坡（小圆，丘顶一棵小树）；中层是晾木棚、挂着的木板和两个拱形木架（皮带版里棚的斜梁就是皮带）；近层是篱笆、从岸边弯过来的两根枝条和树上垂下的一根小枝，箭头版里三根枝条的末端尖叶就是箭头头。倒影只镜像远、中两层。解开时只描符号那几段（`HIGHLIGHT_COLOR`，宽 10），箭头画成更宽的箭头头 30×14（`ViewSymbolPart.lit_arrow`；小叶子描宽线会糊成一团），景物保持墨色。船头画了一只往画里看的眼睛（`frames/f_mill/boat_eye.gd`）。第 2 级提示改成“让山坡和晾木架的轮廓接起来，再看看水里”（英、日跟着改）。
-  - 开关（第 1 节 F5/F6/F7）：`ViewSymbolPart.is_belt()` 读 `debug.sketch.belt`，五层（含两层倒影）收到 `flag_changed` 立刻重画，已解开的照样高亮。`frames/f_mill/dry_hint.gd`（`DryHint`）只画不解：开关开着、水闸没解开、船在对齐容差内三条都满足才出现，虚线跟远、中两层倒影的偏移走（读 `active_factors()` 的第 3、4 格）。`MillViewpoint.wide_factors`（场景里设成 0.02/0.2/0.32/0.02/0.2）和 `active_factors()`；切换时即使外景不是当前画面（`Interactables` 停着）各层也马上挪到位。
+  - 开关（第 1 节 F5/F6/F7）：`ViewSymbolPart.is_belt()` 读 `debug.sketch.belt`，五层（含两层倒影）收到 `flag_changed` 立刻重画，已解开的照样高亮。`frames/f_mill/dry_hint.gd`（`DryHint`）只画不解：开关开着、水闸没解开、船在对齐容差内三条都满足才出现，虚线跟远、中两层倒影的偏移走（读 `active_factors()` 的下标 3、4，即远、中两层倒影）。`MillViewpoint.wide_factors`（场景里设成 0.02/0.2/0.32/0.02/0.2）和 `active_factors()`；切换时即使外景不是当前画面（`Interactables` 停着）各层也马上挪到位。
   - 齿轮箱（`frames/f_gears/`）：
-    - `GearTrain`：水车齿轮的细指针换成一道从轴心到齿根的白漆（`PAINT_WIDTH` 14，墨边），锯子轴上的曲柄臂刷同样的白漆；钉板上、水车齿轮正上方一个不动的小三角刻度，白漆每转过它一次就是一圈，同一段时间里曲柄转两圈（锯条上下两次）。中间的齿轮保持细指针。新增 `saw_angle()`（锯子轴上那个齿轮的转角，轴上没齿轮时为 0）、`crank_pin(angle)`、`draw_paint(canvas, from, to, width)`（外景也用它）。
+    - `GearTrain`：水车齿轮的细指针换成一道从轴心到齿根的白漆（`PAINT_WIDTH` 14，墨边），锯子轴上的曲柄臂刷同样的白漆；钉板上、水车齿轮正上方一个不动的小三角刻度，白漆每转过它一次就是一圈，解开的那组齿轮里，水车转一圈曲柄转两圈（锯条上下两次）。中间的齿轮保持细指针。新增 `saw_angle()`（锯子轴上那个齿轮的转角，轴上没齿轮时为 0）、`crank_pin(angle)`、`draw_paint(canvas, from, to, width)`（外景也用它）。
     - 钉板、托盘、孔和锯子轴的底色从 `GearTrain._draw` 挪到 `Art/Board`（`gears_board.gd`，`GearsBoard`，计划外多的一个文件）：连杆要画在钉板上面、齿轮下面，而钉板原来和齿轮画在同一个 `_draw` 里，留在那儿会把连杆在钉板上的那一段全盖住。画面没变。
     - `Art/SawBlade`（`saw_blade.gd`，`SawBlade`）：钉板下面两根不动的木导轨夹着一条左边带齿的铁条（`BLADE_SIZE` 28×110），曲柄销到锯条上端一根连杆。锯条上端 y = `BLADE_TOP` 800 + `blade_offset(曲柄角)`，`blade_offset` = 110 × (1 + sin 曲柄角)，跟着曲柄销的高度走；整个行程 x 686–714、y 800–1130（`blade_travel()`），在钉板下沿 780 以下、不碰托盘。每帧读 `saw_angle()`（`process_priority` 1，在齿轮转完之后读），角度变了才重画。只画，不拦点击；在 `Art` 下，所以连杆和锯条都画在齿轮下面。
     - `Art/Lid`（`gears_lid.gd`，`GearsLid`）：钉板左上方一块打开的木盖，`rect` (40,76,540,286)，下边两片铰链接到钉板上沿。内侧用深木色刻着 `ViewSymbol.full` 缩放进盖子的整个符号（`symbol_strokes()`，箭头版 11 笔、皮带版 10 笔，大圆在左），箭头用外景解开时那种宽箭头头；箭头版和皮带版用同一个缩放，F5 时跟着重画。右边界留在 580 以内，诱饵里 36 齿装在 H2 时也盖不到它。
@@ -157,7 +158,12 @@
 - `WaterStone` 每次画都重新切一次 `stone_marks()`（开销可忽略）。
 - 解开节疤时“往外走”的屏幕边缘提示，第一次缩出去就消失了（和水闸、齿轮的提示一样）；之后在原木截面、锯台里没有提示，但原木截面中间入口里实时显示的外景能看到木勺的描边。
 - 提示面板的说明文字和 CJK 字体只在 `HintPanel._ready` 里选一次；以后做游戏内切换语言时要处理 `NOTIFICATION_TRANSLATION_CHANGED`（说明文字、字体、刷新）。`pulse_when_stuck` 还没接到“提示闪动”设置项。
-- 存档服务上线时：JSON 读回来的数字是 float，而 `PuzzleDef.revealed()` 把非 int 当 0，所以要把 `hint.*.level` 还原成 int（或让 `revealed()` 接受 float），否则存档里的提示级数会悄悄归零。
+- 存档服务上线时：`debug.*` 标记绝不能存盘；JSON 读回来的数字是 float，而 `PuzzleDef.revealed()` 把非 int 当 0，所以要把 `hint.*.level` 还原成 int（或让 `revealed()` 接受 float），否则存档里的提示级数会悄悄归零。
 - 锯木坊 5（美术）：提示的引路描边和没看过的 `NewMark` 描边长得一样；要把共用的发光样式从 `NewMark` 拆到一个中性的类里（现在缩放框架里的 `ZoomPortal` 依赖了 `NewMark`）；打开的提示面板会盖住锯台右边的托盘和部分齿轮托盘，揭开几级后还会盖住大半个锯台入口，要重新考虑位置。
 - 锯木坊 5a 草图：`GearsLid` 的两片铰链按盖子下边宽度的比例画，往下伸 18 像素，只在盖子下边离钉板上沿（y 380）18 像素时正好接上；挪盖子要一起看。齿轮箱的连杆是按 5a 计划里的公式画的（锯条上端跟着曲柄销的高度走），长度会随曲柄变，不是真实的定长连杆；正式美术时再定。
+- 锯木坊 5b：船头的眼睛在最右边两个船格会滑到锯台入口的框环下面。
+- 锯木坊 5b：`DryHint` 直接取 `active_factors()[3]` 和 `[4]`，所以 `wide_factors` 必须保持五项，数组短了每帧报错。
+- 锯木坊 5b：`ViewSymbolPart.lit_arrow` 是纯几何，`GearsLid`（另一个框架）借用它；5b 把它挪进 `ViewSymbol`，或随落选的那一版一起删。
+- 锯木坊 5b：作者选定后，删掉所有 `debug.sketch.*` 标记和 F5–F7 按键。
+- 任何对外构建之前，所有 F 键都要用 `OS.is_debug_build()` 挡住。
 - 字体：`TextTable.font_for` 按名字前缀（`family + " "`）认字体，所以“Hiragino Sans GB W3”会被当成日文的“Hiragino Sans”（macOS 上目前不会发生）；Linux 上 Noto Sans CJK 的 `.ttc` 第一个字面是日文，所以 zh_CN 在 Linux 上没有显式字体（覆盖测试记为 pending）。
