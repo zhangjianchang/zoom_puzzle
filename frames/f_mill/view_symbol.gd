@@ -24,9 +24,11 @@ const ARROW_RADII: PackedFloat32Array = [170.0, 100.0, 100.0]
 const ARROW_FROM_DEG: PackedFloat32Array = [-150.0, -150.0, -85.0]
 const ARROW_TO_DEG: PackedFloat32Array = [-30.0, -95.0, -30.0]
 ## An arrow's head is a pointed leaf: its tip is the end of the arc and its midrib runs back along
-## the arc for this length; half width at its widest.
-const LEAF_LENGTH := 30.0
-const LEAF_HALF_WIDTH := 11.0
+## the arc for this length; half width at its widest. The same size as the near tree's other leaves
+## (ViewSymbolPart.LEAF), so off the aligned point a head does not stand out among them; the stroke
+## round it (the near layer's width) makes it show about 5 px longer and wider.
+const LEAF_LENGTH := 18.0
+const LEAF_HALF_WIDTH := 5.5
 ## Leaf outline: half width (as a fraction of LEAF_HALF_WIDTH) at fractions of the length from the
 ## base (0) to the tip (1). Widest near the base, so it reads as an arrowhead.
 const LEAF_AT: PackedFloat32Array = [0.2, 0.4, 0.6, 0.8]
@@ -43,27 +45,46 @@ static func arc(center: Vector2, radius: float, from_deg: float, to_deg: float) 
 
 
 ## The outline of arrow i's head: the tip, back down the outer side to the base, up the inner side.
-## The midrib follows the arrow's arc.
-static func arrow_leaf(i: int) -> PackedVector2Array:
+## The midrib follows the arrow's arc. `size` is the head's length and half width (a leaf's unless
+## given); `ahead` moves the whole head that far on along the arc, past the arrow's end.
+static func arrow_leaf(i: int, size: Vector2 = Vector2(LEAF_LENGTH, LEAF_HALF_WIDTH), ahead: float = 0.0) -> PackedVector2Array:
 	var c := ARROW_CENTERS[i]
 	var r := ARROW_RADII[i]
-	var tip_deg := ARROW_TO_DEG[i]
-	var length_deg := rad_to_deg(LEAF_LENGTH / r)
+	var tip_deg := ARROW_TO_DEG[i] + rad_to_deg(ahead / r)
+	var length_deg := rad_to_deg(size.x / r)
 	var out := PackedVector2Array([_polar(c, r, tip_deg)])
 	for k: int in range(LEAF_AT.size() - 1, -1, -1):
-		out.append(_polar(c, r + LEAF_HALF_WIDTH * LEAF_WIDTH[k], tip_deg - (1.0 - LEAF_AT[k]) * length_deg))
+		out.append(_polar(c, r + size.y * LEAF_WIDTH[k], tip_deg - (1.0 - LEAF_AT[k]) * length_deg))
 	out.append(_polar(c, r, tip_deg - length_deg))
 	for k: int in LEAF_AT.size():
-		out.append(_polar(c, r - LEAF_HALF_WIDTH * LEAF_WIDTH[k], tip_deg - (1.0 - LEAF_AT[k]) * length_deg))
+		out.append(_polar(c, r - size.y * LEAF_WIDTH[k], tip_deg - (1.0 - LEAF_AT[k]) * length_deg))
 	return out
 
 
-## Arrow i as one stroke: its arc up to the tip, then once round its leaf back to the tip.
+## Arrow i as one stroke: its arc up to the base of its leaf, once round the leaf (up the outer side
+## to the tip, back down the inner side), then along the midrib to the tip. Going round from the
+## base rather than from the tip keeps a wide stroke from drawing a long spike past the tip.
 static func arrow(i: int) -> PackedVector2Array:
-	var out := arc(ARROW_CENTERS[i], ARROW_RADII[i], ARROW_FROM_DEG[i], ARROW_TO_DEG[i])
+	var c := ARROW_CENTERS[i]
+	var r := ARROW_RADII[i]
+	var base_deg := ARROW_TO_DEG[i] - rad_to_deg(LEAF_LENGTH / r)
+	var out := arc(c, r, ARROW_FROM_DEG[i], base_deg)
 	var head := arrow_leaf(i)
-	out.append_array(head.slice(1))
-	out.append(head[0])
+	var n := LEAF_AT.size()
+	for j: int in range(n, -1, -1):  # the outer side from the base up to the tip
+		out.append(head[j])
+	for j: int in range(head.size() - 1, n, -1):  # the inner side back down to the base
+		out.append(head[j])
+	out.append_array(arc(c, r, base_deg, ARROW_TO_DEG[i]).slice(1))
+	return out
+
+
+## A leaf outline from arrow_leaf (or a leaf of the same shape) as a closed line that starts and
+## ends at its base, so a wide stroke joins at the tip the way it does along an arrow.
+static func round_from_base(leaf: PackedVector2Array) -> PackedVector2Array:
+	var n := leaf.size() / 2
+	var out := leaf.slice(n)
+	out.append_array(leaf.slice(0, n + 1))
 	return out
 
 

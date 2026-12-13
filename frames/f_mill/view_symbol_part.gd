@@ -6,19 +6,30 @@ extends Node2D
 ## past both ends of it, so away from the aligned point the arcs are just a hill, a drying rack or a
 ## branch:
 ## - Far: a wooded hill, then a round hill whose shoulder is the big circle's upper-left quarter, a
-##   ridge up to a summit; a low mound whose right flank is the small circle's upper-right quarter.
+##   ridge up to a summit; a low mound whose right flank is the small circle's upper-right quarter,
+##   a small tree on its top (its left flank, which would fall inside the small wheel, is not drawn).
 ## - Mid: a drying shed in front of the house, boards hanging under its roof; its two arched racks are
 ##   the other two quarters. With the belt variant the roof's beam is the belt (the two circles'
 ##   upper tangent).
 ## - Near: a low fence on the near bank, canes arching up from the bank and a tree's drooping twig;
-##   with arrows each of the three ends in a pointed leaf and is one turn arrow.
+##   with arrows each of the three ends in a pointed leaf and is one turn arrow. Every leaf, the
+##   arrows' heads among them, is the same size and drawn the same way: ink filled and outlined.
 ## `mirrored` flips the drawing about the water line and clips it to the channel: the reflection.
 ## `highlight` (set when the puzzle is solved) retraces the symbol strokes; the scenery stays ink.
+## A lit arrow gets a broad head (LIT_HEAD) so its direction reads at a glance.
 
 enum Part { FAR, MID, NEAR }
 
 const HIGHLIGHT_COLOR := Color(1.0, 0.86, 0.3)
 const HIGHLIGHT_WIDTH := 10.0
+## A lit arrow's head: length and half width. It is a plain fill (with a hairline to smooth its
+## edge) whose tip reaches LIT_TIP_AHEAD past the arrow's end, beyond the point the ink leaf's
+## outline draws there, so no ink shows round it. Its shaft stops LIT_SHAFT_STOP of the head's
+## length behind the lit tip, inside the head, so the head keeps its point.
+const LIT_HEAD := Vector2(30.0, 14.0)
+const LIT_TIP_AHEAD := 6.0
+const LIT_SHAFT_STOP := 0.5
+const LIT_EDGE_WIDTH := 1.5
 ## Outline width of each layer, nearer is bolder; decoration (trunks, posts, boards) is thinner.
 const WIDTHS: PackedFloat32Array = [3.0, 4.0, 5.0]
 const DECOR_WIDTH := 2.5
@@ -26,8 +37,11 @@ const DECOR_WIDTH := 2.5
 const REFLECTION_ALPHA := 0.75
 ## Paper fills (which hide what stands behind) stop just above the water line, clear of the bank.
 const FILL_FLOOR := ViewSymbol.WATER_Y - 2.0
-## A decorative leaf: length and half width.
-const LEAF := Vector2(22.0, 8.0)
+## A leaf: length and half width, the same as an arrow's head.
+const LEAF := Vector2(ViewSymbol.LEAF_LENGTH, ViewSymbol.LEAF_HALF_WIDTH)
+## Far: the small tree on the mound, standing where the mound's flank meets the small circle's top.
+const MOUND_TREE_TRUNK := 10.0
+const MOUND_TREE_CROWN := 8.0
 ## Mid, with arrows: the drying shed's left and right post tops (its beam joins them).
 const SHED_LEFT := Vector2(500, 540)
 const SHED_RIGHT := Vector2(1160, 645)
@@ -123,12 +137,27 @@ func _draw() -> void:
 		draw_polyline(line, ink, DECOR_WIDTH, true)
 	for leaf: PackedVector2Array in leaves(part, belt):
 		draw_colored_polygon(leaf, ink)
-	if highlight:
-		for s: PackedVector2Array in ViewSymbol.strokes(part, belt):
-			draw_polyline(s, HIGHLIGHT_COLOR, HIGHLIGHT_WIDTH, true)
-		if part == Part.NEAR and not belt:
-			for i: int in ViewSymbol.ARROW_RADII.size():
-				draw_colored_polygon(ViewSymbol.arrow_leaf(i), HIGHLIGHT_COLOR)
+		draw_polyline(ViewSymbol.round_from_base(leaf), ink, WIDTHS[part], true)
+	if not highlight:
+		return
+	if part == Part.NEAR and not belt:
+		for i: int in ViewSymbol.ARROW_RADII.size():
+			var lit := lit_arrow(i)
+			draw_polyline(lit[0], HIGHLIGHT_COLOR, HIGHLIGHT_WIDTH, true)
+			draw_colored_polygon(lit[1], HIGHLIGHT_COLOR)
+			draw_polyline(ViewSymbol.round_from_base(lit[1]), HIGHLIGHT_COLOR, LIT_EDGE_WIDTH, true)
+		return
+	for s: PackedVector2Array in ViewSymbol.strokes(part, belt):
+		draw_polyline(s, HIGHLIGHT_COLOR, HIGHLIGHT_WIDTH, true)
+
+
+## Arrow i lit: its shaft, which stops inside the head, then the outline of the broad head to fill
+## (both drawn over the ink arrow, the head covering the ink leaf).
+static func lit_arrow(i: int) -> Array[PackedVector2Array]:
+	var r := ViewSymbol.ARROW_RADII[i]
+	var stop_deg := ViewSymbol.ARROW_TO_DEG[i] + rad_to_deg((LIT_TIP_AHEAD - LIT_HEAD.x * LIT_SHAFT_STOP) / r)
+	return [ViewSymbol.arc(ViewSymbol.ARROW_CENTERS[i], r, ViewSymbol.ARROW_FROM_DEG[i], stop_deg),
+		ViewSymbol.arrow_leaf(i, LIT_HEAD, LIT_TIP_AHEAD)]
 
 
 ## The layer's scenery outlines, drawn in ink at the layer's width; each of the layer's symbol
@@ -172,7 +201,8 @@ static func decor(p: int, belt: bool) -> Array[PackedVector2Array]:
 	return out
 
 
-## Filled ink shapes of the layer: leaves, the arrowheads among them.
+## Filled ink shapes of the layer, outlined at its width: leaves, the arrowheads among them (whose
+## outline is also the end of their branch).
 static func leaves(p: int, belt: bool) -> Array[PackedVector2Array]:
 	var out: Array[PackedVector2Array] = []
 	if p != Part.NEAR:
@@ -230,11 +260,15 @@ static func _far_scenery() -> Array[PackedVector2Array]:
 		_bezier(Vector2(815, 598), Vector2(850, 584), Vector2(870, 572), Vector2(905, 572)),
 		_bezier(Vector2(905, 572), Vector2(950, 572), Vector2(995, 585), Vector2(1035, 605)),
 		_bezier(Vector2(1035, 605), Vector2(1100, 637), Vector2(1190, 712), Vector2(1262, 760))])
-	# A low mound on the bank: steep on the left, its right flank the small circle's quarter.
-	var mound := _chain([
-		_bezier(Vector2(898, 760), Vector2(900, 735), Vector2(910, 702), s[1][0]),
-		s[1],
-		PackedVector2Array([Vector2(1050, 760)])])
+	# A low mound on the bank, its right flank the small circle's quarter: from the crown of the small
+	# tree on its top, down the trunk and the flank to the ground.
+	var foot := s[1][0]
+	var trunk_top := foot - Vector2(0, MOUND_TREE_TRUNK)
+	var crown_center := trunk_top - Vector2(0, MOUND_TREE_CROWN)
+	var crown := PackedVector2Array()
+	for k: int in 25:
+		crown.append(crown_center + Vector2.from_angle(PI / 2.0 + TAU * k / 24.0) * MOUND_TREE_CROWN)
+	var mound := _chain([crown, PackedVector2Array([foot]), s[1], PackedVector2Array([Vector2(1050, 760)])])
 	return [ridge, mound]
 
 

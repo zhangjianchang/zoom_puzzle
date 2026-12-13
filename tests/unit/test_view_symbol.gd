@@ -14,26 +14,33 @@ const PORTALS: Array[Rect2] = [Rect2(80, 120, 480, 300), Rect2(1360, 140, 480, 3
 const VISIBLE := Rect2(0, 60, 1920, 1080)
 ## A scenery outline runs on at least this far past each end of the symbol stroke it carries.
 const MIN_RUN_ON := 20.0
+const FRAME := "res://frames/f_mill/frame.tscn"
+
+## The viewpoint's offset factors as the frame scene sets them, indexed by part (far, mid, near, then
+## the reflections): the default set and the F7 wide set.
+var _factor_sets: Array[PackedFloat32Array] = []
+
+
+func before_all() -> void:
+	var frame := (load(FRAME) as PackedScene).instantiate()
+	var viewpoint := frame.get_node(^"Interactables/Viewpoint") as MillViewpoint
+	_factor_sets = [viewpoint.factors, viewpoint.wide_factors]
+	frame.free()
 
 
 func before_each() -> void:
 	GameState.reset()
 
 
-## Offset factor of each layer (frames/f_mill/frame.tscn, Viewpoint.factors).
-func _factor(part: int) -> float:
-	match part:
-		FAR:
-			return 0.04
-		MID:
-			return 0.12
-	return 0.25
-
-
-## The layer's offsets at both ends of the boat's range and at the aligned point.
+## The layer's offsets at both ends of the boat's range and at the aligned point, for every factor set.
 func _offsets(part: int) -> PackedFloat32Array:
-	var f := _factor(part)
-	return PackedFloat32Array([MillViewpoint.layer_offset(BOAT_MIN_X, f), 0.0, MillViewpoint.layer_offset(BOAT_MAX_X, f)])
+	var out := PackedFloat32Array([0.0])
+	for factors: PackedFloat32Array in _factor_sets:
+		assert_eq(factors.size(), 5, "the frame sets five factors")
+		if factors.size() > part:
+			out.append(MillViewpoint.layer_offset(BOAT_MIN_X, factors[part]))
+			out.append(MillViewpoint.layer_offset(BOAT_MAX_X, factors[part]))
+	return out
 
 
 func _distance_to_polyline(p: Vector2, line: PackedVector2Array) -> float:
@@ -308,6 +315,15 @@ func test_scenery_runs_past_symbol_ends() -> void:
 					assert_gte(head, MIN_RUN_ON, "runs on past the end: " + what)
 
 
+func test_offsets_cover_both_factor_sets() -> void:
+	assert_eq(_factor_sets.size(), 2)
+	# Near reaches about -179 / +141 with the wide set, -140 / +110 with the default one.
+	var near := _offsets(NEAR)
+	assert_almost_eq(Array(near).min(), (BOAT_MIN_X - MillViewpoint.ALIGNED_X) * 0.32, 0.01)
+	assert_almost_eq(Array(near).max(), (BOAT_MAX_X - MillViewpoint.ALIGNED_X) * 0.32, 0.01)
+	assert_true(near.has(MillViewpoint.layer_offset(BOAT_MIN_X, _factor_sets[0][NEAR])))
+
+
 func test_scenery_avoids_portals() -> void:
 	var bad := PackedStringArray()
 	for part: int in PARTS:
@@ -368,3 +384,110 @@ func test_frame_uses_the_sketch() -> void:
 	assert_false((frame.get_node(^"Art/ViewNear") as ViewSymbolPart).is_belt())
 	GameState.set_flag(GameFlags.SKETCH_BELT, true)
 	assert_true((frame.get_node(^"Art/Reflection/ReflectMid") as ViewSymbolPart).is_belt())
+
+
+func test_nothing_else_inside_the_wheels() -> void:
+	# At the aligned point the two wheels read clean: no layer draws anything inside either circle
+	# (on it is the symbol itself; the reflection is the same picture mirrored).
+	const MARGIN := 2.0
+	var circles: Array[Vector3] = [
+		Vector3(ViewSymbol.BIG_CENTER.x, ViewSymbol.BIG_CENTER.y, ViewSymbol.BIG_RADIUS),
+		Vector3(ViewSymbol.SMALL_CENTER.x, ViewSymbol.SMALL_CENTER.y, ViewSymbol.SMALL_RADIUS)]
+	var bad := PackedStringArray()
+	for part: int in PARTS:
+		for belt: bool in [false, true]:
+			var lines: Array[PackedVector2Array] = []
+			lines.append_array(ViewSymbolPart.scenery(part, belt))
+			lines.append_array(ViewSymbolPart.decor(part, belt))
+			lines.append_array(ViewSymbolPart.leaves(part, belt))
+			for line: PackedVector2Array in lines:
+				for i: int in line.size():
+					var a := line[i]
+					var b := line[mini(i + 1, line.size() - 1)]
+					for c: Vector3 in circles:
+						var center := Vector2(c.x, c.y)
+						var q := Geometry2D.get_closest_point_to_segment(center, a, b)
+						if q.distance_to(center) < c.z - MARGIN:
+							bad.append("part %d, belt=%s: %s inside r=%s" % [part, belt, q, c.z])
+	_assert_none(bad, "nothing drawn inside a wheel")
+
+
+## Length (tip to base) and largest half width of a leaf outline from ViewSymbol.arrow_leaf or
+## ViewSymbolPart.leaves: the tip first, the base halfway round.
+func _leaf_size(leaf: PackedVector2Array) -> Vector2:
+	var tip := leaf[0]
+	var base := leaf[leaf.size() / 2]
+	var half := 0.0
+	for p: Vector2 in leaf:
+		half = maxf(half, absf((base - tip).normalized().cross(p - tip)))
+	return Vector2(tip.distance_to(base), half)
+
+
+func test_arrow_heads_look_like_the_leaves() -> void:
+	# Off the aligned point an arrow's head must not stand out from the near tree's other leaves.
+	var decor := ViewSymbolPart.leaves(NEAR, true)
+	assert_gt(decor.size(), 0)
+	var leaf := _leaf_size(decor[0])
+	for i: int in decor.size():
+		assert_almost_eq(_leaf_size(decor[i]), leaf, Vector2(0.01, 0.01), "decor leaf %d" % i)
+	for i: int in ViewSymbol.ARROW_RADII.size():
+		var head := _leaf_size(ViewSymbol.arrow_leaf(i))
+		assert_almost_eq(head, leaf, Vector2(1.0, 1.0), "arrow %d's head is a leaf's size" % i)
+	assert_eq(ViewSymbolPart.LEAF, Vector2(ViewSymbol.LEAF_LENGTH, ViewSymbol.LEAF_HALF_WIDTH))
+
+
+func test_lit_arrows_keep_their_point() -> void:
+	# Solved, each arrow is lit as a shaft and a broad head: the shaft stops inside the head so the
+	# head keeps its point, the head is clearly wider than the lit shaft, and it covers the ink leaf
+	# under it, including the point its wide outline draws past the tip.
+	var bad := PackedStringArray()
+	for i: int in ViewSymbol.ARROW_RADII.size():
+		var lit := ViewSymbolPart.lit_arrow(i)
+		assert_eq(lit.size(), 2)
+		var shaft := lit[0]
+		var head := lit[1]
+		var center := ViewSymbol.ARROW_CENTERS[i]
+		var r := ViewSymbol.ARROW_RADII[i]
+		var ink := ViewSymbol.arrow_leaf(i)
+		var tip := ink[0]
+		assert_lt(shaft[0].distance_to(ViewSymbol.arrow(i)[0]), 0.01, "arrow %d's lit shaft starts with it" % i)
+		assert_true(Geometry2D.is_point_in_polygon(shaft[shaft.size() - 1], head), "arrow %d's shaft ends in its head" % i)
+		assert_gt(shaft[shaft.size() - 1].distance_to(head[0]), 10.0, "arrow %d's shaft stops short of the lit tip" % i)
+		assert_gte(_leaf_size(head).y, 2.5 * ViewSymbolPart.HIGHLIGHT_WIDTH / 2.0, "arrow %d's lit head is broad" % i)
+		# The lit tip lies on the arc, ahead of the ink tip by more than the ink outline's point.
+		var half_angle := absf((ink[1] - tip).angle_to(ink[ink.size() / 2] - tip))
+		var ink_point := ViewSymbolPart.WIDTHS[ViewSymbolPart.Part.NEAR] * 0.5 / sin(half_angle)
+		assert_almost_eq(head[0].distance_to(center), r, 0.01)
+		assert_gt(head[0].distance_to(tip), ink_point + 1.0, "arrow %d's lit tip passes the ink point" % i)
+		var ahead_deg := ViewSymbol.ARROW_TO_DEG[i] + rad_to_deg(ViewSymbolPart.LIT_TIP_AHEAD / r)
+		for p: Vector2 in head:
+			if rad_to_deg((p - center).angle()) > ahead_deg + 0.01:
+				bad.append("arrow %d: lit head point %s ahead of its tip" % [i, p])
+		for p: Vector2 in ink:
+			if not Geometry2D.is_point_in_polygon(p, head):
+				bad.append("arrow %d: ink leaf point %s outside the lit head" % [i, p])
+	_assert_none(bad, "lit heads point the way and cover the ink leaves")
+
+
+## The turn, in degrees, the line makes at point index i (0 straight on, 180 doubling back).
+func _turn_deg(line: PackedVector2Array, i: int) -> float:
+	return absf(rad_to_deg((line[i] - line[i - 1]).angle_to(line[i + 1] - line[i])))
+
+
+func test_arrow_strokes_do_not_double_back_at_the_tip() -> void:
+	# A wide stroke that doubles back draws a spike past the corner: an arrow's stroke reaches its
+	# tip round the leaf's side, never straight off the arc and back.
+	for i: int in ViewSymbol.ARROW_RADII.size():
+		var s := ViewSymbol.arrow(i)
+		var tip := s[s.size() - 1]
+		var at := -1
+		for k: int in range(1, s.size() - 1):
+			if s[k].distance_to(tip) < 0.01:
+				at = k
+				break
+		assert_gt(at, 0, "arrow %d passes its tip round the leaf" % i)
+		if at > 0:
+			assert_lt(_turn_deg(s, at), 120.0, "arrow %d's turn at the tip" % i)
+		var leaf := ViewSymbol.round_from_base(ViewSymbol.arrow_leaf(i))
+		assert_eq(leaf[0], leaf[leaf.size() - 1], "a closed outline")
+		assert_eq(leaf[leaf.size() / 2], ViewSymbol.arrow_leaf(i)[0], "the tip halfway round")

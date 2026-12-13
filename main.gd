@@ -57,6 +57,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		_hud.toggle()
 	elif key.keycode == KEY_F4 and not _tour.is_running() and not _nav.is_transitioning():
 		_tour.start()
+	# Sawmill 5a sketch toggles (debug): belt symbol, dry-channel hint, wide layer spread.
+	elif key.keycode == KEY_F5:
+		GameState.set_flag(GameFlags.SKETCH_BELT, not bool(GameState.get_flag(GameFlags.SKETCH_BELT)))
+	elif key.keycode == KEY_F6:
+		GameState.set_flag(GameFlags.SKETCH_DRY_HINT, not bool(GameState.get_flag(GameFlags.SKETCH_DRY_HINT)))
+	elif key.keycode == KEY_F7:
+		GameState.set_flag(GameFlags.SKETCH_WIDE, not bool(GameState.get_flag(GameFlags.SKETCH_WIDE)))
 
 
 ## One wheel tick: starts a scrub if none is active (up = in under the cursor, down = out),

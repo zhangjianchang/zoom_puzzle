@@ -8,7 +8,7 @@ hint.sluice.2,石头的刻痕是重量，槽的刻痕是距离。两边“重量
 hint.sluice.3,1 道的放最远的槽，2 道的放最近的槽，3 道的放第二个槽。,"Put the 1-mark stone in the farthest slot, the 2-mark stone in the nearest slot, and the 3-mark stone in the second slot.",1本線の石は一番遠い溝、2本線の石は一番近い溝、3本線の石は2番目の溝に掛けましょう。
 hint.view.where,水流进水渠了。去锯木坊外面的河岸看看。,Water is flowing into the channel. Go look at the riverbank outside the sawmill.,水が水路に流れ込みました。材木所の外の川岸へ行ってみましょう。
 hint.view.1,水渠里的倒影好像少了什么。拖动岸边的小船，看看景物怎么动。,Something seems to be missing from the reflection in the channel. Drag the boat on the bank and watch how the scenery moves.,水路に映る影に、何か足りないようです。岸の小舟をドラッグして、景色がどう動くか見てみましょう。
-hint.view.2,远近不同的东西移动的幅度不一样。找一个位置，让岸上的几段线条在水里连成一个完整的图形。,Things at different distances move by different amounts. Find a spot where the lines on the bank join up into one whole shape in the water.,遠いものと近いものでは、動く幅が違います。岸の線がいくつか、水面でひとつの形につながる場所を探しましょう。
+hint.view.2,远近不同的东西移动的幅度不一样。找一个位置，让山坡和晾木架的轮廓接起来，再看看水里。,"Things at different distances move by different amounts. Find a spot where the outlines of the hillside and the drying racks join up, then look in the water.",遠いものと近いものでは、動く幅が違います。丘の斜面と材木を干す棚の輪郭がつながる場所を探して、水面を見てみましょう。
 hint.view.3,把船拖到水渠中间稍微偏右的地方。,"Drag the boat to a spot in the middle of the channel, a little to the right.",小舟を、水路の真ん中より少し右へドラッグしましょう。
 hint.gears.where,锯木坊墙上的齿轮箱打开了。,The gear box on the sawmill wall has opened.,材木所の壁の歯車の箱が開きました。
 hint.gears.1,回到河岸，看看水渠里那个符号：水车和锯子各转几圈？往哪边转？,"Go back to the riverbank and look at the symbol in the channel: how many turns for the waterwheel and the saw, and which way do they turn?",川岸に戻って、水路にある印を見てみましょう。水車とのこぎりは、それぞれ何回転して、どちら向きに回るでしょうか。

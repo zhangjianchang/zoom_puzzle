@@ -5,6 +5,8 @@ extends Node2D
 ## layer is shifted by (boat x - ALIGNED_X) * its factor. With the boat at the aligned
 ## point the layers sit at zero offset and form the symbol; the reflection only exists
 ## once the water has arrived (sluice solved), so both conditions solve it.
+## The sketch's F7 toggle (GameFlags.SKETCH_WIDE) swaps `factors` for `wide_factors`; the
+## aligned point, its tolerance and the solve are the same with either.
 
 const ALIGNED_X := 860.0
 const ALIGNED_INDEX := 28
@@ -15,6 +17,10 @@ const ALIGN_TOLERANCE := 40.0
 @export var boat: NodePath
 @export var layers: Array[NodePath] = []
 @export var factors: PackedFloat32Array = PackedFloat32Array()
+## Debug alternative to `factors`, same order (far, mid, near, then the far and mid
+## reflections): the layers spread wider apart, so off the aligned point the symbol breaks
+## up more.
+@export var wide_factors: PackedFloat32Array = PackedFloat32Array()
 
 var _boat: Draggable
 var _layers: Array[Node2D] = []
@@ -46,11 +52,17 @@ func _notification(what: int) -> void:
 		apply_offsets.call_deferred()
 
 
+## The factors in use: `wide_factors` while GameFlags.SKETCH_WIDE is set, else `factors`.
+func active_factors() -> PackedFloat32Array:
+	return wide_factors if GameState.get_flag(GameFlags.SKETCH_WIDE) else factors
+
+
 func apply_offsets() -> void:
 	if _boat == null:
 		return
-	for i: int in mini(_layers.size(), factors.size()):
-		_layers[i].position.x = layer_offset(_boat.position.x, factors[i])
+	var f := active_factors()
+	for i: int in mini(_layers.size(), f.size()):
+		_layers[i].position.x = layer_offset(_boat.position.x, f[i])
 
 
 func is_solved_now() -> bool:
@@ -65,6 +77,8 @@ func _on_boat_snapped() -> void:
 func _on_flag_changed(key: StringName, _value: Variant) -> void:
 	if key == GameFlags.SAWMILL_SLUICE_SOLVED:
 		_evaluate()
+	elif key == GameFlags.SKETCH_WIDE:
+		apply_offsets()  # _process does not run while the frame is disabled
 
 
 func _evaluate() -> void:
