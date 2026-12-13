@@ -71,7 +71,7 @@
 
 1. 点“提示”按钮或面板不会穿透到下面：外景里按钮正好压在锯台入口上（屏幕右下角），点按钮不能放大进锯台，也不能拖动下面的东西。
 2. 看提示永远不改谜题状态：揭开提示只写 `hint.<id>.level`，不写任何 `.solved`，不触发 `SolveCue` 白闪；关掉重开、换画面后，已经看过的几级还在。
-3. 引路发光只亮玩家此刻真能点进去的入口（隐藏的不亮）；往外走的方向按实际导航栈算（从原木端面中心进来的外景，往外走是回原木截面）；离开画面时旧的发光要清掉，不会留在被快照或释放的入口上。
+3. 引路发光只亮玩家此刻真能点进去的入口（隐藏的不亮）；往外走的方向按导航器实际的外层算（`nav.outer_id()`；例如从结局密道 `a_secret` 进来的 `f_c`，往外是书房 `f_a`，不是 `FrameDef` 里写的 `f_b`；从原木端面中心回到外景时栈会被截断，外层是 `f_town`）；离开画面时旧的发光要清掉，不会留在被快照或释放的入口上。
 4. 面板开着时谜题被解开：面板立刻换成下一道谜（或“没有要解的谜”），不会还显示上一道的答案。
 5. 全部解开以后：面板显示“现在没有要解的谜了”，“再提示一点”隐藏，按钮也不会因为卡住而闪。
 
@@ -129,7 +129,8 @@
   - `test_hint_service.gd`（同 `test_sawmill_route.gd` 的写法，自己建 `ZoomNavigator` 和 `HintService`，挂五个资源）：
     - `test_current_follows_flags`：什么都没解开时是 `sluice`；依次设各道谜的 `solved_flag`，依次是 `view`、`gears`、`bench`、`knot`；全解开后是 null，`active()` 为空。
     - `test_current_prefers_puzzle_here`：五道谜里不会有两道同时 active，所以用测试里现造的两个 `PuzzleDef`：A（`frame = f_mill`）、B（`frame = f_sluice`，`optional = true`），都没有前置；`puzzles = [A, B]`。在 `f_sluice` 时 `current()` 是 B，在 `f_town` 时是 A（第一个非 optional）；把 A 的 `solved_flag` 设上后，在 `f_town` 时是 B。
-    - `test_step_toward_uses_nav_outer`：四道主线谜的 `solved_flag` 都设好，从 `f_a` 走到 `f_mill` 再到 `f_bench`、`f_logend`，再走 `logend_to_mill` 回到外景；这时 `step_toward(knot)` 是 `OUT`；`zoom_out` 回到 `f_logend` 后是 `logend_to_knot`。
+    - `test_step_toward_after_the_small_loop`：四道主线谜的 `solved_flag` 都设好，从 `f_a` 走到 `f_mill` 再到 `f_bench`、`f_logend`，再走 `logend_to_mill` 回到外景。进入导航栈上已有的画面会截断栈，所以这时 `outer_id() == &"f_town"`，`step_toward(knot)` 是 `mill_to_bench`；`zoom_out` 到 `f_town` 后是 `town_to_mill`。
+    - `test_step_toward_uses_nav_outer`：设 `ENDING_REACHED`，从 `f_a` 走 `a_secret` 进 `f_c`；`outer_id() == &"f_a"`（`f_c.tres` 里的 `outer` 是 `f_b`）。用一个现造的 `PuzzleDef`（`frame = f_b`）：`step_toward` 是 `c_to_a`（按实际外层 `f_a` 算，往外和走 `c_to_a` 都先到 `f_a`，再经 `a_to_b`、`town_to_b` 共 3 步，入口优先；如果错用了 `FrameDef.outer`，一步就到 `f_b`，会得到 `OUT`）。
 - [ ] **Step 2: 跑，确认失败**
 - [ ] **Step 3: 实现，建五个资源，跑 `--import`**
 - [ ] **Step 4: 跑这几个文件和完整测试，全过**
@@ -194,7 +195,7 @@
     - `test_guidance_lights_each_step_to_the_sluice`：在 `f_a` 打开：`a_to_b` 发光，`guiding() == &"sluice"`。`zoom_in(a_to_b)`：`f_town` 的 `town_to_mill` 发光。再进 `f_mill`：`mill_to_sluice` 发光，`town_to_mill` 那个节点（如果还有效）不再发光。进 `f_sluice`：`guiding() == &""`，当前画面没有发光的入口。
     - `test_guidance_out_uses_the_edge_cue`：`sluice.solved` 预先设好，走到 `f_sluice`，打开之前 `cue.is_cueing_out()` 为假；打开后为真，`SolveCue.is_flashing()` 为假；`zoom_out` 到 `f_mill` 后 `guiding() == &""`。
     - `test_leaving_another_way_clears_the_glow`：在 `f_town` 打开（`town_to_mill` 发光）；改走 `town_to_b`：离开后那个入口节点不再发光；在 `f_b` 里下一步是往外，`cue.is_cueing_out()` 为真。
-    - `test_guidance_follows_the_real_outer`：四道主线谜的 `solved_flag` 预先设好，从 `f_a` 走到 `f_logend` 再 `logend_to_mill` 回到外景；打开（当前谜是 `knot`）：`cue.is_cueing_out()` 为真，外景里没有入口发光；`zoom_out` 到 `f_logend` 后 `logend_to_knot` 发光。
+    - `test_guidance_follows_the_real_outer`：四道主线谜的 `solved_flag` 预先设好，从 `f_a` 走到 `f_logend` 再 `logend_to_mill` 回到外景（栈被截断，外层是 `f_town`）；打开（当前谜是 `knot`）：`mill_to_bench` 发光，`cue.is_cueing_out()` 为假；`zoom_out` 到 `f_town` 后 `town_to_mill` 发光。
     - `test_stuck_pulse`：在 `f_sluice`，面板关着：`_process(299.0)` 后不脉动，再 `_process(2.0)` 后脉动；`open()` 后不脉动，关上再 `_process(299.0)` 仍不脉动；`pulse_when_stuck = false` 时 `_process(400.0)` 也不脉动；设 `sluice.solved` 后计时重新开始。
     - `test_no_pulse_when_all_done`：五个 `solved_flag` 全设，`_process(1000.0)` 后不脉动。
 - [ ] **Step 2: 跑，确认失败**
