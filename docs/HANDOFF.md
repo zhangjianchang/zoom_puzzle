@@ -38,6 +38,7 @@
 | `docs/superpowers/plans/2026-12-13-sawmill-3a-bench-and-log-loop.md` | 锯木坊 3a：锯台拼木板 + 原木截面 + 小闭环（已完成） |
 | `docs/superpowers/plans/2026-12-13-sawmill-3b-knot-cross-dating.md` | 锯木坊 3b：节疤拨盘 + 水位石交叉定年 + `Rotatable`（已完成） |
 | `docs/superpowers/plans/2026-12-13-sawmill-4-hints.md` | 锯木坊 4：三级提示系统（文本表、`PuzzleDef`、`HintService`、提示面板、引路发光）（已完成） |
+| `docs/superpowers/plans/2026-12-13-sawmill-5a-readability-sketch.md` | 锯木坊 5a：视点对齐和齿轮箱的可读性草图（能玩，F5/F6 切换备选）；末尾有锯木坊 5 的拆分建议（计划已写，待作者确认后执行） |
 | `docs/art/captures/` | 各画面截图，用来检查画面 |
 
 ## 4. 已完成
