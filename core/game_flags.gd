@@ -10,3 +10,8 @@ const SAWMILL_BENCH_SOLVED := &"sawmill.bench.solved"
 ## Set with SAWMILL_BENCH_SOLVED: true when the boards went back as the whole log turned 180 degrees.
 const SAWMILL_BENCH_FLIPPED := &"sawmill.bench.flipped"
 const SAWMILL_KNOT_SOLVED := &"sawmill.knot.solved"
+## Sawmill 5a sketch toggles (F5 / F6 in main.gd), both off by default. On: the view symbol is a big
+## and a small wheel with a belt instead of turn arrows.
+const SKETCH_BELT := &"debug.sketch.belt"
+## On: with no water yet and the boat aligned, the dry channel hints at the missing reflection.
+const SKETCH_DRY_HINT := &"debug.sketch.dry_hint"
