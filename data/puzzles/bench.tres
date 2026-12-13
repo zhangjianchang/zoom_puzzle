@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PuzzleDef" format=3]
+
+[ext_resource type="Script" path="res://core/puzzle_def.gd" id="1_pd"]
+
+[resource]
+script = ExtResource("1_pd")
+id = &"bench"
+frame = &"f_bench"
+solved_flag = &"sawmill.bench.solved"
+requires = Array[StringName]([&"sawmill.gears.solved"])
+optional = false
+where_key = "hint.bench.where"
+hint_keys = PackedStringArray("hint.bench.1", "hint.bench.2", "hint.bench.3")

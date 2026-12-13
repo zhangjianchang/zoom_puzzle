@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PuzzleDef" format=3]
+
+[ext_resource type="Script" path="res://core/puzzle_def.gd" id="1_pd"]
+
+[resource]
+script = ExtResource("1_pd")
+id = &"sluice"
+frame = &"f_sluice"
+solved_flag = &"sawmill.sluice.solved"
+requires = Array[StringName]([])
+optional = false
+where_key = "hint.sluice.where"
+hint_keys = PackedStringArray("hint.sluice.1", "hint.sluice.2", "hint.sluice.3")
