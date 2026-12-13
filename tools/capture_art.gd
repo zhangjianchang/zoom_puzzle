@@ -1,10 +1,12 @@
 extends SceneTree
 ## Art captures (needs a real window, not --headless):
-##   Godot --path . -s tools/capture_art.gd -- <frame_id> [--secret] [--set=<key>=<value>]...
+##   Godot --path . -s tools/capture_art.gd -- <frame_id> [--secret] [--open-hint] [--set=<key>=<value>]...
 ## One frame id per invocation (several ids in one run have hung after the first frame).
 ## --secret: set game.ending.reached first and save only <id>_secret_open.png (no portal scrubs).
 ## --set=<key>=<value> (repeatable): write a GameState flag before starting at the frame;
-## <value> is `true` or an integer (e.g. --set=sawmill.sluice.stone1=3).
+## <value> is `true` or an integer (e.g. --set=sawmill.sluice.stone1=3; hint levels read so far
+## are --set=hint.<puzzle id>.level=<0..3>).
+## --open-hint: once the frame has settled, open the main scene's HintPanel before the grabs.
 ## For each frame id: start there, let snapshots settle, save docs/art/captures/<id>.png (zoom 1,
 ## hidden portals show their cover); then for each visible portal scrub halfway in and save
 ## <id>_to_<target short>_mid.png (f_a -> f_b gives f_a_to_b_mid.png), and scrub back out.
@@ -28,10 +30,13 @@ func _initialize() -> void:
 func _run() -> void:
 	var ids: Array[StringName] = []
 	var secret := false
+	var open_hint := false
 	var flags: Dictionary[StringName, Variant] = {}
 	for a: String in OS.get_cmdline_user_args():
 		if a == "--secret":
 			secret = true
+		elif a == "--open-hint":
+			open_hint = true
 		elif a.begins_with("--set="):
 			var kv := a.trim_prefix("--set=").split("=")
 			if kv.size() != 2 or kv[0].is_empty() or not (kv[1] == "true" or kv[1].is_valid_int()):
@@ -41,7 +46,7 @@ func _run() -> void:
 		else:
 			ids.append(StringName(a))
 	if ids.is_empty():
-		_fail("usage: Godot --path . -s tools/capture_art.gd -- <frame_id>... [--secret] [--set=<key>=<true|int>]...")
+		_fail("usage: Godot --path . -s tools/capture_art.gd -- <frame_id>... [--secret] [--open-hint] [--set=<key>=<true|int>]...")
 		return
 	DisplayServer.window_set_size(WINDOW_SIZE)
 	var main: Node = (load("res://main.tscn") as PackedScene).instantiate()
@@ -50,6 +55,7 @@ func _run() -> void:
 	var nav: Node = main.get_node(^"ZoomNavigator")
 	var cache: Node = main.get_node(^"SnapshotCache")
 	var game_state: Node = root.get_node(^"GameState")
+	var hint_panel: Node = main.get_node(^"HintPanel")
 	_cue = main.get_node_or_null(^"SolveCue")
 	await process_frame
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
@@ -65,6 +71,8 @@ func _run() -> void:
 			game_state.call(&"set_flag", key, flags[key])
 		nav.start(id)
 		await _settle(cache)
+		if open_hint:
+			hint_panel.call(&"open")
 		if secret:
 			await _grab("%s_secret_open.png" % id)
 			continue

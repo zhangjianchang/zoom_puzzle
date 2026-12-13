@@ -1,17 +1,17 @@
 # 交接文档（给接手的 agent）
 
-最后更新：2026-12-13。分支 `game/sketchbook-framework`（包含 `art/a2-ink-wash` 的全部提交，领先 `main` 约 71 个提交，未合并）。
+最后更新：2026-12-13。分支 `game/sketchbook-framework`（包含 `art/a2-ink-wash` 的全部提交，领先 `main` 约 78 个提交，未合并）。
 
 ## 1. 先做这些
 
 1. 拉代码：`git fetch && git checkout game/sketchbook-framework && git lfs pull`（截图和美术资源走 Git LFS）。
 2. Godot **4.7.2**（gl_compatibility 渲染器）。原机器上的路径是 `../_tools/Godot.app/Contents/MacOS/Godot`（仓库外，不随仓库走）；新机器需自己装 4.7.2，下面命令里的 `$GODOT` 换成本机路径。Linux 可参考 `tools/ci/install_godot.sh`。
 3. 第一次打开先导入：`"$GODOT" --headless --path . --import`。
-4. 跑完整测试，基线是 **289 个全过**：
+4. 跑完整测试，基线是 **328 个全过**：
    `GODOT=<godot 路径> bash tools/ci/run_tests.sh`
    单个文件：`"$GODOT" --headless -s addons/gut/gut_cmdln.gd -gtest=res://tests/<path>.gd -gexit`
 5. 运行游戏：`"$GODOT" --path .`（左键点入口放大进入，右键缩回；F1 性能面板，F2 切换滚轮模式，F3 切换结局标记，F4 自动巡游）。
-6. 截图工具（需要真窗口，不能 headless）：`"$GODOT" --path . -s tools/capture_art.gd -- <frame_id> [--set=<key>=<true|int>]...`，输出到 `docs/art/captures/<frame_id>.png`，会顺带生成 `*_mid.png`，不需要的删掉。设 `sawmill.sluice.solved=true` 时同时设 `stone1=3 stone2=0 stone3=1`，否则会打印无害的力矩警告。截解开的锯台（`sawmill.bench.solved=true`）时，除了 `sawmill.bench.b0`–`b4`（正着拼是 5–9），还要设 `sawmill.bench.t0`–`t4=0`：有几块木板的初始档位是 1，不设的话截出来年轮接不上、木板也不会锁住（不打印警告）。截解开的节疤（`sawmill.knot.solved=true`）时要同时设 `sawmill.knot.dial=9`，否则节疤芯画成打开的，拨盘却停在第 0 格（不打印警告）。
+6. 截图工具（需要真窗口，不能 headless）：`"$GODOT" --path . -s tools/capture_art.gd -- <frame_id> [--open-hint] [--set=<key>=<true|int>]...`，输出到 `docs/art/captures/<frame_id>.png`，会顺带生成 `*_mid.png`，不需要的删掉。`--open-hint`：画面稳定后、截图前打开提示面板；看过几级提示用 `--set=hint.<谜题 id>.level=N`（0–3）预设。输出名不变，要自己改名（截 `f_a` 会覆盖已提交的 `f_a.png`，改名后 `git checkout -- docs/art/captures/f_a.png` 恢复）。设 `sawmill.sluice.solved=true` 时同时设 `stone1=3 stone2=0 stone3=1`，否则会打印无害的力矩警告。截解开的锯台（`sawmill.bench.solved=true`）时，除了 `sawmill.bench.b0`–`b4`（正着拼是 5–9），还要设 `sawmill.bench.t0`–`t4=0`：有几块木板的初始档位是 1，不设的话截出来年轮接不上、木板也不会锁住（不打印警告）。截解开的节疤（`sawmill.knot.solved=true`）时要同时设 `sawmill.knot.dial=9`，否则节疤芯画成打开的，拨盘却停在第 0 格（不打印警告）。
 
 ## 2. 和作者协作的约定（必须遵守）
 
@@ -37,7 +37,7 @@
 | `docs/superpowers/plans/2026-12-10-sawmill-2-view-and-gears.md` | 锯木坊 2：视点对齐 + 齿轮箱 + 解开反馈（已完成） |
 | `docs/superpowers/plans/2026-12-13-sawmill-3a-bench-and-log-loop.md` | 锯木坊 3a：锯台拼木板 + 原木截面 + 小闭环（已完成） |
 | `docs/superpowers/plans/2026-12-13-sawmill-3b-knot-cross-dating.md` | 锯木坊 3b：节疤拨盘 + 水位石交叉定年 + `Rotatable`（已完成） |
-| `docs/superpowers/plans/2026-12-13-sawmill-4-hints.md` | 锯木坊 4：三级提示系统（文本表、`PuzzleDef`、`HintService`、提示面板、引路发光）（计划已写，待作者确认后执行） |
+| `docs/superpowers/plans/2026-12-13-sawmill-4-hints.md` | 锯木坊 4：三级提示系统（文本表、`PuzzleDef`、`HintService`、提示面板、引路发光）（已完成） |
 | `docs/art/captures/` | 各画面截图，用来检查画面 |
 
 ## 4. 已完成
@@ -70,12 +70,24 @@
   - 外景：`frames/f_mill/water_stone.gd`（`WaterStone`）挂在 `Art` 下 (960,280)，放在 `ViewFar` 前面（不跟船位动），石块占 x 700–1220、y 150–410，在两个上方入口的外框之间、视点符号上面。9 道刻痕从底线往上，高水位 150、低水位 75；越左越淡（透明度 0.3 → 1.0），最左两道旁边有青苔；左数第 3 道上方有锯齿记号（灰盒里不用线索红，记号是深色）。解开节疤后 `Art/Spoons`（`FlagVisible`）出现：水闸入口下方左边一根横杆 (60,520)–(270,520)，挂 4 只木勺，最低到 y 658；`Interactables/SpoonsMark`（`NewMark`，rect (40,490,250,190)，看过记 `sawmill.spoons.seen`）描暖黄边。灰盒先这样放，锯木坊 5 再按规格放回河岸和屋檐下。
   - 解开节疤也亮“往外走”的屏幕边缘提示（`main.tscn` 的 `SolveCue.out_cue_flags` 加了 `sawmill.knot.solved`），因为奖励在三层外的外景。这个提示只在刚解开时亮，第一次缩出去就消失；之后玩家在原木截面中间入口里实时显示的外景里，能看到木勺的新标记描边。解开节疤不触发结局、不发 `loop_closed`，一路缩小是 `f_logend` → `f_bench` → `f_mill`。
   - 截图：`knot_graybox_start.png`、`knot_graybox_solved.png`、`knot_graybox_flipped.png`、`mill_graybox_knot.png`（新），`logend_graybox.png`、`logend_graybox_flipped.png`（更新，多了节疤入口）。
+- **锯木坊 4（提示，灰盒）**：作者审计划时同意的取舍写在锯木坊规格第 8 节开头的补记里。
+  - 文本表：`core/text_table.gd`（`TextTable`）启动时读 `i18n/text.csv`（表头 `keys,zh_CN,en,ja`，23 个键），每种语言建一个 `Translation` 加进 `TranslationServer`；`install()` 重复调用不做事。CSV 按原样导出（`text.csv.import` 里只有 `importer="keep"`），不用 Godot 自带的 CSV 翻译导入，所以仓库里没有 `.translation` 文件，也不用改 `project.godot`。语言跟随系统，不是中、英、日时按 Godot 默认的后备语言显示英文。中文是计划里的定稿；英文、日文是实现时写的初稿，等作者看。提示的最终文字以 `i18n/text.csv` 为准。
+  - `core/puzzle_def.gd`（`PuzzleDef`，资源在 `data/puzzles/<id>.tres`）：`id`、`frame`、`solved_flag`、`requires`、`optional`、`where_key`、`hint_keys`。看过几级存在 int 标记 `hint.<id>.level`（0–3，不含“去哪儿”那句，跟存档走）；提示标记永远不以 `.solved` 结尾，看提示不会触发 `SolveCue` 白闪。五道谜按 sluice、view、gears、bench、knot 的顺序挂在 `main.tscn` 的 `HintService.puzzles` 上，只有节疤是 `optional`。
+  - `core/hint_service.gd`（`HintService`）：`current()` 在可解的谜（前置标记都有、自己没解）里先选在当前画面的，没有就选第一道非可选的，最后才选可选的节疤；全部解开时为空。`step_toward(p)` 用 `core/hint_route.gd`（`HintRoute.first_step`）：广度优先，每个画面先按 `portals` 顺序走玩家此刻能点进去的入口（可见且可用），再走往外；当前画面的往外按导航器实际的外层（`nav.outer_id()`），其他画面按 `FrameDef.outer`（`outer_when` 满足时）。返回入口 id、`HintRoute.OUT` 或 `&""`（已经在那儿 / 走不到）。小闭环回到外景后外层是 `f_town`，所以从外景去节疤的下一步是 `mill_to_bench`，不是往外。
+  - `ui/hint_panel.gd`（`HintPanel`，CanvasLayer 第 6 层）：右下角“提示”按钮（160×64，离屏幕边 24）或 H 键开关面板（760 宽，在按钮上方 16，往上长）。打开时：没有可解的谜显示“现在没有要解的谜了”，隐藏“再提示一点”；不在谜题所在画面时只显示“去哪儿”那句；在谜题画面、一级都没看过时直接揭开第 1 级。“再提示一点”逐级揭开到第 3 级，之后隐藏。面板开着时谜被解开或换了画面，内容立刻刷新。按钮和面板吞掉点击（外景里按钮正好压在锯台入口上）；两个按钮都不拿焦点，空格、回车不会再触发它们。
+  - 引路：只有 `open()` 显示了“去哪儿”时才开始引路（面板开着时谜被解开、换成下一道谜的“去哪儿”，不会自己开始，要再按一次“提示”）。下一步是入口就让当前画面的那个 `ZoomPortal` 发光：`set_hint_glow(true)` 在 `rect.grow(46)` 外画一圈 12 宽的暖黄描边，颜色和明暗脉动用 `NewMark.pulse_color()`（和新标记描边同一个公式），只在亮着时处理。下一步是往外就调 `SolveCue.cue_out()`：和解开时一样亮屏幕边缘，但不白闪，真正换了画面就消失。`transition_started` 时熄掉记住的那个入口（离开的画面会变成外层、内层或被释放，熄之前先 `is_instance_valid`）；`transition_finished` 时到了谜题画面、或这道谜已经不是 `current()`，就停止引路，否则重新算一步再亮。关面板不停止引路；再打开会重新亮当前这一步。
+  - 卡住提醒：当前谜题没变、面板关着，累计 `STUCK_SEC`（300 秒）后按钮开始明暗脉动（`modulate` 在 1 和 1.8 之间，周期 1.6 秒）；打开面板就停、计时归零，按钮恢复白色；换了谜题也归零；全部解开后不计时、不闪。开关是 `HintPanel.pulse_when_stuck`（默认开），等做设置菜单时接上。
+  - 第 3 级和个别第 2 级按灰盒写：视点“水渠中间稍微偏右”（对齐点 x = 860，水渠 300–1300），第 2 级的“篱笆、屋梁和树线”写成“岸上的几段线条”；齿轮“水车右边紧挨着的那个孔”；锯台按木板外形说（木板可能已经被拖乱，不能按托盘位置说）；节疤“拨盘转 9 格，再按中心的节疤芯”。锯木坊 5 定了正式构图后再按画面改。
+  - 字体先靠系统兜底，仓库里没有中日文字体（正式字体要商用授权，以后选）。本机实测兜底不全：“远”（U+8FDC）显示成方块，水闸第 1、3 级里各有一个；`hint.view.2` 以“远近”开头，从“远”到句末整句都是方块。选正式字体时一起解决。
+  - 截图：`hint_study_where.png`（书房，`a_to_b` 发光，面板只有“去哪儿”一句）、`hint_sluice_three_levels.png`（水闸，三级都在，没有“再提示一点”；能看到两个“远”是方块）、`hint_mill_to_bench.png`（外景，前三道已解，锯台入口发光；锯台入口的新标记还没“看过”，它的描边和引路描边叠成一条更宽的暖黄边；屏幕边缘的“往外走”是 `--set` 解开水闸、齿轮带出来的，不是引路）。
 
 ## 5. 作者的决定（2026-12-13）
 
 作者在新机器上试玩了视点对齐和齿轮箱：自己玩没看懂，听了解释后看懂了设计意图，**决定玩法不改，先往下做锯木坊 3**。看不懂的原因、美术阶段必须做到的几条、还没定的备选（箭头换成皮带轮、假对齐位置、船上的眼睛）都写在锯木坊规格第 8.6 节，到锯木坊 5（美术）时先出草图再定。
 
-下一步：锯木坊 4（三级提示系统）。
+作者审锯木坊 4 计划时同意了计划开头的取舍（面板的用法、小闭环不给提示、卡住提醒、`PuzzleDef` 只做提示要用的字段、文本表按原样读 CSV、第 3 级按灰盒写），已写进锯木坊规格第 8 节开头的补记。锯木坊 4 已完成。
+
+下一步：锯木坊 5（正式美术）。
 
 已定（作者 2026-12-13）：绕过匹配的玩家从“石头最右一道当第 1 圈”数出 7，错了以后往上试 8、9，约 24 下点击、3 次按中心就能撞对（比完全乱试的 45 下、9 次少一半）。作者决定接受，不改 `RING_WIDTHS`；原因和取舍写在锯木坊规格第 8.5 节的 3b 补记里。
 
@@ -83,7 +95,6 @@
 
 | 编号 | 内容 |
 |---|---|
-| 锯木坊 4 | 三级提示系统 |
 | 锯木坊 5 | 锯木坊正式美术（SVG、上色、遮罩），替换灰盒 |
 | 锯木坊 6 | Demo 边界 |
 

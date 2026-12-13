@@ -3,12 +3,48 @@ extends Node2D
 ## A rect in frame-local coordinates through which another frame is shown.
 
 const PLACEHOLDER_COLOR := Color(0.25, 0.25, 0.3)
+## The hint glow runs just outside this margin around `rect` (clear of the 40 px window frame).
+const HINT_GLOW_GROW := 46.0
 
 @export var portal_id: StringName
 @export var rect: Rect2
 
 var _content: Node = null
 var _kind: StringName = &"empty"
+var _hint_glow := false
+
+
+func _ready() -> void:
+	set_process(_hint_glow)
+
+
+## Lights or darkens the hint outline (the "go in here" step of HintPanel's guidance). It is
+## the NewMark look: a warm stroke whose alpha pulses, so it only processes while lit.
+func set_hint_glow(on: bool) -> void:
+	_hint_glow = on
+	set_process(on)
+	queue_redraw()
+
+
+func has_hint_glow() -> bool:
+	return _hint_glow
+
+
+func _process(_delta: float) -> void:
+	queue_redraw()
+
+
+func _draw() -> void:
+	if not _hint_glow:
+		return
+	var w := NewMark.STROKE
+	var c := NewMark.pulse_color()
+	var i := rect.grow(HINT_GLOW_GROW)
+	var o := i.grow(w)
+	draw_rect(Rect2(o.position, Vector2(o.size.x, w)), c)
+	draw_rect(Rect2(Vector2(o.position.x, i.end.y), Vector2(o.size.x, w)), c)
+	draw_rect(Rect2(Vector2(o.position.x, i.position.y), Vector2(w, i.size.y)), c)
+	draw_rect(Rect2(Vector2(i.end.x, i.position.y), Vector2(w, i.size.y)), c)
 
 
 ## Shows `frame` live in this portal. Re-attaching the current content only re-applies

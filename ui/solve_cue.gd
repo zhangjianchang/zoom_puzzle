@@ -55,6 +55,18 @@ func is_cueing_out() -> bool:
 	return _cueing_out
 
 
+## Lights the "zoom out" edges as a solve in `out_cue_flags` does, without the flash (the hint
+## panel uses it to point the way out). Like that cue, it clears once the player has ended up
+## in another frame.
+func cue_out() -> void:
+	_cueing_out = true
+	_cue_frame = nav.current_id() if nav != null else &""
+	_pulse_t = 0.0
+	_edges.visible = true
+	_edges.queue_redraw()
+	set_process(true)
+
+
 func clear_out_cue() -> void:
 	_cueing_out = false
 	_edges.visible = false
@@ -77,12 +89,7 @@ func _on_flag_changed(key: StringName, value: Variant) -> void:
 	_flash_tween.tween_property(_flash, "color:a", FLASH_PEAK, FLASH_SEC * 0.25)
 	_flash_tween.tween_property(_flash, "color:a", 0.0, FLASH_SEC * 0.75)
 	if key in out_cue_flags:
-		_cueing_out = true
-		_cue_frame = nav.current_id() if nav != null else &""
-		_pulse_t = 0.0
-		_edges.visible = true
-		_edges.queue_redraw()
-		set_process(true)
+		cue_out()
 
 
 ## A scrub-out that springs back still emits transition_started, so wait until the player

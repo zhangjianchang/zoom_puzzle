@@ -119,3 +119,14 @@ func test_cover_and_snapshot_fill_sample_mipmaps() -> void:
 	assert_not_null(snap, "snapshot fill is a Sprite2D")
 	if snap != null:
 		assert_eq(snap.texture_filter, CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS)
+
+
+func test_hint_glow_toggles() -> void:
+	assert_false(_portal.has_hint_glow())
+	assert_false(_portal.is_processing(), "a dark portal does not process")
+	_portal.set_hint_glow(true)
+	assert_true(_portal.has_hint_glow())
+	assert_true(_portal.is_processing())
+	_portal.set_hint_glow(false)
+	assert_false(_portal.has_hint_glow())
+	assert_false(_portal.is_processing())

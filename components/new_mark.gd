@@ -29,6 +29,13 @@ func _exit_tree() -> void:
 		GameState.flag_changed.disconnect(_on_flag_changed)
 
 
+## The outline colour right now: COLOR with an alpha that pulses over time. Shared with the
+## hint glow around portals (ZoomPortal) so both read as the same "look here".
+static func pulse_color() -> Color:
+	var pulse := 0.55 + 0.35 * sin(Time.get_ticks_msec() / 1000.0 * TAU / 1.2)
+	return Color(COLOR.r, COLOR.g, COLOR.b, pulse)
+
+
 func is_showing() -> bool:
 	return GameState.has_all(appears_when) and not GameState.get_flag(seen_flag)
 
@@ -54,8 +61,7 @@ func _refresh() -> void:
 func _draw() -> void:
 	if not is_showing():
 		return
-	var pulse := 0.55 + 0.35 * sin(Time.get_ticks_msec() / 1000.0 * TAU / 1.2)
-	var c := Color(COLOR.r, COLOR.g, COLOR.b, pulse)
+	var c := pulse_color()
 	var o := rect.grow(STROKE)
 	if not skip_top:
 		draw_rect(Rect2(o.position, Vector2(o.size.x, STROKE)), c)

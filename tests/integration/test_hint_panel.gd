@@ -1,14 +1,24 @@
 extends GutTest
 ## The hint button and panel on the main scene: what each level shows, that reading hints never
-## touches puzzle state, and that clicks on the button or panel never reach the frame underneath.
+## touches puzzle state, that clicks on the button or panel never reach the frame underneath,
+## the portal glow that leads the way, and the button's pulse when the player is stuck.
 
 const MAIN := "res://main.tscn"
 const TO_MILL: Array[StringName] = [&"a_to_b", &"town_to_mill"]
 const TO_SLUICE: Array[StringName] = [&"a_to_b", &"town_to_mill", &"mill_to_sluice"]
+const MAIN_LINE_SOLVED: Array[StringName] = [
+	GameFlags.SAWMILL_SLUICE_SOLVED, GameFlags.SAWMILL_VIEW_SOLVED, GameFlags.SAWMILL_GEARS_SOLVED,
+	GameFlags.SAWMILL_BENCH_SOLVED,
+]
 const ALL_SOLVED: Array[StringName] = [
 	GameFlags.SAWMILL_SLUICE_SOLVED, GameFlags.SAWMILL_VIEW_SOLVED, GameFlags.SAWMILL_GEARS_SOLVED,
 	GameFlags.SAWMILL_BENCH_SOLVED, GameFlags.SAWMILL_KNOT_SOLVED,
 ]
+const NO_PORTALS: Array[StringName] = []
+## Stone slots that balance the lever; a preset sluice solve without them makes SluiceLever warn.
+const SLUICE_STONES: Dictionary[StringName, int] = {
+	&"sawmill.sluice.stone1": 3, &"sawmill.sluice.stone2": 0, &"sawmill.sluice.stone3": 1,
+}
 
 ## The game's screen. The headless window is 64×64, which keep_width stretches to a 1920×1920
 ## view: the bottom-right button would then sit below the frame instead of over the bench door.
@@ -58,6 +68,8 @@ func after_each() -> void:
 func _start(solved: Array[StringName] = []) -> void:
 	for flag: StringName in solved:
 		GameState.set_flag(flag, true)
+	if GameFlags.SAWMILL_SLUICE_SOLVED in solved:
+		_balance_sluice_stones()
 	_main = (load(MAIN) as PackedScene).instantiate()
 	add_child_autofree(_main)
 	await wait_process_frames(2)
@@ -65,6 +77,11 @@ func _start(solved: Array[StringName] = []) -> void:
 	_svc = _main.get_node(^"HintService") as HintService
 	_panel = _main.get_node(^"HintPanel") as HintPanel
 	assert_eq(_nav.current_id(), &"f_a")
+
+
+func _balance_sluice_stones() -> void:
+	for key: StringName in SLUICE_STONES:
+		GameState.set_flag(key, SLUICE_STONES[key])
 
 
 func _walk_to(portals: Array[StringName]) -> void:
@@ -77,6 +94,36 @@ func _puzzle(id: StringName) -> PuzzleDef:
 		if p.id == id:
 			return p
 	return null
+
+
+func _cue() -> SolveCue:
+	return _main.get_node(^"SolveCue") as SolveCue
+
+
+## The panel box above the button.
+func _box() -> PanelContainer:
+	return _panel.get_node(^"Box") as PanelContainer
+
+
+## The text lines in the panel box, top to bottom.
+func _labels() -> Array[Label]:
+	var out: Array[Label] = []
+	for child: Node in _panel.get_node(^"Box/Column/Lines").get_children():
+		out.append(child as Label)
+	return out
+
+
+func _door(portal_id: StringName) -> ZoomPortal:
+	return _nav.current_frame().get_portal(portal_id)
+
+
+## Ids of the current frame's portals that glow, in node order.
+func _glowing() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for p: ZoomPortal in _nav.current_frame().portals():
+		if p.has_hint_glow():
+			out.append(p.portal_id)
+	return out
 
 
 func _lines(keys: Array[String]) -> PackedStringArray:
@@ -203,7 +250,9 @@ func test_h_key_toggles() -> void:
 	await _start()
 	_push_key(true)
 	assert_true(_panel.is_open())
+	assert_true(get_viewport().is_input_handled(), "H is consumed")
 	_push_key(false)
+	assert_false(get_viewport().is_input_handled(), "a release is left alone")
 	_push_key(true, true)
 	assert_true(_panel.is_open(), "release and key repeat do not toggle")
 	_push_key(true)
@@ -220,7 +269,7 @@ func test_layout() -> void:
 	var b := button.get_global_rect()
 	assert_eq(b.size, Vector2(160, 64))
 	assert_eq(b.end, view - Vector2(24, 24))
-	var box := _panel.find_children("*", "PanelContainer", true, false)[0] as PanelContainer
+	var box := _box()
 	assert_false(box.visible, "closed: no panel")
 	_panel.open()
 	await wait_process_frames(2)
@@ -232,11 +281,14 @@ func test_layout() -> void:
 	assert_eq(button.mouse_filter, Control.MOUSE_FILTER_STOP)
 	assert_eq(box.mouse_filter, Control.MOUSE_FILTER_STOP)
 	assert_eq(_panel.more_button().mouse_filter, Control.MOUSE_FILTER_STOP)
-	var labels := _panel.find_children("*", "Label", true, false)
+	# Space/Enter on a focused button would re-fire it after a click.
+	assert_eq(button.focus_mode, Control.FOCUS_NONE)
+	assert_eq(_panel.more_button().focus_mode, Control.FOCUS_NONE)
+	var labels := _labels()
 	assert_eq(labels.size(), 1)
-	for label: Node in labels:
-		assert_eq((label as Label).mouse_filter, Control.MOUSE_FILTER_IGNORE)
-		assert_ne((label as Label).autowrap_mode, TextServer.AUTOWRAP_OFF)
+	for label: Label in labels:
+		assert_eq(label.mouse_filter, Control.MOUSE_FILTER_IGNORE)
+		assert_ne(label.autowrap_mode, TextServer.AUTOWRAP_OFF)
 	_panel.close()
 	assert_false(box.visible)
 	assert_true(button.visible)
@@ -260,11 +312,133 @@ func test_panel_click_does_not_reach_the_portal() -> void:
 	_walk_to(TO_MILL)
 	_panel.open()
 	await wait_process_frames(2)
-	var box := _panel.find_children("*", "PanelContainer", true, false)[0] as PanelContainer
-	var c := box.get_global_rect().get_center()
+	var c := _box().get_global_rect().get_center()
 	assert_eq(_nav.portal_at_screen(c), &"mill_to_bench", "the panel sits over the bench door at %s" % c)
 	_push_left(c, true)
 	_push_left(c, false)
 	assert_true(_panel.is_open())
 	assert_eq(_nav.current_id(), &"f_mill")
 	assert_false(_nav.is_transitioning())
+	assert_eq(_puzzle(&"sluice").revealed(), 0, "a click on the panel reveals nothing")
+
+
+func test_guidance_lights_each_step_to_the_sluice() -> void:
+	await _start()
+	_panel.open()
+	assert_eq(_glowing(), [&"a_to_b"] as Array[StringName])
+	assert_eq(_panel.guiding(), &"sluice")
+	var study_door := _door(&"a_to_b")
+	_walk_to([&"a_to_b"])
+	assert_eq(_nav.current_id(), &"f_town")
+	assert_eq(_glowing(), [&"town_to_mill"] as Array[StringName])
+	assert_false(is_instance_valid(study_door) and study_door.has_hint_glow(), "the study door went dark")
+	var town_door := _door(&"town_to_mill")
+	_walk_to([&"town_to_mill"])
+	assert_eq(_glowing(), [&"mill_to_sluice"] as Array[StringName])
+	assert_false(is_instance_valid(town_door) and town_door.has_hint_glow(), "the town door went dark")
+	var mill_door := _door(&"mill_to_sluice")
+	_walk_to([&"mill_to_sluice"])
+	assert_eq(_panel.guiding(), &"")
+	assert_eq(_glowing(), NO_PORTALS)
+	assert_false(is_instance_valid(mill_door) and mill_door.has_hint_glow(), "the sluice door went dark")
+
+
+func test_guidance_out_uses_the_edge_cue() -> void:
+	await _start([GameFlags.SAWMILL_SLUICE_SOLVED])
+	_walk_to(TO_SLUICE)
+	var cue := _cue()
+	assert_false(cue.is_cueing_out())
+	_panel.open()
+	assert_eq(_panel.guiding(), &"view")
+	assert_true(cue.is_cueing_out())
+	assert_false(cue.is_flashing(), "pointing the way is not a solve")
+	assert_true(_nav.zoom_out(true))
+	assert_eq(_nav.current_id(), &"f_mill")
+	assert_eq(_panel.guiding(), &"")
+	assert_false(cue.is_cueing_out())
+	assert_eq(_glowing(), NO_PORTALS)
+
+
+func test_leaving_another_way_clears_the_glow() -> void:
+	await _start()
+	_walk_to([&"a_to_b"])
+	_panel.open()
+	assert_eq(_glowing(), [&"town_to_mill"] as Array[StringName])
+	var door := _door(&"town_to_mill")
+	assert_true(_nav.zoom_in(&"town_to_b"))  # animated, so there is a moment between start and finish
+	assert_true(_nav.is_transitioning())
+	assert_false(door.has_hint_glow(), "dark as soon as the zoom starts")
+	await wait_for_signal(_nav.transition_finished, 3.0)
+	assert_eq(_nav.current_id(), &"f_b")
+	assert_false(is_instance_valid(door) and door.has_hint_glow(), "the town door went dark")
+	assert_eq(_panel.guiding(), &"sluice")
+	assert_eq(_glowing(), NO_PORTALS)
+	assert_true(_cue().is_cueing_out(), "from f_b the way to the sluice is out")
+
+
+func test_guidance_stops_when_another_puzzle_takes_over() -> void:
+	await _start()
+	_walk_to([&"a_to_b"])
+	_panel.open()
+	assert_eq(_panel.guiding(), &"sluice")
+	_balance_sluice_stones()
+	GameState.set_flag(GameFlags.SAWMILL_SLUICE_SOLVED, true)  # e.g. a debug key; view is next
+	_walk_to([&"town_to_mill"])
+	assert_eq(_panel.guiding(), &"")
+	assert_eq(_glowing(), NO_PORTALS)
+
+
+func test_guidance_follows_the_real_outer() -> void:
+	await _start(MAIN_LINE_SOLVED)
+	_walk_to([&"a_to_b", &"town_to_mill", &"mill_to_bench", &"bench_to_logend", &"logend_to_mill"])
+	assert_eq(_nav.current_id(), &"f_mill")
+	assert_eq(_nav.outer_id(), &"f_town", "the small loop truncates the stack")
+	_panel.open()
+	assert_eq(_svc.current().id, &"knot")
+	assert_eq(_panel.guiding(), &"knot")
+	assert_eq(_glowing(), [&"mill_to_bench"] as Array[StringName])
+	assert_false(_cue().is_cueing_out())
+	assert_true(_nav.zoom_out(true))
+	assert_eq(_nav.current_id(), &"f_town")
+	assert_eq(_glowing(), [&"town_to_mill"] as Array[StringName])
+
+
+func test_stuck_pulse() -> void:
+	await _start()
+	_walk_to(TO_SLUICE)
+	# Only the calls below advance the clock; opening zeroes what the frames _start waited for counted.
+	_panel.set_process(false)
+	_panel.open()
+	_panel.close()
+	_panel._process(299.0)
+	assert_false(_panel.is_pulsing(), "299 s")
+	_panel._process(2.0)
+	assert_true(_panel.is_pulsing(), "301 s")
+	_panel._process(0.4)
+	assert_ne(_panel.hint_button().modulate, Color.WHITE, "a quarter period into the pulse")
+	_panel.open()
+	assert_false(_panel.is_pulsing(), "opening the panel stops it")
+	assert_eq(_panel.hint_button().modulate, Color.WHITE)
+	_panel._process(400.0)
+	assert_false(_panel.is_pulsing(), "an open panel holds the clock at zero")
+	_panel.close()
+	_panel._process(299.0)
+	assert_false(_panel.is_pulsing(), "the clock restarted when the panel opened")
+	_panel.pulse_when_stuck = false
+	_panel._process(400.0)
+	assert_false(_panel.is_pulsing(), "switched off")
+	_panel.pulse_when_stuck = true
+	GameState.set_flag(GameFlags.SAWMILL_SLUICE_SOLVED, true)
+	_panel._process(0.0)
+	assert_false(_panel.is_pulsing(), "a new puzzle restarts the clock")
+	_panel._process(299.0)
+	assert_false(_panel.is_pulsing())
+	_panel._process(2.0)
+	assert_true(_panel.is_pulsing())
+
+
+func test_no_pulse_when_all_done() -> void:
+	await _start(ALL_SOLVED)
+	_panel._process(1000.0)
+	_panel._process(1000.0)
+	assert_false(_panel.is_pulsing())
