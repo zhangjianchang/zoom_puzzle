@@ -9,7 +9,8 @@ extends CanvasLayer
 ## the current frame glows (or SolveCue lights the "zoom out" edges), step by step, until the
 ## player reaches the puzzle's frame or another puzzle takes over (with the panel open, guidance
 ## then moves on to that one). Closing the panel does not stop it. When the same puzzle stays
-## unsolved for STUCK_SEC with the panel shut, the button pulses until the panel is opened.
+## unsolved for STUCK_SEC with the panel shut, the button pulses until the panel is opened (never
+## for an optional puzzle, and the clock waits while the window is unfocused).
 
 const MARGIN := 24.0
 const BUTTON_SIZE := Vector2(160, 64)
@@ -45,6 +46,8 @@ var _stuck_id: StringName = &""
 var _stuck_sec := 0.0
 var _pulsing := false
 var _pulse_t := 0.0
+## False while the game window is not the focused application: the stuck clock waits.
+var _focused := true
 
 
 func _ready() -> void:
@@ -57,6 +60,7 @@ func _ready() -> void:
 	_button.add_theme_font_size_override("font_size", FONT_SIZE)
 	_button.custom_minimum_size = BUTTON_SIZE
 	_button.mouse_filter = Control.MOUSE_FILTER_STOP
+	_button.mouse_force_pass_scroll_events = false  # STOP alone lets the wheel through
 	_button.focus_mode = Control.FOCUS_NONE  # Space/Enter must not re-fire it after a click
 	_pin_bottom_right(_button, Rect2(-MARGIN - BUTTON_SIZE.x, -MARGIN - BUTTON_SIZE.y, BUTTON_SIZE.x, BUTTON_SIZE.y))
 	_button.pressed.connect(toggle)
@@ -70,6 +74,7 @@ func _ready() -> void:
 	style.set_content_margin_all(PADDING)
 	_panel.add_theme_stylebox_override("panel", style)
 	_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	_panel.mouse_force_pass_scroll_events = false
 	# Zero height in the offsets: the panel takes its content's height and grows upward.
 	var bottom := -MARGIN - BUTTON_SIZE.y - GAP
 	_pin_bottom_right(_panel, Rect2(-MARGIN - PANEL_WIDTH, bottom, PANEL_WIDTH, 0.0))
@@ -169,15 +174,22 @@ func shown_lines() -> PackedStringArray:
 	return out
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_focused = false
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_focused = true
+
+
 ## The stuck clock: restarts whenever the current puzzle changes or the panel is open, and
-## does not run while there is no puzzle left.
+## does not run while there is no puzzle left, the puzzle is optional, or the window is unfocused.
 func _process(delta: float) -> void:
 	var p := service.current()
 	var id: StringName = p.id if p != null else &""
 	if id != _stuck_id or is_open():
 		_stuck_id = id
 		_stuck_sec = 0.0
-	elif p != null:
+	elif p != null and not p.optional and _focused:
 		_stuck_sec += delta
 	_set_pulsing(pulse_when_stuck and p != null and _stuck_sec >= STUCK_SEC)
 	if _pulsing:

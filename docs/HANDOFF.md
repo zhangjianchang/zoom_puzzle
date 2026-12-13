@@ -7,7 +7,7 @@
 1. 拉代码：`git fetch && git checkout game/sketchbook-framework && git lfs pull`（截图和美术资源走 Git LFS）。
 2. Godot **4.7.2**（gl_compatibility 渲染器）。原机器上的路径是 `../_tools/Godot.app/Contents/MacOS/Godot`（仓库外，不随仓库走）；新机器需自己装 4.7.2，下面命令里的 `$GODOT` 换成本机路径。Linux 可参考 `tools/ci/install_godot.sh`。
 3. 第一次打开先导入：`"$GODOT" --headless --path . --import`。
-4. 跑完整测试，基线是 **331 个全过**：
+4. 跑完整测试，基线是 **335 个全过**：
    `GODOT=<godot 路径> bash tools/ci/run_tests.sh`
    单个文件：`"$GODOT" --headless -s addons/gut/gut_cmdln.gd -gtest=res://tests/<path>.gd -gexit`
 5. 运行游戏：`"$GODOT" --path .`（左键点入口放大进入，右键缩回；F1 性能面板，F2 切换滚轮模式，F3 切换结局标记，F4 自动巡游）。
@@ -74,9 +74,9 @@
   - 文本表：`core/text_table.gd`（`TextTable`）启动时读 `i18n/text.csv`（表头 `keys,zh_CN,en,ja`，23 个键），每种语言建一个 `Translation` 加进 `TranslationServer`；`install()` 重复调用不做事。CSV 按原样导出（`text.csv.import` 里只有 `importer="keep"`），不用 Godot 自带的 CSV 翻译导入，所以仓库里没有 `.translation` 文件，也不用改 `project.godot`。语言跟随系统，不是中、英、日时按 Godot 默认的后备语言显示英文。中文是计划里的定稿；英文、日文是实现时写的初稿，等作者看。提示的最终文字以 `i18n/text.csv` 为准。
   - `core/puzzle_def.gd`（`PuzzleDef`，资源在 `data/puzzles/<id>.tres`）：`id`、`frame`、`solved_flag`、`requires`、`optional`、`where_key`、`hint_keys`。看过几级存在 int 标记 `hint.<id>.level`（0–3，不含“去哪儿”那句，跟存档走）；提示标记永远不以 `.solved` 结尾，看提示不会触发 `SolveCue` 白闪。五道谜按 sluice、view、gears、bench、knot 的顺序挂在 `main.tscn` 的 `HintService.puzzles` 上，只有节疤是 `optional`。
   - `core/hint_service.gd`（`HintService`）：`current()` 在可解的谜（前置标记都有、自己没解）里先选在当前画面的，没有就选第一道非可选的，最后才选可选的节疤；全部解开时为空。`step_toward(p)` 用 `core/hint_route.gd`（`HintRoute.first_step`）：广度优先，每个画面先按 `portals` 顺序走玩家此刻能点进去的入口（可见且可用），再走往外；当前画面的往外按导航器实际的外层（`nav.outer_id()`），其他画面按 `FrameDef.outer`（`outer_when` 满足时）。返回入口 id、`HintRoute.OUT` 或 `&""`（已经在那儿 / 走不到）。小闭环回到外景后外层是 `f_town`，所以从外景去节疤的下一步是 `mill_to_bench`，不是往外。
-  - `ui/hint_panel.gd`（`HintPanel`，CanvasLayer 第 6 层）：右下角“提示”按钮（160×64，离屏幕边 24）或 H 键开关面板（760 宽，在按钮上方 16，往上长）。打开时：没有可解的谜显示“现在没有要解的谜了”，隐藏“再提示一点”；不在谜题所在画面时只显示“去哪儿”那句；在谜题画面、一级都没看过时直接揭开第 1 级。“再提示一点”逐级揭开到第 3 级，之后隐藏。面板开着时谜被解开或换了画面，内容立刻刷新。按钮和面板吞掉点击（外景里按钮正好压在锯台入口上）；两个按钮都不拿焦点，空格、回车不会再触发它们。
+  - `ui/hint_panel.gd`（`HintPanel`，CanvasLayer 第 6 层）：右下角“提示”按钮（160×64，离屏幕边 24）或 H 键开关面板（760 宽，在按钮上方 16，往上长）。打开时：没有可解的谜显示“现在没有要解的谜了”，隐藏“再提示一点”；不在谜题所在画面时只显示“去哪儿”那句；在谜题画面、一级都没看过时直接揭开第 1 级。“再提示一点”逐级揭开到第 3 级，之后隐藏。面板开着时谜被解开或换了画面，内容立刻刷新。按钮和面板吞掉点击和滚轮（外景里按钮正好压在锯台入口上；`mouse_force_pass_scroll_events = false`，否则滚轮模式下滚轮会穿透去拖下面的入口；“再提示一点”的滚轮冒泡到面板被吞，已测）；两个按钮都不拿焦点，空格、回车不会再触发它们。
   - 引路：面板显示“去哪儿”时就引路：`open()` 时、以及面板开着时换了谜（例如刚解开一道，面板换成下一道的“去哪儿”）都会重新开始引路，换成“没有要解的谜”或在谜题画面里则停止。下一步是入口就让当前画面的那个 `ZoomPortal` 发光：`set_hint_glow(true)` 在 `rect.grow(46)` 外画一圈 12 宽的暖黄描边，颜色和明暗脉动用 `NewMark.pulse_color()`（和新标记描边同一个公式），只在亮着时处理。下一步是往外就调 `SolveCue.cue_out()`：和解开时一样亮屏幕边缘，但不白闪，真正换了画面就消失。`transition_started` 时熄掉记住的那个入口（离开的画面会变成外层、内层或被释放，熄之前先 `is_instance_valid`）；`transition_finished` 时到了谜题画面、或这道谜已经不是 `current()`，就停止引路，否则重新算一步再亮（面板开着时随后刷新，会转去引新的那道谜）。关面板不停止引路；再打开会重新亮当前这一步。
-  - 卡住提醒：当前谜题没变、面板关着，累计 `STUCK_SEC`（300 秒）后按钮开始明暗脉动（`modulate` 在 1 和 1.8 之间，周期 1.6 秒）；打开面板就停、计时归零，按钮恢复白色；换了谜题也归零；全部解开后不计时、不闪。开关是 `HintPanel.pulse_when_stuck`（默认开），等做设置菜单时接上。
+  - 卡住提醒：当前谜题没变、面板关着，累计 `STUCK_SEC`（300 秒）后按钮开始明暗脉动（`modulate` 在 1 和 1.8 之间，周期 1.6 秒）；打开面板就停、计时归零，按钮恢复白色；换了谜题也归零；全部解开后不计时、不闪；当前谜是可选的（解完锯台后的节疤）也不计时、不闪；游戏窗口失去焦点（`NOTIFICATION_APPLICATION_FOCUS_OUT`，回来时 `FOCUS_IN`）期间计时暂停。开关是 `HintPanel.pulse_when_stuck`（默认开），等做设置菜单时接上。
   - 第 3 级和个别第 2 级按灰盒写：视点“水渠中间稍微偏右”（对齐点 x = 860，水渠 300–1300），第 2 级的“篱笆、屋梁和树线”写成“岸上的几段线条”；齿轮“水车右边紧挨着的那个孔”；锯台按木板外形说（木板可能已经被拖乱，不能按托盘位置说）；节疤“拨盘转 9 格，再按中心的节疤芯”。锯木坊 5 定了正式构图后再按画面改。
   - 字体用系统字体，仓库里没有中日文字体（正式字体要商用授权，以后再选）。不靠 Godot 的自动兜底：自动兜底在 macOS 上用的是 PingFang HK，没有“远”这类简体字形，曾经让水闸第 1、3 级的“远”、`hint.view.2` 从“远”到句末都显示成方块。现在 `TextTable.font_for(locale)` 按 `TextTable.CJK_FAMILIES` 里的字体名单（中文：PingFang SC、Hiragino Sans GB、Heiti SC、Microsoft YaHei、Noto Sans CJK SC、Source Han Sans SC、WenQuanYi Micro Hei；日文：Hiragino Sans、Hiragino Kaku Gothic ProN、Yu Gothic、Meiryo、Noto Sans CJK JP、Source Han Sans JP）挑第一个“装了而且解析出来就是它本身”的，返回 `SystemFont`，按语言列缓存；英文和其他语言返回空，用主题默认字体。要核对解析结果，因为 `SystemFont` 遇到字体集合只取第一个字面：PingFang SC 和 PingFang HK 在同一个 `PingFang.ttc` 里，取到的是 HK，所以本机实际用的是 Hiragino Sans GB（日文是 Hiragino Sans W3）。语言按翻译的匹配方式对到表里的列（作者机器的语言是 `zh_Hans_JP`，对到 `zh_CN`）。`HintPanel` 在 `_ready` 时按当时的语言给按钮和面板设主题字体。`tests/unit/test_text_table.gd` 检查中、日两列每个字都在选中的字体里；机器上一个都没装（例如没有中日文字体的 Linux CI）时记为 pending。
   - 截图：`hint_study_where.png`（书房，`a_to_b` 发光，面板只有“去哪儿”一句）、`hint_sluice_three_levels.png`（水闸，三级都在，没有“再提示一点”）、`hint_mill_to_bench.png`（外景，前三道已解，锯台入口外一圈引路描边；加了 `--set=sawmill.bench_door.seen=true`，锯台入口自己的新标记不画，免得和引路描边叠在一起；描边下沿在画布 y 1146–1158，屏幕外看不到，灰盒先接受）。外景那张的命令：`-- f_mill --open-hint --set=sawmill.sluice.solved=true --set=sawmill.sluice.stone1=3 --set=sawmill.sluice.stone2=0 --set=sawmill.sluice.stone3=1 --set=sawmill.view.solved=true --set=sawmill.view.boat=28 --set=sawmill.gears.solved=true --set=sawmill.bench_door.seen=true`。
@@ -121,3 +121,7 @@
 - 木勺范围测试没算 `Spoons` 节点自身的变换（现在 `Spoons` 在原点）。
 - `WaterStone` 每次画都重新切一次 `stone_marks()`（开销可忽略）。
 - 解开节疤时“往外走”的屏幕边缘提示，第一次缩出去就消失了（和水闸、齿轮的提示一样）；之后在原木截面、锯台里没有提示，但原木截面中间入口里实时显示的外景能看到木勺的描边。
+- 提示面板的说明文字和 CJK 字体只在 `HintPanel._ready` 里选一次；以后做游戏内切换语言时要处理 `NOTIFICATION_TRANSLATION_CHANGED`（说明文字、字体、刷新）。`pulse_when_stuck` 还没接到“提示闪动”设置项。
+- 存档服务上线时：JSON 读回来的数字是 float，而 `PuzzleDef.revealed()` 把非 int 当 0，所以要把 `hint.*.level` 还原成 int（或让 `revealed()` 接受 float），否则存档里的提示级数会悄悄归零。
+- 锯木坊 5（美术）：提示的引路描边和没看过的 `NewMark` 描边长得一样；要把共用的发光样式从 `NewMark` 拆到一个中性的类里（现在缩放框架里的 `ZoomPortal` 依赖了 `NewMark`）；打开的提示面板会盖住锯台右边的托盘和部分齿轮托盘，揭开几级后还会盖住大半个锯台入口，要重新考虑位置。
+- 字体：`TextTable.font_for` 按名字前缀（`family + " "`）认字体，所以“Hiragino Sans GB W3”会被当成日文的“Hiragino Sans”（macOS 上目前不会发生）；Linux 上 Noto Sans CJK 的 `.ttc` 第一个字面是日文，所以 zh_CN 在 Linux 上没有显式字体（覆盖测试记为 pending）。

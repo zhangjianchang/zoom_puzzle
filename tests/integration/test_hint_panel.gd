@@ -326,6 +326,41 @@ func test_panel_click_does_not_reach_the_portal() -> void:
 	assert_eq(_puzzle(&"sluice").revealed(), 0, "a click on the panel reveals nothing")
 
 
+func _push_wheel(at: Vector2, up: bool) -> void:
+	var ev := InputEventMouseButton.new()
+	ev.button_index = MOUSE_BUTTON_WHEEL_UP if up else MOUSE_BUTTON_WHEEL_DOWN
+	ev.pressed = true
+	ev.position = at
+	get_viewport().push_input(ev, true)
+
+
+## In scrub mode the wheel scrubs into the portal under the cursor; over the button or the open
+## panel box (its centre, a label whose own filter ignores the mouse) and over "more" it must not.
+func test_wheel_over_hint_ui_does_not_scrub() -> void:
+	await _start([GameFlags.SAWMILL_VIEW_SOLVED, GameFlags.SAWMILL_GEARS_SOLVED])
+	_walk_to(TO_MILL)
+	_nav.input_mode = ZoomNavigator.InputMode.SCRUB
+	var button_at := _panel.hint_button().get_global_rect().get_center()
+	assert_eq(_nav.portal_at_screen(button_at), &"mill_to_bench", "the button sits over the bench door")
+	for up: bool in [true, false]:
+		_push_wheel(button_at, up)
+		assert_false(_nav.is_scrubbing(), "wheel over the button, up=%s" % up)
+		assert_eq(_nav.current_id(), &"f_mill")
+	_panel.open()
+	await wait_process_frames(2)
+	var box_at := _box().get_global_rect().get_center()
+	assert_eq(_nav.portal_at_screen(box_at), &"mill_to_bench", "the panel box sits over the bench door")
+	for up: bool in [true, false]:
+		_push_wheel(box_at, up)
+		assert_false(_nav.is_scrubbing(), "wheel over the box, up=%s" % up)
+		assert_eq(_nav.current_id(), &"f_mill")
+	var more_at := _panel.more_button().get_global_rect().get_center()
+	for up: bool in [true, false]:
+		_push_wheel(more_at, up)
+		assert_false(_nav.is_scrubbing(), "wheel over more, up=%s" % up)
+		assert_eq(_nav.current_id(), &"f_mill")
+
+
 func test_guidance_lights_each_step_to_the_sluice() -> void:
 	await _start()
 	_panel.open()
@@ -466,3 +501,41 @@ func test_no_pulse_when_all_done() -> void:
 	_panel._process(1000.0)
 	_panel._process(1000.0)
 	assert_false(_panel.is_pulsing())
+
+
+func test_closing_keeps_guidance() -> void:
+	await _start()
+	_walk_to([&"a_to_b"])
+	_panel.open()
+	assert_true(_door(&"town_to_mill").has_hint_glow())
+	_panel.close()
+	_walk_to([&"town_to_mill"])
+	assert_eq(_panel.guiding(), &"sluice")
+	assert_true(_door(&"mill_to_sluice").has_hint_glow())
+	assert_eq(_glowing(), [&"mill_to_sluice"] as Array[StringName])
+
+
+func test_no_pulse_for_optional_puzzle() -> void:
+	await _start(MAIN_LINE_SOLVED)
+	assert_eq(_svc.current().id, &"knot")
+	assert_true(_svc.current().optional)
+	_panel.set_process(false)
+	_panel._process(1000.0)
+	_panel._process(1000.0)
+	assert_false(_panel.is_pulsing(), "the optional knot never nags")
+	_panel.open()
+	assert_eq(_panel.shown_lines().size(), 1, "opening still works")
+
+
+func test_no_pulse_while_unfocused() -> void:
+	await _start()
+	_walk_to(TO_SLUICE)
+	_panel.set_process(false)
+	_panel.open()
+	_panel.close()
+	_panel.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	_panel._process(400.0)
+	assert_false(_panel.is_pulsing(), "the clock stands still while unfocused")
+	_panel.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	_panel._process(301.0)
+	assert_true(_panel.is_pulsing(), "back in focus it runs again")
