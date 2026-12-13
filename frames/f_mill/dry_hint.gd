@@ -3,7 +3,7 @@ extends Node2D
 ## Sketch option (F6, GameFlags.SKETCH_DRY_HINT): while the channel is still dry and the boat stands
 ## at the aligned point, faint dashed ink in the empty channel marks where the reflection would be.
 ## It is the far and mid layers' share of the symbol mirrored in the water line (the belt variant's
-## tangent too), each shifted with its own layer like the real reflection. It only draws: nothing
+## tangent too), each shifted the way its reflection layer would be. It only draws: nothing
 ## here solves the view. Sits at the frame origin.
 
 ## Ink opacity and stroke width of the dashes; dash and gap lengths along the line.
@@ -11,6 +11,10 @@ const ALPHA := 0.35
 const WIDTH := 4.0
 const DASH := 14.0
 const GAP := 10.0
+## Slots of the far and mid reflections in MillViewpoint's factors (its layers: far, mid, near, the
+## far reflection, the mid reflection).
+const REFLECT_FAR_SLOT := 3
+const REFLECT_MID_SLOT := 4
 
 @export var boat: NodePath
 @export var viewpoint: NodePath
@@ -98,12 +102,13 @@ func _draw() -> void:
 			draw_polyline(d, ink, WIDTH, true)
 
 
-## The far and mid layers' offsets (x, y), from the viewpoint's factors in use.
+## The far and mid reflections' offsets (x, y), from the viewpoint's factors in use: the hint
+## stands where those layers would be.
 func _offsets() -> Vector2:
 	var f := _viewpoint.active_factors()
 	var x := _boat.position.x
-	return Vector2(MillViewpoint.layer_offset(x, f[ViewSymbolPart.Part.FAR]),
-		MillViewpoint.layer_offset(x, f[ViewSymbolPart.Part.MID]))
+	return Vector2(MillViewpoint.layer_offset(x, f[REFLECT_FAR_SLOT]),
+		MillViewpoint.layer_offset(x, f[REFLECT_MID_SLOT]))
 
 
 ## What a draw would show: nothing, or the variant and the two offsets.

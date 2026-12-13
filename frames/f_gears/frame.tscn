@@ -5,6 +5,9 @@
 [ext_resource type="Script" path="res://zoom/graybox_frame_ring.gd" id="3_front"]
 [ext_resource type="Script" path="res://frames/f_gears/gear_train.gd" id="5_train"]
 [ext_resource type="Script" path="res://components/draggable.gd" id="6_drag"]
+[ext_resource type="Script" path="res://frames/f_gears/gears_board.gd" id="7_board"]
+[ext_resource type="Script" path="res://frames/f_gears/gears_lid.gd" id="8_lid"]
+[ext_resource type="Script" path="res://frames/f_gears/saw_blade.gd" id="9_saw"]
 
 [node name="Frame" type="Node2D"]
 script = ExtResource("1_frame")
@@ -16,6 +19,17 @@ frame_id = &"f_gears"
 script = ExtResource("2_back")
 base_color = Color(0.788235, 0.725490, 0.639216, 1)
 label = "F_GEARS"
+
+[node name="Board" type="Node2D" parent="Art"]
+script = ExtResource("7_board")
+
+[node name="Lid" type="Node2D" parent="Art"]
+script = ExtResource("8_lid")
+rect = Rect2(40, 76, 540, 286)
+
+[node name="SawBlade" type="Node2D" parent="Art"]
+script = ExtResource("9_saw")
+train = NodePath("../../Interactables/Train")
 
 [node name="Front" type="Node2D" parent="Art"]
 z_index = 1

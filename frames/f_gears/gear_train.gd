@@ -2,7 +2,13 @@ class_name GearTrain
 extends Node2D
 ## Gearbox puzzle: five loose gears go onto a pegboard between the water wheel's gear and the
 ## saw's crank axle. Solved when the saw turns twice as fast as the wheel, in the same
-## direction. Graybox drawing; the gears are Draggable siblings drawn from here.
+## direction. Graybox drawing; the gears are Draggable siblings drawn from here. The pegboard and
+## tray under them are Art/Board (GearsBoard), the blade the crank drives is Art/SawBlade.
+##
+## Sketch marks for reading the turns: a broad stripe of white paint on the wheel's gear (axle to
+## tooth root) and on the saw's crank arm shows at a glance which way and how fast each turns; a
+## fixed tick on the board above the wheel's gear counts one turn each time the wheel's paint
+## sweeps past it. The other gears keep their thin pointer.
 
 ## Seconds per wheel revolution.
 const WHEEL_PERIOD := 4.0
@@ -15,6 +21,14 @@ const WOOD := Color(0.5, 0.36, 0.22)
 const WOOD_LIGHT := Color(0.78, 0.64, 0.45)
 const BRASS := Color(0.74, 0.6, 0.3)
 const IRON := Color(0.55, 0.57, 0.6)
+## The white paint: its colour, the stripe's width and the ink edge round it.
+const PAINT := Color(0.97, 0.96, 0.92)
+const PAINT_WIDTH := 14.0
+const PAINT_EDGE := 2.5
+## The tick over the wheel's gear: a small triangle pointing down at it, its base width and height,
+## with its point this far above the tips of the gear's teeth.
+const TICK_SIZE := Vector2(24, 18)
+const TICK_GAP := 6.0
 
 ## The five gear Draggables, in GearRules.GEAR_TEETH order.
 @export var gears: Array[NodePath] = []
@@ -77,8 +91,8 @@ func _process(delta: float) -> void:
 # --- graybox drawing --------------------------------------------------------------------------
 
 func _draw() -> void:
-	_draw_board()
-	_draw_gear(GearRules.WHEEL_POS, GearRules.WHEEL_TEETH, _wheel_angle, BRASS, false)
+	_draw_gear(GearRules.WHEEL_POS, GearRules.WHEEL_TEETH, _wheel_angle, BRASS, false, true)
+	_draw_tick()
 	# Big gears first so small ones stay visible on top.
 	var order: Array[int] = []
 	for i: int in _gears.size():
@@ -87,43 +101,57 @@ func _draw() -> void:
 	var dim: bool = _state["jammed"]
 	for i: int in order:
 		var on_board := _gears[i].index() >= GearRules.FIRST_HOLE
-		_draw_gear(_gears[i].position, GearRules.GEAR_TEETH[i], _angles[i], IRON, dim and on_board)
+		_draw_gear(_gears[i].position, GearRules.GEAR_TEETH[i], _angles[i], IRON, dim and on_board, false)
 	_draw_crank()
 	_draw_label(GearRules.WHEEL_POS, GearRules.WHEEL_TEETH)
 	for i: int in _gears.size():
 		_draw_label(_gears[i].position, GearRules.GEAR_TEETH[i])
 
 
-func _draw_board() -> void:
-	var board := PackedVector2Array([
-		Vector2(400, 380), Vector2(820, 380), Vector2(820, 780), Vector2(400, 780)])
-	draw_colored_polygon(board, WOOD_LIGHT)
-	draw_polyline(PackedVector2Array([board[0], board[1], board[2], board[3], board[0]]), INK, 6.0)
-	# Tray: a plank under the loose gears.
-	draw_rect(Rect2(1120, 80, 680, 960), WOOD.lightened(0.3))
-	draw_rect(Rect2(1120, 80, 680, 960), INK, false, 6.0)
-	for hole: Vector2 in GearRules.HOLES:
-		draw_circle(hole, 9.0, INK)
-	# Saw axle.
-	draw_circle(GearRules.SAW_POS, 14.0, INK)
-
-
-## The crank arm rides on the gear sitting on the saw axle; with none there it hangs still.
-func _draw_crank() -> void:
-	var angle := 0.0
+## The turn of the gear on the saw axle (the crank's angle); 0 with no gear there.
+func saw_angle() -> float:
 	for i: int in _gears.size():
 		if _gears[i].index() == GearRules.SAW_INDEX:
-			angle = _angles[i]
-	var tip := GearRules.SAW_POS + Vector2.from_angle(angle) * CRANK_LEN
-	draw_line(GearRules.SAW_POS, tip, INK, 14.0)
-	draw_line(GearRules.SAW_POS, tip, WOOD, 8.0)
+			return _angles[i]
+	return 0.0
+
+
+## Where the crank pin is with the crank at `angle`.
+static func crank_pin(angle: float) -> Vector2:
+	return GearRules.SAW_POS + Vector2.from_angle(angle) * CRANK_LEN
+
+
+## A stripe of white paint with an ink edge from `from` to `to`, `width` wide, on `canvas` (call
+## from its _draw). The ink runs a little past `to` so the end has an edge too.
+static func draw_paint(canvas: CanvasItem, from: Vector2, to: Vector2, width: float = PAINT_WIDTH) -> void:
+	var dir := (to - from).normalized()
+	canvas.draw_line(from, to + dir * PAINT_EDGE, INK, width + 2.0 * PAINT_EDGE)
+	canvas.draw_line(from, to, PAINT, width)
+
+
+## The tick on the board straight above the wheel's gear, pointing down at it.
+func _draw_tick() -> void:
+	var tip := GearRules.WHEEL_POS - Vector2(0.0, GearRules.radius(GearRules.WHEEL_TEETH) + 4.0 + TICK_GAP)
+	var tick := PackedVector2Array([
+		tip, tip + Vector2(TICK_SIZE.x * 0.5, -TICK_SIZE.y), tip + Vector2(-TICK_SIZE.x * 0.5, -TICK_SIZE.y)])
+	draw_colored_polygon(tick, PAINT)
+	tick.append(tip)
+	draw_polyline(tick, INK, PAINT_EDGE, true)
+
+
+## The crank arm rides on the gear sitting on the saw axle; with none there it hangs still. Its arm
+## is painted white like the wheel's gear.
+func _draw_crank() -> void:
+	var tip := crank_pin(saw_angle())
+	draw_paint(self, GearRules.SAW_POS, tip)
 	draw_circle(tip, 14.0, INK)
 	draw_circle(tip, 8.0, WOOD_LIGHT)
 	draw_circle(GearRules.SAW_POS, 10.0, WOOD_LIGHT)
 
 
-## A pitch-circle disc with one dark radial tooth per tooth and a spoke showing the angle.
-func _draw_gear(center: Vector2, teeth: int, angle: float, color: Color, dimmed: bool) -> void:
+## A pitch-circle disc with one dark radial tooth per tooth and a spoke showing the angle: a thin
+## pointer, or with `painted` a broad stripe of white paint from the axle to the tooth root.
+func _draw_gear(center: Vector2, teeth: int, angle: float, color: Color, dimmed: bool, painted: bool) -> void:
 	if dimmed:
 		color = color.darkened(0.55)
 	var tooth_color := color.darkened(0.6)
@@ -134,7 +162,10 @@ func _draw_gear(center: Vector2, teeth: int, angle: float, color: Color, dimmed:
 	draw_circle(center, r - 5.0, color)
 	draw_arc(center, r - 5.0, 0.0, TAU, 64, INK, 3.0)
 	var spoke := Vector2.from_angle(angle)
-	draw_line(center, center + spoke * (r - TOOTH_LEN * 1.5), INK, 5.0)
+	if painted:
+		draw_paint(self, center, center + spoke * (r - TOOTH_LEN))
+	else:
+		draw_line(center, center + spoke * (r - TOOTH_LEN * 1.5), INK, 5.0)
 	draw_circle(center, 7.0, INK)
 
 

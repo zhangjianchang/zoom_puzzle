@@ -1,17 +1,24 @@
 # 交接文档（给接手的 agent）
 
-最后更新：2026-12-13。分支 `game/sketchbook-framework`（包含 `art/a2-ink-wash` 的全部提交，领先 `main` 约 78 个提交，未合并）。
+最后更新：2026-12-13。分支 `game/sketchbook-framework`（包含 `art/a2-ink-wash` 的全部提交，领先 `main` 约 85 个提交，未合并）。
 
 ## 1. 先做这些
 
 1. 拉代码：`git fetch && git checkout game/sketchbook-framework && git lfs pull`（截图和美术资源走 Git LFS）。
 2. Godot **4.7.2**（gl_compatibility 渲染器）。原机器上的路径是 `../_tools/Godot.app/Contents/MacOS/Godot`（仓库外，不随仓库走）；新机器需自己装 4.7.2，下面命令里的 `$GODOT` 换成本机路径。Linux 可参考 `tools/ci/install_godot.sh`。
 3. 第一次打开先导入：`"$GODOT" --headless --path . --import`。
-4. 跑完整测试，基线是 **335 个全过**：
+4. 跑完整测试，基线是 **371 个全过**（输出里只有两处已知的提示：`SluiceLever` 故意设的力矩警告，以及 `AutoTour` 测试自己断言的几行警告和报错）：
    `GODOT=<godot 路径> bash tools/ci/run_tests.sh`
    单个文件：`"$GODOT" --headless -s addons/gut/gut_cmdln.gd -gtest=res://tests/<path>.gd -gexit`
 5. 运行游戏：`"$GODOT" --path .`（左键点入口放大进入，右键缩回；F1 性能面板，F2 切换滚轮模式，F3 切换结局标记，F4 自动巡游）。
-6. 截图工具（需要真窗口，不能 headless）：`"$GODOT" --path . -s tools/capture_art.gd -- <frame_id> [--open-hint] [--set=<key>=<true|int>]...`，输出到 `docs/art/captures/<frame_id>.png`，会顺带生成 `*_mid.png`，不需要的删掉。`--open-hint`：画面稳定、`--set` 解开标记带来的白闪结束后，先清掉这些解开亮起的“往外走”屏幕边缘（不然看起来像引路），再打开提示面板（下一步是往外时引路会重新亮边缘）；看过几级提示用 `--set=hint.<谜题 id>.level=N`（0–3）预设。输出名不变，要自己改名（截 `f_a` 会覆盖已提交的 `f_a.png`，改名后 `git checkout -- docs/art/captures/f_a.png` 恢复）。设 `sawmill.sluice.solved=true` 时同时设 `stone1=3 stone2=0 stone3=1`，否则会打印无害的力矩警告。截解开的锯台（`sawmill.bench.solved=true`）时，除了 `sawmill.bench.b0`–`b4`（正着拼是 5–9），还要设 `sawmill.bench.t0`–`t4=0`：有几块木板的初始档位是 1，不设的话截出来年轮接不上、木板也不会锁住（不打印警告）。截解开的节疤（`sawmill.knot.solved=true`）时要同时设 `sawmill.knot.dial=9`，否则节疤芯画成打开的，拨盘却停在第 0 格（不打印警告）。
+   锯木坊 5a 草图另有三个对照开关，只给作者试玩比较用，按一下翻转一次，存成状态标记 `debug.sketch.*`（`GameFlags.SKETCH_*`），不碰任何谜题标记：
+   - **F5** `debug.sketch.belt`：外景符号和齿轮箱木盖上的符号在“箭头”（默认，规格原文）和“大轮、小轮加一条不交叉的皮带”之间切换。
+   - **F6** `debug.sketch.dry_hint`：水闸没解开、船停在对齐容差内时，干水渠里画一道淡淡的虚线倒影（默认关）。
+   - **F7** `debug.sketch.wide`：外景三层的偏移系数在默认的远 0.04 / 中 0.12 / 近 0.25 和加宽的远 0.02 / 中 0.20 / 近 0.32 之间切换（倒影跟远、中两层走）。对齐点、容差、解开条件两种都一样；加宽版离开对齐点时两个圆拆得更开。
+   这三个开关作者试玩后各定一种，5b 删掉落选的那一种（连同开关）。
+6. 截图工具（需要真窗口，不能 headless）：`"$GODOT" --path . -s tools/capture_art.gd -- <frame_id> [--open-hint] [--set=<key>=<true|int>]...`，输出到 `docs/art/captures/<frame_id>.png`，会顺带生成 `*_mid.png`，不需要的删掉。`--open-hint`：画面稳定、`--set` 解开标记带来的白闪结束后，先清掉这些解开亮起的“往外走”屏幕边缘（不然看起来像引路），再打开提示面板（下一步是往外时引路会重新亮边缘）；看过几级提示用 `--set=hint.<谜题 id>.level=N`（0–3）预设。输出名不变，要自己改名（截 `f_a` 会覆盖已提交的 `f_a.png`，改名后 `git checkout -- docs/art/captures/f_a.png` 恢复）。设 `sawmill.sluice.solved=true` 时同时设 `stone1=3 stone2=0 stone3=1`，否则会打印无害的力矩警告。截解开的锯台（`sawmill.bench.solved=true`）时，除了 `sawmill.bench.b0`–`b4`（正着拼是 5–9），还要设 `sawmill.bench.t0`–`t4=0`：有几块木板的初始档位是 1，不设的话截出来年轮接不上、木板也不会锁住（不打印警告）。截解开的节疤（`sawmill.knot.solved=true`）时要同时设 `sawmill.knot.dial=9`，否则节疤芯画成打开的，拨盘却停在第 0 格（不打印警告）。草图开关也能预设：`--set=debug.sketch.belt=true`、`--set=debug.sketch.dry_hint=true`、`--set=debug.sketch.wide=true`。5a 的截图命令，例如：
+   - 齿轮箱装好：`-- f_gears --set=sawmill.view.solved=true --set=sawmill.gears.g16=5 --set=sawmill.gears.g12=9 --set=sawmill.gears.solved=true`（加 `--set=debug.sketch.belt=true` 是皮带版）；方向错的诱饵：`-- f_gears --set=sawmill.view.solved=true --set=sawmill.gears.g36=6 --set=sawmill.gears.g8=7 --set=sawmill.gears.g12=9`。
+   - 外景对齐、有水：`-- f_mill --set=sawmill.sluice.solved=true --set=sawmill.sluice.stone1=3 --set=sawmill.sluice.stone2=0 --set=sawmill.sluice.stone3=1 --set=sawmill.view.boat=28`（再加 `--set=sawmill.gears.solved=true` 水车和锯子就转起来）；`sawmill.view.boat` 换成别的格子号看没对齐的样子。
 
 ## 2. 和作者协作的约定（必须遵守）
 
@@ -38,7 +45,7 @@
 | `docs/superpowers/plans/2026-12-13-sawmill-3a-bench-and-log-loop.md` | 锯木坊 3a：锯台拼木板 + 原木截面 + 小闭环（已完成） |
 | `docs/superpowers/plans/2026-12-13-sawmill-3b-knot-cross-dating.md` | 锯木坊 3b：节疤拨盘 + 水位石交叉定年 + `Rotatable`（已完成） |
 | `docs/superpowers/plans/2026-12-13-sawmill-4-hints.md` | 锯木坊 4：三级提示系统（文本表、`PuzzleDef`、`HintService`、提示面板、引路发光）（已完成） |
-| `docs/superpowers/plans/2026-12-13-sawmill-5a-readability-sketch.md` | 锯木坊 5a：视点对齐和齿轮箱的可读性草图（能玩，F5/F6 切换备选）；末尾有锯木坊 5 的拆分建议（计划已写，待作者确认后执行） |
+| `docs/superpowers/plans/2026-12-13-sawmill-5a-readability-sketch.md` | 锯木坊 5a：视点对齐和齿轮箱的可读性草图（能玩，F5/F6/F7 切换备选）；末尾有锯木坊 5 的拆分建议（已完成，等作者试玩） |
 | `docs/art/captures/` | 各画面截图，用来检查画面 |
 
 ## 4. 已完成
@@ -56,7 +63,7 @@
   - `Draggable` 加了转动（单击转 180°，按住期间移动超过 8 像素不算单击，松开点也算在内）和矩形抓取。拖着的那块 `z_index` 临时加 1，画在同级的上面，松开或取消后恢复；不改节点顺序，因为节点顺序就是同级之间的输入优先级（齿轮箱靠它让小齿轮先被抓到）。不能转的块保留场景里设的 `rotation`。
   - `PortalDef.bare_when_hidden`：隐藏的入口什么都不画。“隐藏时画不画”的判断集中在 `ZoomPortal.show_hidden(p)`，实时内层、内外层填充（LiveWindow 两条填充路径）和快照（SnapshotCache）都用它，所以实时、内层/外层、快照三种视图里 `bare_when_hidden` 的入口都不画东西。
   - `frames/f_bench/bench_rules.gd`（`BenchRules`）：原木圆心 (960,600)、半径 240，切 5 块、每块宽 96，髓心偏移 (30,-20)，年轮宽窄序列 `RING_WIDTHS`（24 圈），吸附点（0–4 木料堆，5–9 锯台槽），`solved_turn`（正着拼 = 0，整根转 180° = 1）。
-  - `f_bench`：木板拼合，入口 `bench_to_logend`（(560,350,800,500)，`sawmill.bench.solved` 后出现，隐藏时 `bare_when_hidden`）。标记 `sawmill.bench.b0`–`b4`、`t0`–`t4`、`solved`、`flipped`。外景里的灰盒锯子缩小过，卡在齿轮箱和锯台入口框之间：`SAW_BASE` (1400,620)，框 90×250，锯片 24×130，行程 ±50。
+  - `f_bench`：木板拼合，入口 `bench_to_logend`（(560,350,800,500)，`sawmill.bench.solved` 后出现，隐藏时 `bare_when_hidden`）。标记 `sawmill.bench.b0`–`b4`、`t0`–`t4`、`solved`、`flipped`。外景里的灰盒锯子缩小过，卡在齿轮箱和锯台入口框之间：`SAW_BASE` (1400,620)，框 90×250，锯片 24×130，行程 ±50（5a 又改过：框里顶上加了曲柄，锯片 24×110，行程 ±26，见下面锯木坊 5a）。
   - `f_logend`：`frames/f_logend/log_end_art.gd`（`LogEndArt`）把锯台入口矩形放大 2.4 倍画原木截面，`flipped` 时整幅年轮绕截面圆心转 180°（点对称，不是镜像）；髓心 (1032,552)，转 180° 时 (888,648)。髓心处入口 `logend_to_mill`（(720,450,480,300)）回外景。
   - 小闭环：f_mill → f_bench → f_logend → f_mill 不是结局（`loop_closed` 只在回到图起点时发）。进入导航栈上已有的画面会截断栈。改之前，截断后的实时外层还是刚离开的 f_logend（已经过时），缩小时才临时建出 f_town，所以缩小照样到 f_town，但缩小之前外层一直是错的；现在 `ZoomNavigator._finish_in` 截断后直接用栈顶当外层，回到外景时外层马上就是 f_town（规格第 9 节：“外层仍然是 `f_town`”），栈截空时用默认外层。这条规则由 `tests/integration/test_zoom_navigator.gd` 里的环形测试图固定（`test_entering_frame_on_path_*`）。
 - **锯木坊 3b（灰盒）**：
@@ -82,21 +89,48 @@
   - 字体用系统字体，仓库里没有中日文字体（正式字体要商用授权，以后再选）。不靠 Godot 的自动兜底：自动兜底在 macOS 上用的是 PingFang HK，没有“远”这类简体字形，曾经让水闸第 1、3 级的“远”、`hint.view.2` 从“远”到句末都显示成方块。现在 `TextTable.font_for(locale)` 按 `TextTable.CJK_FAMILIES` 里的字体名单（中文：PingFang SC、Hiragino Sans GB、Heiti SC、Microsoft YaHei、Noto Sans CJK SC、Source Han Sans SC、WenQuanYi Micro Hei；日文：Hiragino Sans、Hiragino Kaku Gothic ProN、Yu Gothic、Meiryo、Noto Sans CJK JP、Source Han Sans JP）挑第一个“装了而且解析出来就是它本身”的，返回 `SystemFont`，按语言列缓存；英文和其他语言返回空，用主题默认字体。要核对解析结果，因为 `SystemFont` 遇到字体集合只取第一个字面：PingFang SC 和 PingFang HK 在同一个 `PingFang.ttc` 里，取到的是 HK，所以本机实际用的是 Hiragino Sans GB（日文是 Hiragino Sans W3）。语言按翻译的匹配方式对到表里的列（作者机器的语言是 `zh_Hans_JP`，对到 `zh_CN`）。`HintPanel` 在 `_ready` 时按当时的语言给按钮和面板设主题字体。`tests/unit/test_text_table.gd` 检查中、日两列每个字都在选中的字体里；机器上一个都没装（例如没有中日文字体的 Linux CI）时记为 pending。
   - 截图：`hint_study_where.png`（书房，`a_to_b` 发光，面板只有“去哪儿”一句）、`hint_sluice_three_levels.png`（水闸，三级都在，没有“再提示一点”）、`hint_mill_to_bench.png`（外景，前三道已解，锯台入口外一圈引路描边；加了 `--set=sawmill.bench_door.seen=true`，锯台入口自己的新标记不画，免得和引路描边叠在一起；描边下沿在画布 y 1146–1158，屏幕外看不到，灰盒先接受）。外景那张的命令：`-- f_mill --open-hint --set=sawmill.sluice.solved=true --set=sawmill.sluice.stone1=3 --set=sawmill.sluice.stone2=0 --set=sawmill.sluice.stone3=1 --set=sawmill.view.solved=true --set=sawmill.view.boat=28 --set=sawmill.gears.solved=true --set=sawmill.bench_door.seen=true`。
 
+- **锯木坊 5a（可读性草图）**：作者 2026-12-13 选定“能玩的草图，用代码画”，用来回答规格第 8.6 节留下的可读性问题（视点对齐的弧藏进真实景物以后看不看得懂，齿轮箱里转向和快慢能不能一眼看出）。计划开头的取舍作者已确认，规格第 8.6 节末尾有补记。谜题规则一律没动：对齐点 x 860（序号 28）、容差 ±40、默认偏移系数 远 0.04 / 中 0.12 / 近 0.25（倒影同远、中）、船的吸附点、`GearRules` 全部常量。
+  - 符号几何：`frames/f_mill/view_symbol.gd`（`ViewSymbol`，纯静态），外景各层和齿轮箱木盖共用。大圆 (700,760) 半径 120、小圆 (930,760) 半径 60，圆心都在水面 y 760；三道顺时针箭头（大圆外 1 道、小圆外 2 道），每道是一段弧加一片尖叶做箭头头（18×5.5，和景物里的装饰叶子一样大）；皮带是两圆的上外公切线。`strokes(part, belt)` 是每层的那几段，`full(belt)` 是整个符号（三层加远、中两层的倒影，箭头版 11 笔，皮带版 10 笔）。
+  - 外景：`Art/Back` 换成 `MillSketchBack`（纸色 `#efe6d2`、墨色 `#2e2b27` 的底图，河岸、水渠、磨坊房子、左边的棚子）。`ViewSymbolPart` 每层先画自己的景物，符号弧就是景物轮廓的一截，离开对齐点时跟着景物走：远层是有树的山坡和圆山的山肩（大圆）、一座小丘的右坡（小圆，丘顶一棵小树）；中层是晾木棚、挂着的木板和两个拱形木架（皮带版里棚的斜梁就是皮带）；近层是篱笆、从岸边弯过来的两根枝条和树上垂下的一根小枝，箭头版里三根枝条的末端尖叶就是箭头头。倒影只镜像远、中两层。解开时只描符号那几段（`HIGHLIGHT_COLOR`，宽 10），箭头画成更宽的箭头头 30×14（`ViewSymbolPart.lit_arrow`；小叶子描宽线会糊成一团），景物保持墨色。船头画了一只往画里看的眼睛（`frames/f_mill/boat_eye.gd`）。第 2 级提示改成“让山坡和晾木架的轮廓接起来，再看看水里”（英、日跟着改）。
+  - 开关（第 1 节 F5/F6/F7）：`ViewSymbolPart.is_belt()` 读 `debug.sketch.belt`，五层（含两层倒影）收到 `flag_changed` 立刻重画，已解开的照样高亮。`frames/f_mill/dry_hint.gd`（`DryHint`）只画不解：开关开着、水闸没解开、船在对齐容差内三条都满足才出现，虚线跟远、中两层倒影的偏移走（读 `active_factors()` 的第 3、4 格）。`MillViewpoint.wide_factors`（场景里设成 0.02/0.2/0.32/0.02/0.2）和 `active_factors()`；切换时即使外景不是当前画面（`Interactables` 停着）各层也马上挪到位。
+  - 齿轮箱（`frames/f_gears/`）：
+    - `GearTrain`：水车齿轮的细指针换成一道从轴心到齿根的白漆（`PAINT_WIDTH` 14，墨边），锯子轴上的曲柄臂刷同样的白漆；钉板上、水车齿轮正上方一个不动的小三角刻度，白漆每转过它一次就是一圈，同一段时间里曲柄转两圈（锯条上下两次）。中间的齿轮保持细指针。新增 `saw_angle()`（锯子轴上那个齿轮的转角，轴上没齿轮时为 0）、`crank_pin(angle)`、`draw_paint(canvas, from, to, width)`（外景也用它）。
+    - 钉板、托盘、孔和锯子轴的底色从 `GearTrain._draw` 挪到 `Art/Board`（`gears_board.gd`，`GearsBoard`，计划外多的一个文件）：连杆要画在钉板上面、齿轮下面，而钉板原来和齿轮画在同一个 `_draw` 里，留在那儿会把连杆在钉板上的那一段全盖住。画面没变。
+    - `Art/SawBlade`（`saw_blade.gd`，`SawBlade`）：钉板下面两根不动的木导轨夹着一条左边带齿的铁条（`BLADE_SIZE` 28×110），曲柄销到锯条上端一根连杆。锯条上端 y = `BLADE_TOP` 800 + `blade_offset(曲柄角)`，`blade_offset` = 110 × (1 + sin 曲柄角)，跟着曲柄销的高度走；整个行程 x 686–714、y 800–1130（`blade_travel()`），在钉板下沿 780 以下、不碰托盘。每帧读 `saw_angle()`（`process_priority` 1，在齿轮转完之后读），角度变了才重画。只画，不拦点击；在 `Art` 下，所以连杆和锯条都画在齿轮下面。
+    - `Art/Lid`（`gears_lid.gd`，`GearsLid`）：钉板左上方一块打开的木盖，`rect` (40,76,540,286)，下边两片铰链接到钉板上沿。内侧用深木色刻着 `ViewSymbol.full` 缩放进盖子的整个符号（`symbol_strokes()`，箭头版 11 笔、皮带版 10 笔，大圆在左），箭头用外景解开时那种宽箭头头；箭头版和皮带版用同一个缩放，F5 时跟着重画。右边界留在 580 以内，诱饵里 36 齿装在 H2 时也盖不到它。
+  - 外景 `MillMachinery`：水车的一根辐条刷同样的白漆（轴心到轮缘内沿），锯子框里顶上加了一个曲柄（白漆臂，轴 (1400,536)，臂长 26），曲柄销用一根连杆带动锯条，让外面的水车、锯子和箱子里的认得出是同一套。为了放下曲柄，锯条从 24×130、行程 ±50 改成 24×110、行程 ±26（y 572–734），框和位置不变，仍然在两个入口外框之间。
+  - 齿轮上的齿数数字暂时保留，作为灰盒辅助。
+  - 测试：`tests/unit/test_view_symbol.gd`、`tests/integration/test_mill_sketch.gd`、`tests/unit/test_gears_sketch.gd`。
+  - 截图：`mill_sketch_off`、`mill_sketch_near`、`mill_sketch_aligned`、`mill_sketch_belt_off`、`mill_sketch_belt_aligned`、`mill_sketch_dry`、`mill_sketch_dry_hint`、`mill_sketch_wide_off`、`mill_sketch_wide_near`、`mill_sketch_wide_right`（加宽系数、有水、船在 46 格，圆拆开的那一侧）、`mill_sketch_running`（解开后水车和锯子在转，白漆标记），`gears_sketch_solved`、`gears_sketch_belt`、`gears_sketch_reverse`（方向错的诱饵：和解开那张是同一时刻，水车白漆在同一个角，曲柄白漆转到了相反的一边）。
+
 ## 5. 作者的决定（2026-12-13）
 
 作者在新机器上试玩了视点对齐和齿轮箱：自己玩没看懂，听了解释后看懂了设计意图，**决定玩法不改，先往下做锯木坊 3**。看不懂的原因、美术阶段必须做到的几条、还没定的备选（箭头换成皮带轮、假对齐位置、船上的眼睛）都写在锯木坊规格第 8.6 节，到锯木坊 5（美术）时先出草图再定。
 
 作者审锯木坊 4 计划时同意了计划开头的取舍（面板的用法、小闭环不给提示、卡住提醒、`PuzzleDef` 只做提示要用的字段、文本表按原样读 CSV、第 3 级按灰盒写），已写进锯木坊规格第 8 节开头的补记。做完后作者又确认了实现时定的一条：**可选的节疤谜不触发“卡住闪动”**（玩家可能是有意跳过它；提示按钮照常能用）。锯木坊 4 已完成。
 
-下一步：锯木坊 5（正式美术）。
+锯木坊 5a（可读性草图）已完成。**下一步：作者试玩草图后定：箭头还是皮带、干水渠暗示要不要、假对齐要不要，然后写 5b。** 试玩后要回答的：
+- 符号用箭头还是皮带（F5）。
+- 干水渠暗示要不要（F6）。
+- 外景偏移系数用默认的 0.04/0.12/0.25 还是加宽的 0.02/0.20/0.32（F7）。
+- 要不要加假对齐位置（这次没做）。
+
+审阅草图时记下的两条观察，试玩时留意：
+- 默认系数下远、中两层只差 0.08，离开对齐点时两个圆仍然看起来几乎是完整的（船在两端时两层也只错开约 45 像素），“风景里藏着图形”的效果弱；F7 的加宽版就是为了对照这一点。
+- 对齐时，远层小丘顶上那棵小树正好立在小圆的顶上，像小轮上多了一个小圈。
 
 已定（作者 2026-12-13）：绕过匹配的玩家从“石头最右一道当第 1 圈”数出 7，错了以后往上试 8、9，约 24 下点击、3 次按中心就能撞对（比完全乱试的 45 下、9 次少一半）。作者决定接受，不改 `RING_WIDTHS`；原因和取舍写在锯木坊规格第 8.5 节的 3b 补记里。
 
 ## 6. 后续计划（规格已定，还没写计划）
 
+锯木坊 5 的拆分是 5a 计划末尾的建议，作者试玩 5a 后再细化。
+
 | 编号 | 内容 |
 |---|---|
-| 锯木坊 5 | 锯木坊正式美术（SVG、上色、遮罩），替换灰盒 |
+| 锯木坊 5b | 外景正式美术：远、中、近三层加倒影，加不动的底层；淡彩和两个 `WashController`（底层一个，近层一个）；按 5a 选定的符号版本画；入口遮盖图（齿轮箱木盖）；水位石、木勺放回河岸和屋檐下。 |
+| 锯木坊 5c | 水闸、齿轮箱、锯台三个画面的正式美术，包括交互部件（石头、齿轮、木板）的画法和上色。 |
+| 锯木坊 5d | 原木截面、节疤、小城全景的正式美术：年轮接上河湾，全景里锯木坊一带上色。 |
+| 锯木坊 5e | 收尾：提示的引路描边和 `NewMark` 分开画，提示面板换位置，按正式构图改第 3 级提示，处理第 7 节里标了“锯木坊 5”的几条。 |
 | 锯木坊 6 | Demo 边界 |
 
 教堂广场、山坡牧场两个区域还没开始设计。
@@ -125,4 +159,5 @@
 - 提示面板的说明文字和 CJK 字体只在 `HintPanel._ready` 里选一次；以后做游戏内切换语言时要处理 `NOTIFICATION_TRANSLATION_CHANGED`（说明文字、字体、刷新）。`pulse_when_stuck` 还没接到“提示闪动”设置项。
 - 存档服务上线时：JSON 读回来的数字是 float，而 `PuzzleDef.revealed()` 把非 int 当 0，所以要把 `hint.*.level` 还原成 int（或让 `revealed()` 接受 float），否则存档里的提示级数会悄悄归零。
 - 锯木坊 5（美术）：提示的引路描边和没看过的 `NewMark` 描边长得一样；要把共用的发光样式从 `NewMark` 拆到一个中性的类里（现在缩放框架里的 `ZoomPortal` 依赖了 `NewMark`）；打开的提示面板会盖住锯台右边的托盘和部分齿轮托盘，揭开几级后还会盖住大半个锯台入口，要重新考虑位置。
+- 锯木坊 5a 草图：`GearsLid` 的两片铰链按盖子下边宽度的比例画，往下伸 18 像素，只在盖子下边离钉板上沿（y 380）18 像素时正好接上；挪盖子要一起看。齿轮箱的连杆是按 5a 计划里的公式画的（锯条上端跟着曲柄销的高度走），长度会随曲柄变，不是真实的定长连杆；正式美术时再定。
 - 字体：`TextTable.font_for` 按名字前缀（`family + " "`）认字体，所以“Hiragino Sans GB W3”会被当成日文的“Hiragino Sans”（macOS 上目前不会发生）；Linux 上 Noto Sans CJK 的 `.ttc` 第一个字面是日文，所以 zh_CN 在 Linux 上没有显式字体（覆盖测试记为 pending）。

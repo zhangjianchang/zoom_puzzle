@@ -15,11 +15,26 @@ const SLOT_STEP := 20.0
 const SLUICE_STONES: Dictionary[StringName, int] = {
 	&"sawmill.sluice.stone1": 3, &"sawmill.sluice.stone2": 0, &"sawmill.sluice.stone3": 1,
 }
-## GUT's own output panel, on a CanvasLayer over the screen: kept out of the way of pushed keys.
+## GUT's own output panel, on a CanvasLayer over the screen: hidden while this file runs, out of the
+## way of pushed keys.
 const RUNNER_GUI := ^"GutRunner/GutLayer/GutScene"
 const SKETCH_KEYS: Array[StringName] = [GameFlags.SKETCH_BELT, GameFlags.SKETCH_DRY_HINT, GameFlags.SKETCH_WIDE]
 
 var _frame: Node2D
+var _runner_gui: CanvasItem = null
+var _runner_gui_visible := false
+
+
+func before_all() -> void:
+	_runner_gui = get_tree().root.get_node_or_null(RUNNER_GUI) as CanvasItem
+	if _runner_gui != null:
+		_runner_gui_visible = _runner_gui.visible
+		_runner_gui.visible = false
+
+
+func after_all() -> void:
+	if _runner_gui != null:
+		_runner_gui.visible = _runner_gui_visible
 
 
 func before_each() -> void:
@@ -180,15 +195,17 @@ func test_dry_hint_draws_the_missing_reflection() -> void:
 	_build()
 	var hint := _dry_hint()
 	assert_true(hint.is_showing())
-	var boat_x := _boat().position.x
 	for wide: bool in [false, true]:
 		GameState.set_flag(GameFlags.SKETCH_WIDE, wide)
 		for belt: bool in [false, true]:
 			GameState.set_flag(GameFlags.SKETCH_BELT, belt)
-			var factors := _viewpoint().active_factors()
+			# Each half stands where its reflection layer is now (MillViewpoint has shifted them).
+			var reflections: Array[Node2D] = [
+				_frame.get_node(^"Art/Reflection/ReflectFar") as Node2D, _frame.get_node(^"Art/Reflection/ReflectMid") as Node2D]
+			assert_ne(reflections[0].position.x, reflections[1].position.x, "slot 27: far and mid apart")
 			var want: Array[PackedVector2Array] = []
 			for part: int in [ViewSymbolPart.Part.FAR, ViewSymbolPart.Part.MID]:
-				var dx := MillViewpoint.layer_offset(boat_x, factors[part])
+				var dx := reflections[part].position.x
 				for s: PackedVector2Array in ViewSymbol.strokes(part, belt):
 					var shifted := PackedVector2Array()
 					for p: Vector2 in ViewSymbol.mirror(s):
@@ -307,11 +324,7 @@ func test_wide_toggle_keeps_solved() -> void:
 			assert_eq(layer.position.x, 0.0)
 
 
-func test_f5_f6_toggle_sketch_flags() -> void:
-	var runner_gui := get_tree().root.get_node_or_null(RUNNER_GUI) as CanvasItem
-	var runner_gui_visible := runner_gui != null and runner_gui.visible
-	if runner_gui != null:
-		runner_gui.visible = false
+func test_function_keys_toggle_sketch_flags() -> void:
 	var main := (load(MAIN) as PackedScene).instantiate()
 	add_child_autofree(main)
 	await wait_process_frames(2)
@@ -324,5 +337,3 @@ func test_f5_f6_toggle_sketch_flags() -> void:
 		assert_true(GameState.get_flag(flag), "%s on after one press" % flag)
 		_push_function_key(keycode)
 		assert_false(GameState.get_flag(flag), "%s off after two presses" % flag)
-	if runner_gui != null:
-		runner_gui.visible = runner_gui_visible
