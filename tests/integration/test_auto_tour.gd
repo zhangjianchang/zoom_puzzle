@@ -35,6 +35,13 @@ func test_one_cycle_records_six_transitions_and_returns_to_start() -> void:
 	assert_eq(_tour.rows[5]["kind"], &"out")
 
 
+func test_start_sets_open_flags() -> void:
+	_tour.open_flags = [&"test.open"] as Array[StringName]
+	var ok: bool = await _tour.start()
+	assert_true(ok)
+	assert_true(GameState.get_flag(&"test.open"), "set after the tour's own reset")
+
+
 func test_refuses_to_start_away_from_start_frame() -> void:
 	_nav.zoom_in(&"a_to_b", true)
 	var ok: bool = await _tour.start()

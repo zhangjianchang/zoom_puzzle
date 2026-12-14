@@ -32,12 +32,23 @@ func test_study_to_sluice_and_back() -> void:
 
 
 func test_ending_loop_still_closes_through_town() -> void:
+	GameState.set_flag(GameFlags.TOWN_PASTURE_OPEN, true)
 	watch_signals(_nav)
 	_nav.start(&"f_a")
-	for portal: StringName in [&"a_to_b", &"town_to_b", &"b_to_c", &"c_to_a"]:
+	for portal: StringName in [&"a_to_b", &"town_to_pasture", &"b_to_c", &"c_to_a"]:
 		assert_true(_nav.zoom_in(portal, true))
 	assert_signal_emitted(_nav, "loop_closed")
 	assert_eq(_nav.current_id(), &"f_a")
+
+
+func test_pasture_door_stays_shut_in_demo() -> void:
+	_nav.start(&"f_a")
+	assert_true(_nav.zoom_in(&"a_to_b", true))
+	assert_eq(_nav.current_id(), &"f_town")
+	assert_false(_nav.zoom_in(&"town_to_pasture", true), "the pasture does not open in the demo")
+	assert_eq(_nav.current_id(), &"f_town")
+	var door := _nav.current_frame().get_node(^"Portals/town_to_pasture") as ZoomPortal
+	assert_eq(door.content_kind(), &"empty", "nothing drawn over the panorama's pasture")
 
 
 # --- sluice lever ---------------------------------------------------------------------------

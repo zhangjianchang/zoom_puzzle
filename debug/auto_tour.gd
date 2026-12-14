@@ -11,8 +11,11 @@ const HEADER := "cycle,kind,from,to,frames,max_ms,p99_ms,avg_ms"
 @export var nav: ZoomNavigator
 @export var cycles: int = 20
 @export var write_csv: bool = true
+## Flags set right after the tour's own GameState.reset(): the shipped loop runs through the town's
+## pasture door, which the demo keeps shut.
+@export var open_flags: Array[StringName] = [GameFlags.TOWN_PASTURE_OPEN]
 ## Zoom-in portal ids for one cycle (followed by one zoom_out per entry).
-var loop_portals: Array[StringName] = [&"a_to_b", &"town_to_b", &"b_to_c", &"c_to_a"]
+var loop_portals: Array[StringName] = [&"a_to_b", &"town_to_pasture", &"b_to_c", &"c_to_a"]
 
 ## One Dictionary per transition: cycle, kind, from, to, frames, max, p99, avg.
 var rows: Array[Dictionary] = []
@@ -47,6 +50,8 @@ func start() -> bool:
 		push_warning("AutoTour: navigator is at '%s', not '%s'; tour not started" % [nav.current_id(), nav.graph.start])
 		return false
 	GameState.reset()
+	for key: StringName in open_flags:
+		GameState.set_flag(key, true)
 	_running = true
 	rows.clear()
 	var ok := true

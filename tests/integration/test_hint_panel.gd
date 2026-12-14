@@ -400,11 +400,12 @@ func test_guidance_out_uses_the_edge_cue() -> void:
 
 func test_leaving_another_way_clears_the_glow() -> void:
 	await _start()
+	GameState.set_flag(GameFlags.TOWN_PASTURE_OPEN, true)
 	_walk_to([&"a_to_b"])
 	_panel.open()
 	assert_eq(_glowing(), [&"town_to_mill"] as Array[StringName])
 	var door := _door(&"town_to_mill")
-	assert_true(_nav.zoom_in(&"town_to_b"))  # animated, so there is a moment between start and finish
+	assert_true(_nav.zoom_in(&"town_to_pasture"))  # animated, so there is a moment between start and finish
 	assert_true(_nav.is_transitioning())
 	assert_false(door.has_hint_glow(), "dark as soon as the zoom starts")
 	await wait_for_signal(_nav.transition_finished, 3.0)

@@ -7,14 +7,16 @@
 [sub_resource type="Resource" id="Resource_p0"]
 script = ExtResource("1_pd")
 id = &"town_to_mill"
-rect = Rect2(240, 640, 640, 400)
+rect = Rect2(100, 600, 640, 400)
 target = &"f_mill"
 
 [sub_resource type="Resource" id="Resource_p1"]
 script = ExtResource("1_pd")
-id = &"town_to_b"
-rect = Rect2(1120, 200, 560, 350)
+id = &"town_to_pasture"
+rect = Rect2(1380, 190, 480, 300)
 target = &"f_b"
+visible_when = Array[StringName]([&"town.pasture.open"])
+bare_when_hidden = true
 
 [resource]
 script = ExtResource("3_fd")

@@ -89,6 +89,7 @@ func test_step_toward_after_the_small_loop() -> void:
 
 func test_step_toward_uses_nav_outer() -> void:
 	GameState.set_flag(GameFlags.ENDING_REACHED)
+	GameState.set_flag(GameFlags.TOWN_PASTURE_OPEN)  # f_b is reached through the town's pasture door
 	var target := _make(&"t", &"f_b", false)
 	_svc.puzzles = [target]
 	_nav.start(&"f_a")
