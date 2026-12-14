@@ -1,7 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://zoom/frame.gd" id="1_frame"]
-[ext_resource type="Script" path="res://zoom/graybox_art.gd" id="2_back"]
+[ext_resource type="Script" path="res://frames/f_town/town_sketch_back.gd" id="2_back"]
+[ext_resource type="Script" path="res://components/flag_visible.gd" id="3_flag_visible"]
 [ext_resource type="Script" path="res://zoom/zoom_portal.gd" id="4_portal"]
 
 [node name="Frame" type="Node2D"]
@@ -12,8 +13,18 @@ frame_id = &"f_town"
 
 [node name="Back" type="Node2D" parent="Art"]
 script = ExtResource("2_back")
-base_color = Color(0.937255, 0.901961, 0.823529, 1)
-label = ""
+
+[node name="RiverWash" type="Node2D" parent="Art"]
+script = ExtResource("3_flag_visible")
+visible_when = Array[StringName]([&"sawmill.sluice.solved"])
+
+[node name="Left" type="Polygon2D" parent="Art/RiverWash"]
+color = Color(0.82, 0.9, 0.93, 1)
+polygon = PackedVector2Array(0, 930, 100, 930, 100, 970, 0, 970)
+
+[node name="Right" type="Polygon2D" parent="Art/RiverWash"]
+color = Color(0.82, 0.9, 0.93, 1)
+polygon = PackedVector2Array(740, 930, 1130, 922, 1130, 983, 740, 970)
 
 [node name="Interactables" type="Node2D" parent="."]
 
