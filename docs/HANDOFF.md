@@ -1,27 +1,14 @@
 # 交接文档（给接手的 agent）
 
-最后更新：2026-12-14。分支 `main`：2026-12-14 作者要求把代码合进 `main` 并推送（作者在家里和公司两台电脑上做，换电脑接着看），`game/sketchbook-framework`（包含 `art/a2-ink-wash` 的全部提交）已快进合并进 `main`，两者指向同一个提交。
+最后更新：2026-12-14。分支 `main`：2026-12-14 作者要求把代码合进 `main` 并推送（作者在家里和公司两台电脑上做，换电脑接着看），`game/sketchbook-framework`（包含 `art/a2-ink-wash` 的全部提交）已快进合并进 `main`，两者指向同一个提交。小城全景墨线草图（第 4 节最后一条）在分支 `game/town-panorama` 上，还没合进 `main`、没推送。
 
 ## 0. 先和作者讨论这几件事（2026-12-14）
 
 装好环境（第 1 节）后，先和作者把下面几件事谈完，再动手。
 
-### 0.1 小城全景 `f_town` 怎么设计（正在头脑风暴，等作者回答）
+### 0.1 小城全景 `f_town`（已定，墨线草图版已完成）
 
-作者 2026-12-14 决定 Demo 保留书房 → 全景 → 锯木坊三层，要补全景的设计。按 superpowers 的 brainstorming 走：先问清作者想要什么，再摆两三种做法让作者选，然后写规格（`docs/superpowers/specs/<日期>-town-panorama-design.md`），作者批准后再写计划。
-
-起因：作者试玩时看到全景里只有占位的棋盘格和 “F_TOWN” 字样，右上角是早期原型画好的山坡小屋 `f_b`，左下角是还在草图阶段的锯木坊，分不清最终怎么呈现。已经向作者解释过：`f_a`、`f_b`、`f_c` 是 M0 / A2 时画的，比游戏设计早；全景右上角的 `town_to_b` 是锯木坊 1 为了让结局闭环还能走通临时加的捷径（锯木坊 1 计划的画面表里写着）；Demo 的玩法全在锯木坊；这几轮 AI 出图处理的都是锯木坊外景。
-
-**已经问了作者、还没回答的问题**：玩家从书房那幅画放大进来、第一次看到整座小城时，作者希望他们感受到什么？这个答案决定全景画成一片完整的风景，还是更像画家速写本上的一页。问的时候不要附选项，让作者自己描述。
-
-已经告诉作者的约束和取舍：
-- 全景就是书房墙上那幅画（`a_to_b`，书房里以大约 1/3 的大小实时显示），也是玩家开场第一眼看到的东西。
-- 每个画面最多 3 个入口，入口是 16:10、宽至少 480（技术方案第 6.2、6.5 节）。锯木坊、教堂广场、山坡牧场正好用满 3 个，右上角的 `town_to_b` 要拿掉；Demo 里广场、牧场入口显示遮盖图，点了弹愿望单（锯木坊规格第 12 节）。
-- 入口里实时显示的是整幅锯木坊外景（天空、远山、河、房子都在），入口边缘不裁剪，父画面的前景层只能画在入口矩形以外（技术方案第 6.2、6.5 节）。所以有两种画法：
-  - **接起来**：全景围着锯木坊外景画，入口四周的河、山和里面接上，像一整片连着的风景。代价：全景要等锯木坊外景定稿才能画（可以把外景缩小放进全景底稿，让 AI 往外补画）；以后广场、牧场的外景也要迁就全景里已经画好的样子。
-  - **画框**：入口是画里的一个“框”（像书房墙上的画框、外景里水闸入口那圈藤蔓），框里框外不用接，以后各画各的。
-- 规格里已定的：开局整座城只有墨线；锯木坊主线解完（`sawmill.bench.solved`）后全景里锯木坊一带上色；锯木坊屋顶一面小红旗引导第一次放大；齿轮箱解开后全景里看得到水车在转（入口里的实时外景自动做到）。见锯木坊规格第 7、10、11 节。
-- 还没谈到的：三个区域在全景里各占多大、放在哪；广场、牧场的遮盖图画什么；全景的出图方式（大概率也是分层 AI 出图，但全景没有谜题几何）；锯木坊入口如果画不到 480 宽，要插过渡画面。
+2026-12-14 和作者谈定，规格是[小城全景设计](superpowers/specs/2026-12-14-town-panorama-design.md)，计划是[墨线草图计划](superpowers/plans/2026-12-14-town-panorama-sketch.md)。要点：全景是一整片连贯的风景，看不出入口的矩形（作者原话见规格第 1 节）；视点在河对岸；城从左下的锯木坊沿山坡往右上爬；外景里画到边缘的上色区域，全景里配同一个标记的延续区；先做墨线草图版，正式美术排在锯木坊外景（5b）定稿之后。草图版做了什么见第 4 节最后一条；等作者试玩判断接缝（规格第 7.2 节）。
 
 ### 0.2 放大到 3840×2400 用哪种方法（等作者选）
 
@@ -48,7 +35,7 @@
 1. 拉代码：`git fetch && git checkout main && git pull && git lfs pull`（截图和美术资源走 Git LFS）。
 2. Godot **4.7.2**（gl_compatibility 渲染器）。原机器上的路径是 `../_tools/Godot.app/Contents/MacOS/Godot`（仓库外，不随仓库走）；新机器需自己装 4.7.2，下面命令里的 `$GODOT` 换成本机路径。Linux 可参考 `tools/ci/install_godot.sh`。
 3. 第一次打开先导入：`"$GODOT" --headless --path . --import`。
-4. 跑完整测试，基线是 **373 个全过**（输出里只有两处已知的提示：`SluiceLever` 故意设的力矩警告，以及 `AutoTour` 测试自己断言的几行警告和报错）：
+4. 跑完整测试，基线是 **388 个全过**（输出里只有两处已知的提示：`SluiceLever` 故意设的力矩警告，以及 `AutoTour` 测试自己断言的几行警告和报错）：
    `GODOT=<godot 路径> bash tools/ci/run_tests.sh`
    单个文件：`"$GODOT" --headless -s addons/gut/gut_cmdln.gd -gtest=res://tests/<path>.gd -gexit`
 5. 运行游戏：`"$GODOT" --path .`（左键点入口放大进入，右键缩回；F1 性能面板，F2 切换滚轮模式，F3 切换结局标记，F4 自动巡游）。
@@ -61,6 +48,7 @@
 6. 截图工具（需要真窗口，不能 headless）：`"$GODOT" --path . -s tools/capture_art.gd -- <frame_id> [--open-hint] [--set=<key>=<true|int>]...`，输出到 `docs/art/captures/<frame_id>.png`，会顺带生成 `*_mid.png`，不需要的删掉。`--open-hint`：画面稳定、`--set` 解开标记带来的白闪结束后，先清掉这些解开亮起的“往外走”屏幕边缘（不然看起来像引路），再打开提示面板（下一步是往外时引路会重新亮边缘）；看过几级提示用 `--set=hint.<谜题 id>.level=N`（0–3）预设。输出名不变，要自己改名（截 `f_a` 会覆盖已提交的 `f_a.png`，改名后 `git checkout -- docs/art/captures/f_a.png` 恢复）。设 `sawmill.sluice.solved=true` 时同时设 `stone1=3 stone2=0 stone3=1`，否则会打印无害的力矩警告。截解开的锯台（`sawmill.bench.solved=true`）时，除了 `sawmill.bench.b0`–`b4`（正着拼是 5–9），还要设 `sawmill.bench.t0`–`t4=0`：有几块木板的初始档位是 1，不设的话截出来年轮接不上、木板也不会锁住（不打印警告）。截解开的节疤（`sawmill.knot.solved=true`）时要同时设 `sawmill.knot.dial=9`，否则节疤芯画成打开的，拨盘却停在第 0 格（不打印警告）。草图开关也能预设：`--set=debug.sketch.belt=true`、`--set=debug.sketch.dry_hint=true`、`--set=debug.sketch.wide=true`。5a 的截图命令，例如：
    - 齿轮箱装好：`-- f_gears --set=sawmill.view.solved=true --set=sawmill.gears.g16=5 --set=sawmill.gears.g12=9 --set=sawmill.gears.solved=true`（加 `--set=debug.sketch.belt=true` 是皮带版）；方向错的诱饵：`-- f_gears --set=sawmill.view.solved=true --set=sawmill.gears.g36=6 --set=sawmill.gears.g8=7 --set=sawmill.gears.g12=9`。
    - 外景对齐、有水：`-- f_mill --set=sawmill.sluice.solved=true --set=sawmill.sluice.stone1=3 --set=sawmill.sluice.stone2=0 --set=sawmill.sluice.stone3=1 --set=sawmill.view.boat=28`（再加 `--set=sawmill.gears.solved=true --set=sawmill.gears.g16=5 --set=sawmill.gears.g12=9` 水车和锯子就转起来；只设 `solved` 不设齿轮位置，齿轮还在托盘上）；`sawmill.view.boat` 换成别的格子号看没对齐的样子。
+   - 小城全景（下面 `$STONES` 指 `--set=sawmill.sluice.stone1=3 --set=sawmill.sluice.stone2=0 --set=sawmill.sluice.stone3=1`）：开局 `-- f_town`；河上色 `-- f_town --set=sawmill.sluice.solved=true $STONES`；船在两端 `-- f_town --set=sawmill.view.boat=0`、`-- f_town --set=sawmill.view.boat=50 --set=debug.sketch.wide=true`；对齐 `-- f_town --set=sawmill.sluice.solved=true $STONES --set=sawmill.view.boat=28 --set=sawmill.view.solved=true`；书房墙上的画 `-- f_a --set=sawmill.sluice.solved=true $STONES`（会覆盖 `f_a.png`，改名后恢复）。删 `*_mid.png` 时只删这次新生成的，`f_a_to_b_mid.png` 等几张是入库的。
 
 ## 2. 和作者协作的约定（必须遵守）
 
@@ -147,6 +135,15 @@
 
 - **淡彩着色器修正（2026-12-14）**：`zoom/wash/wash.gdshader` 原来写 `texture(TEXTURE, UV) * COLOR`，而 Godot 4 片段函数里的 `COLOR` 已经是贴图采样乘调制色，等于把淡彩乘了两遍，画面暗了约两成。改成 `vec4 c = COLOR;`。`debug/wash_demo` 加了 `-- --check`：在真实窗口里把一块纯色淡彩叠在纯色纸上，量到的不是“纸色 × 淡彩”就以退出码 1 结束（旧着色器量到 (147,79,32)，应为 (187,135,82)）。它要真窗口，不在 headless 测试套件里，改着色器后手动跑：`"$GODOT" --path . res://debug/wash_demo/wash_demo.tscn -- --check`。示例截图 `wash_demo_{0,mid,end}.png` 已重拍。当时还没有哪个画面有淡彩图，所以没有别的美术受影响。
 
+- **小城全景墨线草图（2026-12-14，分支 `game/town-panorama`）**：按[小城全景设计](superpowers/specs/2026-12-14-town-panorama-design.md)和[计划](superpowers/plans/2026-12-14-town-panorama-sketch.md)做。
+  - `frames/sketch_stroke.gd`（`SketchStroke`）：一笔墨线的数据（点、宽度、颜色）。外景和全景的底图都用 `static func strokes()` 给出全部墨线，`_draw` 只负责画，测试直接比两边的线。
+  - 外景 `MillSketchBack`：碰边的线补到正好 0 和 1920——左边地平线（从棚子后面穿过，y 530）、棚子屋檐、地面线、两条河岸；右边屋脊、四条墙板、两条河岸（河岸在锯台外框处断开：0–1320、1880–1920）。`Art/River`（一直是浅蓝）换成 `Art/RiverWash`：水闸解开前是纸色，解开后从左边缘到右边缘填浅蓝。
+  - 全景 `frames/f_town/town_sketch_back.gd`（`TownSketchBack`）：从河对岸看山坡上的小城，全部用 1/3 的细线（4/3、1、2/3 像素）。在锯木坊入口外按 1/3 的位置、粗细、颜色接出外景每一条碰边的线；木房子的右半段和屋顶在矩形外，红旗插在这段屋脊上（`FLAG`、`FLAG_FOOT`，全景唯一的红）；锯木坊上方只有天空，远山在城的后面；教堂和广场空地在 `SQUARE_RECT` (900,500,480,300)；牧场有两道围栏、一棵树和画家小屋；河往下游慢慢变宽，`BRIDGE_X` = 1130 处一座小桥。`Art/RiverWash` 是河的延续区：同一个水闸标记，左边 x 0–100、右边 x 740 到桥。
+  - 入口：`town_to_mill` 挪到 (100,600,640,400)；新加 `town_to_pasture` (1380,190,480,300) → `f_b`，`visible_when = [town.pasture.open]`（`GameFlags.TOWN_PASTURE_OPEN`，Demo 里永远不设）、`bare_when_hidden`，隐藏时透出全景自己的牧场墨线；删掉 `town_to_b`。Demo 里走不到大闭环，和游戏设计一致。
+  - F4 巡游：`AutoTour.open_flags`（默认 `[TOWN_PASTURE_OPEN]`），开局 `GameState.reset()` 之后设上，所以照样走大闭环（`a_to_b → town_to_pasture → b_to_c → c_to_a`）。
+  - 测试：`tests/unit/test_mill_edges.gd`（外景碰边的 12 个端点、线不进入口外框、会动的三层在船两端和两组系数下离边缘至少 10 像素、河随水闸上色）、`tests/unit/test_town_sketch.gd`（全景接上外景每个碰边端点、没有线停在或穿过锯木坊矩形、线宽、红旗、广场空地、河的延续区和桥）；改了 `test_world_graph`、`test_sawmill_route`（新加 `test_pasture_door_stays_shut_in_demo`）、`test_hint_panel`、`test_hint_service`、`test_auto_tour`（新加 `test_start_sets_open_flags`）。全量 388 个全过。
+  - 截图：`town_sketch`、`town_sketch_water`、`town_sketch_boat_left`、`town_sketch_boat_right`（加宽系数）、`town_sketch_aligned`、`study_town_sketch`（书房墙上的画，锯木坊那块的快照也是有水的样子）、`mill_sketch_edges`。
+
 ## 5. 作者的决定（2026-12-13）
 
 作者在新机器上试玩了视点对齐和齿轮箱：自己玩没看懂，听了解释后看懂了设计意图，**决定玩法不改，先往下做锯木坊 3**。看不懂的原因、美术阶段必须做到的几条、还没定的备选（箭头换成皮带轮、假对齐位置、船上的眼睛）都写在锯木坊规格第 8.6 节，到锯木坊 5（美术）时先出草图再定。
@@ -175,11 +172,11 @@
 |---|---|
 | 锯木坊 5b | 按分层 AI 出图（规格第 16 节）。**第一步先验证**：放大到 3840×2400 已验证，等作者选方法（第 0.2 节）；还要验证会动的层怎么拆墨线和淡彩（底层的拆法已定）、淡彩层怎么压到 12 MiB 以内，并修掉样张里的三个问题，再铺开。外景正式美术：远、中、近三层加倒影，加不动的底层；淡彩和两个 `WashController`（底层一个，近层一个）；按 5a 选定的符号版本画；入口遮盖图（齿轮箱木盖）；水位石、木勺放回河岸和屋檐下。 |
 | 锯木坊 5c | 水闸、齿轮箱、锯台三个画面的正式美术（同样分层 AI 出图，顺带验证不同画面之间的画风一致），包括交互部件（石头、齿轮、木板）的画法和上色。 |
-| 锯木坊 5d | 原木截面、节疤、小城全景的正式美术：年轮接上河湾，全景里锯木坊一带上色。 |
-| 锯木坊 5e | 收尾：提示的引路描边和 `NewMark` 分开画，提示面板换位置，按正式构图改第 3 级提示，处理第 7 节里标了“锯木坊 5”的几条。 |
+| 锯木坊 5d | 原木截面、节疤、小城全景的正式美术：年轮接上河湾，全景里锯木坊一带上色。全景按[小城全景设计](superpowers/specs/2026-12-14-town-panorama-design.md)第 8 节做（定稿外景缩到 1/3 放进底稿让 AI 往外补画，三块延续区）；放在 5d 还是单独一份计划，等 5b 做完再定。 |
+| 锯木坊 5e | 收尾：提示的引路描边和 `NewMark` 分开画，提示面板换位置，按正式构图改第 3 级提示，处理第 7 节里标了“锯木坊 5”的几条；全景里的提示换成不描矩形的做法（例如让红旗闪），见全景规格第 5.8 节。 |
 | 锯木坊 6 | Demo 边界 |
 
-教堂广场、山坡牧场两个区域还没开始设计。小城全景的设计正在和作者讨论（第 0.1 节），定了以后再决定它的正式美术放在 5d 还是单独一份计划。
+教堂广场、山坡牧场两个区域还没开始设计（全景里已经留了位置，见全景规格第 5.5、5.6 节）。
 
 ## 7. 已知小问题（审阅时决定先不修）
 
@@ -212,3 +209,5 @@
 - 锯木坊 5b：作者选定后，删掉所有 `debug.sketch.*` 标记和 F5–F7 按键。
 - 任何对外构建之前，所有 F 键都要用 `OS.is_debug_build()` 挡住。
 - 字体：`TextTable.font_for` 按名字前缀（`family + " "`）认字体，所以“Hiragino Sans GB W3”会被当成日文的“Hiragino Sans”（macOS 上目前不会发生）；Linux 上 Noto Sans CJK 的 `.ttc` 第一个字面是日文，所以 zh_CN 在 Linux 上没有显式字体（覆盖测试记为 pending）。
+- 小城全景：从书房放大进全景时，全景里的锯木坊是一张 480×300 的快照，放大快结束时被拉到 640×400、比周围略软，到达后换成实时画面时会跳一下，缩回书房时一开始也跳一下（全景规格第 5.8 节）。这次不改，等作者试玩看有多明显再定。
+- 小城全景：外景里三个入口在草图阶段仍是深色灰盒框（`GrayboxFrameRing`），全景里看得到几个缩小的深色方块；5b 正式美术画成闸门、窗户等真实的东西。另外全景的细线在书房墙上只有约 1/3 像素宽，看起来是断续的点线（草图阶段接受）。
